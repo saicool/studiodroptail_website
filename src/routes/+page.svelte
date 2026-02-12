@@ -75,9 +75,13 @@
 </script>
 
 <div class="page">
-	<header class="header">
-		<img src="Heading 1.svg" alt="Studio Droptail" loading="eager"/>
+	<header>
+		<p class="header-text">Just hired a web designer........</p>
 	</header>
+
+	<div class="header">
+		<img src="Heading 1.svg" alt="Studio Droptail" loading="eager"/>
+	</div>
 
 	<div class="grid-scroll" bind:this={scrollContainer}>
 		{#each images as image, i}
@@ -100,17 +104,29 @@
 			</span>
 			<span class="menu-label">Menu</span>
 		</button>
-		{#if menuOpen}
-			<nav class="menu-items" transition:slide>
-				<a href="/contact" class="menu-link">Contact Us</a>
-				<a href="/about" class="menu-link">About</a>
-			</nav>
-		{/if}
 	</div>
+
+	{#if menuOpen}
+		<div class="menu-overlay" transition:fade>
+			<div class="menu-overlay-content">
+				<h2 class="menu-heading">404 :( CURIOSITY FOUND.</h2>
+				<h2 class="menu-heading">MENU NOT YET.</h2>
+
+				<p class="menu-subtext">DINT WE JUST SAY WE HIRED A WEB DESIGNER ?</p>
+
+				<p class="menu-subtext">OUR HANDS ARE BUSY MAKING ART, NOT MENUS.</p>
+				<p class="menu-subtext">COME BACK SOON - WE'LL FEED YOU PROPERLY THEN.</p>
+
+				<button class="menu-back" onclick={toggleMenu}>
+					<img src="studio_drop_tail_menu_img.svg" alt="Studio Drop Tail" class="menu-back-img" />
+				</button>
+			</div>
+		</div>
+	{/if}
 </div>
 
 <script lang="ts" module>
-	import { slide } from 'svelte/transition';
+	import { fade } from 'svelte/transition';
 </script>
 
 <style>
@@ -123,6 +139,23 @@
 	}
 
 	header {
+		display: flex;
+		position: fixed;
+		width: 100vw;
+		align-items: center;
+		justify-content: center;
+		z-index: 3;
+	}
+
+	.header-text {
+		margin-top: 2em;
+		margin-bottom: 2em;
+		font-family: 'Inter', sans-serif;
+		font-weight: 600;
+		font-size: 17px;
+	}
+
+	.header {
 		position: fixed;
 		inset: 0;
 		z-index: 2;
@@ -199,29 +232,64 @@
 		gap: 0.5rem;
 	}
 
-	.menu-items {
+	.menu-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 5;
+		background: #c0392b;
 		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		background: rgba(255, 141, 40, 0.9);
-		backdrop-filter: blur(10px);
-		border-radius: 8px;
-		padding: 0.5rem 0;
-		min-width: 160px;
+		align-items: center;
+		justify-content: center;
 	}
 
-	.menu-link {
+	.menu-overlay-content {
+		text-align: center;
 		color: #fff;
-		text-decoration: none;
-		font-size: 1rem;
-		font-weight: 400;
-		letter-spacing: 0.08em;
-		padding: 0.6rem 1.2rem;
-		transition: background 0.2s;
+		padding: 2rem;
 	}
 
-	.menu-link:hover {
-		background: rgba(255, 255, 255, 0.1);
+	.menu-heading {
+		font-family: 'Inter', sans-serif;
+		font-weight: 700;
+		font-size: clamp(2rem, 5vw, 4rem);
+		line-height: 1.2;
+		margin: 0;
+		text-transform: uppercase;
+	}
+
+	.menu-subtext {
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: clamp(0.75rem, 1.5vw, 1rem);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		margin: 0.5rem 0;
+		color: rgba(255, 255, 255, 0.9);
+	}
+
+	.menu-subtext:nth-of-type(1) {
+		margin-top: 2.5rem;
+		margin-bottom: 2rem;
+	}
+
+	.menu-back {
+		display: inline-block;
+		margin-top: 3rem;
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		transition: opacity 0.2s;
+	}
+
+	.menu-back:hover {
+		opacity: 0.7;
+	}
+
+	.menu-back-img {
+		width: clamp(200px, 30vw, 450px);
+		height: auto;
+		display: block;
 	}
 
 	.menu-toggle {

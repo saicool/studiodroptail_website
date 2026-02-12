@@ -6,7 +6,7 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 	<link
-		href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@900&display=swap"
+		href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@400;600;700;900&display=swap"
 		rel="stylesheet"
 	/>
 </svelte:head>
@@ -14,11 +14,16 @@
 {@render children()}
 
 <footer class="footer">
-	<span>Studio Drop Tail. VAT FI3561666-5</span>
-	<a href="/privacy-policy">Privacy policy</a>
-	<span>Kanavakatu 1, Helsinki 00610</span>
-	<a href="mailto:info@Studiodroptail.com">E: info@Studiodroptail.com</a>
-	<a href="tel:+393206991646">T: +39 3206991646</a>
+	<div class="footer-left">
+		<span>Studio Drop Tail. VAT FI3561666-5</span>
+		<a href="/privacy-policy">Privacy policy</a>
+		<span>Kanavakatu 1, Helsinki 00610</span>
+		<a href="mailto:info@Studiodroptail.com">E: info@Studiodroptail.com</a>
+		<a href="tel:+393206991646">T: +39 3206991646</a>
+	</div>
+	<div class="footer-right">
+		<span class="copyright">© 2026</span>
+	</div>
 </footer>
 
 <style>
@@ -29,7 +34,7 @@
 		font-style: normal;
 		font-display: swap;
 	}
-
+	
 	:global(*) {
 		margin: 0;
 		padding: 0;
@@ -51,14 +56,19 @@
 		z-index: 100;
 		display: flex;
 		align-items: center;
-		justify-content: flex-start;
-		gap: 1.5rem;
+		justify-content: space-between;
 		padding: 0.8rem 2rem;
 		color: #000;
 		font-family: 'Mansalva', serif;
 		font-size: 0.85rem;
 		letter-spacing: 0.04em;
 		flex-wrap: wrap;
+	}
+
+	.footer-left {
+		display: flex;
+		justify-content: flex-start;
+		gap: 1.5rem;
 	}
 
 	.footer a {
@@ -69,5 +79,9 @@
 
 	.footer a:hover {
 		opacity: 0.7;
+	}
+
+	.footer .copyright {
+		align-self: right;
 	}
 </style>
