@@ -2,11 +2,29 @@
 	import { onMount } from 'svelte';
 
 	let menuOpen = $state(false);
+	let categoryPageOpen = $state(false);
 	let scrollContainer: HTMLDivElement;
 
 	function toggleMenu() {
 		menuOpen = !menuOpen;
 	}
+
+	function openCategoryPage() {
+		categoryPageOpen = true;
+	}
+
+	function closeCategoryPage() {
+		categoryPageOpen = false;
+	}
+
+	const categories = [
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11 },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10 },
+		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5 },
+		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1 },
+		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2 },
+		{ name: '', bold: 'LIGHTS', collections: 1, products: 3 }
+	];
 
 	onMount(() => {
 		const speed = 0.5; // pixels per frame (~30px/sec at 60fps)
@@ -87,9 +105,9 @@
 		{#each images as image, i}
 			<div class="grid-row" style="--col: {image.col}">
 				<div class="image-cell">
-					<div class="image-wrapper">
+					<button class="image-wrapper" onclick={openCategoryPage}>
 						<img class="blend-image" src={image.src} alt="" loading="lazy"/>
-					</div>
+					</button>
 				</div>
 			</div>
 		{/each}
@@ -105,6 +123,26 @@
 			<span class="menu-label">Menu</span>
 		</button>
 	</div>
+
+	{#if categoryPageOpen}
+		<div class="category-overlay" transition:fade onclick={closeCategoryPage} onkeydown={(e) => e.key === 'Escape' && closeCategoryPage()} role="button" tabindex="0">
+			<div class="category-content">
+				<p class="category-top-label">₹$ MONEY MAKING PAGE $£</p>
+				<div class="category-list">
+					{#each categories as cat}
+						<div class="category-row">
+							<span class="category-name">
+								{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
+							</span>
+							<span class="category-meta">
+								({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
+							</span>
+						</div>
+					{/each}
+				</div>
+			</div>
+		</div>
+	{/if}
 
 	{#if menuOpen}
 		<div class="menu-overlay" transition:fade>
@@ -199,17 +237,21 @@
 		grid-template-columns: repeat(4, 1fr);
 		gap: 1rem;
 		margin-bottom: 2rem;
-		pointer-events: none;
 	}
 
 	.image-cell {
 		grid-column: calc(var(--col) + 1);
-		pointer-events: none;
 	}
 
 	.image-wrapper {
 		position: relative;
 		overflow: hidden;
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		display: block;
+		width: 100%;
 	}
 
 	.blend-image {
@@ -218,7 +260,6 @@
 		height: auto;
 		object-fit: cover;
 		display: block;
-		pointer-events: none;
 	}
 
 	.menu-container {
@@ -343,5 +384,78 @@
 
 	.menu-label {
 		text-transform: uppercase;
+	}
+
+	/* Category overlay */
+	.category-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 5;
+		background: #fff;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+
+	.category-content {
+		text-align: center;
+		padding: 2rem;
+		max-width: 900px;
+		width: 100%;
+	}
+
+	.category-top-label {
+		font-family: 'Inter', sans-serif;
+		font-weight: 700;
+		font-size: 0.75rem;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+		color: #000;
+		margin-bottom: 2.5rem;
+	}
+
+	.category-list {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.15rem;
+	}
+
+	.category-row {
+		display: flex;
+		align-items: flex-start;
+		gap: 1rem;
+		width: 100%;
+		justify-content: center;
+	}
+
+	.category-name {
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: clamp(2rem, 5.5vw, 4.5rem);
+		line-height: 1.15;
+		color: #000;
+		text-transform: uppercase;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+	}
+
+	.category-bold {
+		font-weight: 700;
+	}
+
+	.category-meta {
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: clamp(0.5rem, 0.9vw, 0.7rem);
+		color: #000;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		line-height: 1.4;
+		text-align: left;
+		white-space: nowrap;
+		flex-shrink: 0;
+		margin-top: 1.2em;
 	}
 </style>
