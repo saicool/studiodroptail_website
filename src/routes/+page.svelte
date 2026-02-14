@@ -143,11 +143,13 @@
 									<img src={cat.image} alt={cat.bold} />
 								</div>
 							{/if}
-							<span class="category-name">
-								{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
-							</span>
-							<span class="category-meta">
-								({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
+							<span class="category-name-wrapper">
+								<span class="category-name">
+									{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
+								</span>
+								<span class="category-meta">
+									({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
+								</span>
 							</span>
 						</div>
 					{/each}
@@ -415,6 +417,7 @@
 		padding: 2rem;
 		max-width: 900px;
 		width: 100%;
+		transform: translate(0, -3%);
 	}
 
 	.category-top-label {
@@ -437,10 +440,8 @@
 	.category-row {
 		position: relative;
 		display: flex;
-		align-items: flex-start;
-		gap: 1rem;
-		width: 100%;
 		justify-content: center;
+		width: 100%;
 		cursor: pointer;
 	}
 
@@ -453,7 +454,7 @@
 		color: #001f5b;
 	}
 
-	.category-row.hovered .category-name,
+	.category-row.hovered .category-name-wrapper,
 	.category-row.hovered .category-meta {
 		z-index: 2;
 	}
@@ -477,7 +478,7 @@
 		border-radius: 4px;
 	}
 
-	.category-name {
+	.category-name-wrapper {
 		position: relative;
 		font-family: 'Inter', sans-serif;
 		font-weight: 400;
@@ -495,7 +496,10 @@
 	}
 
 	.category-meta {
-		position: relative;
+		position: absolute;
+		left: 100%;
+		margin-left: 4rem;
+		top: 0;
 		font-family: 'Inter', sans-serif;
 		font-weight: 400;
 		font-size: clamp(0.5rem, 0.9vw, 0.7rem);
@@ -505,7 +509,6 @@
 		line-height: 1.4;
 		text-align: left;
 		white-space: nowrap;
-		flex-shrink: 0;
 		margin-top: 1.2em;
 		transition: color 0.2s;
 	}
