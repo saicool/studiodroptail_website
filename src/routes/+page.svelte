@@ -4,6 +4,7 @@
 	let menuOpen = $state(false);
 	let categoryPageOpen = $state(false);
 	let scrollContainer: HTMLDivElement;
+	let hoveredCategory = $state<number | null>(null);
 
 	function toggleMenu() {
 		menuOpen = !menuOpen;
@@ -18,12 +19,12 @@
 	}
 
 	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11 },
-		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10 },
-		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5 },
-		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1 },
-		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2 },
-		{ name: '', bold: 'LIGHTS', collections: 1, products: 3 }
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_img.jpeg' },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10, image: '/arts_and_sculptures_img.jpg' },
+		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5, image: '/fine_furniture_category_2.jpg' },
+		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1, image: '/textiles_category.jpg' },
+		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2, image: '/cultural_craft_category.jpeg' },
+		{ name: '', bold: 'LIGHTS', collections: 1, products: 3, image: null }
 	];
 
 	onMount(() => {
@@ -129,8 +130,19 @@
 			<div class="category-content">
 				<p class="category-top-label">₹$ MONEY MAKING PAGE $£</p>
 				<div class="category-list">
-					{#each categories as cat}
-						<div class="category-row">
+					{#each categories as cat, i}
+						<div
+							class="category-row"
+							class:hovered={hoveredCategory === i}
+							onmouseenter={(e) => { e.stopPropagation(); hoveredCategory = i; }}
+							onmouseleave={(e) => { e.stopPropagation(); hoveredCategory = null; }}
+							role="listitem"
+						>
+							{#if cat.image && hoveredCategory === i}
+								<div class="category-image-popup">
+									<img src={cat.image} alt={cat.bold} />
+								</div>
+							{/if}
 							<span class="category-name">
 								{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
 							</span>
@@ -423,14 +435,50 @@
 	}
 
 	.category-row {
+		position: relative;
 		display: flex;
 		align-items: flex-start;
 		gap: 1rem;
 		width: 100%;
 		justify-content: center;
+		cursor: pointer;
+	}
+
+	.category-row.hovered .category-name {
+		-webkit-text-stroke: 1.5px #001f5b;
+		color: #001f5b;
+	}
+
+	.category-row.hovered .category-meta {
+		color: #001f5b;
+	}
+
+	.category-row.hovered .category-name,
+	.category-row.hovered .category-meta {
+		z-index: 2;
+	}
+
+	.category-image-popup {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		z-index: 1;
+		pointer-events: none;
+		width: clamp(280px, 35vw, 480px);
+		height: auto;
+	}
+
+	.category-image-popup img {
+		width: 100%;
+		height: auto;
+		display: block;
+		object-fit: cover;
+		border-radius: 4px;
 	}
 
 	.category-name {
+		position: relative;
 		font-family: 'Inter', sans-serif;
 		font-weight: 400;
 		font-size: clamp(2rem, 5.5vw, 4.5rem);
@@ -439,6 +487,7 @@
 		text-transform: uppercase;
 		letter-spacing: -0.02em;
 		white-space: nowrap;
+		transition: color 0.15s, -webkit-text-stroke 0.15s;
 	}
 
 	.category-bold {
@@ -446,6 +495,7 @@
 	}
 
 	.category-meta {
+		position: relative;
 		font-family: 'Inter', sans-serif;
 		font-weight: 400;
 		font-size: clamp(0.5rem, 0.9vw, 0.7rem);
@@ -457,5 +507,6 @@
 		white-space: nowrap;
 		flex-shrink: 0;
 		margin-top: 1.2em;
+		transition: color 0.2s;
 	}
 </style>
