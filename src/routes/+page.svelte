@@ -108,9 +108,9 @@
 		{#each images as image, i}
 			<div class="grid-row" style="--col: {image.col}">
 				<div class="image-cell">
-					<button class="image-wrapper">
+					<div class="image-wrapper">
 						<img class="blend-image" src={image.src} alt="" loading="lazy"/>
-					</button>
+					</div>
 				</div>
 			</div>
 		{/each}
@@ -225,6 +225,12 @@
 
 	.header button {
 		display: contents;
+		pointer-events: auto;
+	}
+
+	.header button img {
+		pointer-events: auto;
+		cursor: pointer;
 	}
 
 	h1 {
@@ -272,7 +278,7 @@
 		background: none;
 		border: none;
 		padding: 0;
-		cursor: pointer;
+		cursor: default;
 		display: block;
 		width: 100%;
 	}
