@@ -99,14 +99,16 @@
 	</header>
 
 	<div class="header">
-		<img src="Heading 1.svg" alt="Studio Droptail" loading="eager"/>
+		<button tabindex="0" onclick={openCategoryPage}>
+			<img src="Heading 1.svg" alt="Studio Droptail" loading="eager"/>
+		</button>
 	</div>
 
 	<div class="grid-scroll" bind:this={scrollContainer}>
 		{#each images as image, i}
 			<div class="grid-row" style="--col: {image.col}">
 				<div class="image-cell">
-					<button class="image-wrapper" onclick={openCategoryPage}>
+					<button class="image-wrapper">
 						<img class="blend-image" src={image.src} alt="" loading="lazy"/>
 					</button>
 				</div>
@@ -126,7 +128,7 @@
 	</div>
 
 	{#if categoryPageOpen}
-		<div class="category-overlay" transition:fade onclick={closeCategoryPage} onkeydown={(e) => e.key === 'Escape' && closeCategoryPage()} role="button" tabindex="0">
+		<div class="category-overlay" transition:fade>
 			<div class="category-content">
 				<p class="category-top-label">₹$ MONEY MAKING PAGE $£</p>
 				<div class="category-list">
@@ -155,6 +157,9 @@
 					{/each}
 				</div>
 			</div>
+			<button class="category-home-btn" onclick={closeCategoryPage} aria-label="Go home">
+				<img src="studio drop tail inline logo.png" alt="Studio Droptail" />
+			</button>
 		</div>
 	{/if}
 
@@ -216,6 +221,10 @@
 		justify-content: center;
 		pointer-events: none;
 		mix-blend-mode: difference;
+	}
+
+	.header button {
+		display: contents;
 	}
 
 	h1 {
@@ -409,7 +418,6 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		cursor: pointer;
 	}
 
 	.category-content {
@@ -442,7 +450,6 @@
 		display: flex;
 		justify-content: center;
 		width: 100%;
-		cursor: pointer;
 	}
 
 	.category-row.hovered .category-name {
@@ -511,5 +518,26 @@
 		white-space: nowrap;
 		margin-top: 1.2em;
 		transition: color 0.2s;
+	}
+
+	.category-home-btn {
+		position: fixed;
+		bottom: 4rem;
+		left: 2rem;
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		transition: opacity 0.2s;
+	}
+
+	.category-home-btn:hover {
+		opacity: 0.6;
+	}
+
+	.category-home-btn img {
+		width: clamp(120px, 20vw, 800px);
+		height: auto;
+		display: block;
 	}
 </style>
