@@ -32,14 +32,24 @@
 		let animationId: number;
 		let userScrolling = false;
 		let resumeTimeout: ReturnType<typeof setTimeout>;
+		let scrollAccumulator = 0;
 
 		function autoScroll() {
 			if (!userScrolling && scrollContainer) {
-				scrollContainer.scrollTop += speed;
-
-				// Loop back to top when reaching the bottom
-				if (scrollContainer.scrollTop >= scrollContainer.scrollHeight - scrollContainer.clientHeight) {
-					scrollContainer.scrollTop = 0;
+				// Accumulate fractional pixels and apply only whole-pixel
+				// increments — Safari ignores sub-pixel scrollTop values
+				scrollAccumulator += speed;
+				if (scrollAccumulator >= 1) {
+					const px = Math.floor(scrollAccumulator);
+					scrollContainer.scrollTop += px;
+					scrollAccumulator -= px;
+				}
+			}
+			if (scrollContainer) {
+				// Content is duplicated, so half the scrollHeight is one full set
+				const halfScroll = scrollContainer.scrollHeight / 2;
+				if (scrollContainer.scrollTop >= halfScroll) {
+					scrollContainer.scrollTop -= halfScroll;
 				}
 			}
 			animationId = requestAnimationFrame(autoScroll);
@@ -53,9 +63,19 @@
 			}, 1000); // Resume auto-scroll 3s after user stops
 		}
 
+		function onScroll() {
+			const halfScroll = scrollContainer.scrollHeight / 2;
+			if (scrollContainer.scrollTop >= halfScroll) {
+				scrollContainer.scrollTop -= halfScroll;
+			} else if (scrollContainer.scrollTop <= 0) {
+				scrollContainer.scrollTop += halfScroll;
+			}
+		}
+
 		scrollContainer.addEventListener('wheel', onUserScroll);
 		scrollContainer.addEventListener('touchstart', onUserScroll);
 		scrollContainer.addEventListener('pointerdown', onUserScroll);
+		scrollContainer.addEventListener('scroll', onScroll);
 
 		animationId = requestAnimationFrame(autoScroll);
 
@@ -65,6 +85,7 @@
 			scrollContainer.removeEventListener('wheel', onUserScroll);
 			scrollContainer.removeEventListener('touchstart', onUserScroll);
 			scrollContainer.removeEventListener('pointerdown', onUserScroll);
+			scrollContainer.removeEventListener('scroll', onScroll);
 		};
 	});
 
@@ -105,7 +126,7 @@
 	</div>
 
 	<div class="grid-scroll" bind:this={scrollContainer}>
-		{#each images as image, i}
+		{#each [...images, ...images] as image, i}
 			<div class="grid-row" style="--col: {image.col}">
 				<div class="image-cell">
 					<div class="image-wrapper">
@@ -224,13 +245,17 @@
 	}
 
 	.header button {
-		display: contents;
 		pointer-events: auto;
+		cursor: pointer;
+		background: none;
+		border: none;
+		padding: 0;
 	}
 
 	.header button img {
-		pointer-events: auto;
-		cursor: pointer;
+		width: 100vw;
+		height: auto;
+		display: block;
 	}
 
 	h1 {
@@ -253,6 +278,7 @@
 		width: 100%;
 		height: 100vh;
 		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
 		padding: 2rem;
 		scrollbar-width: none;
 	}
