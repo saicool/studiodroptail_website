@@ -15,7 +15,7 @@
 
 <footer class="footer">
 	<div class="footer-left">
-		<span>Studio Drop Tail. VAT FI3561666-5</span>
+		<span>Studio Drop Tail. Business ID - 3561666-5</span>
 		<a href="/privacy-policy">Privacy policy</a>
 		<span>Kanavakatu 1, Helsinki 00610</span>
 		<a href="mailto:info@Studiodroptail.com">E: info@Studiodroptail.com</a>
@@ -34,7 +34,7 @@
 		font-style: normal;
 		font-display: swap;
 	}
-	
+
 	:global(*) {
 		margin: 0;
 		padding: 0;
