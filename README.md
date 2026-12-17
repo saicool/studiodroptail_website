@@ -1,42 +1,42 @@
-# sv
+# Studio Droptail website
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+The Studio Droptail website, built with [SvelteKit](https://svelte.dev/docs/kit) and hosted on [Netlify](https://www.netlify.com/).
 
-## Creating a project
+## Running it locally
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+You need [Node.js](https://nodejs.org/) installed.
 
 ```sh
-# recreate this project
-npx sv create --template minimal --types ts --no-install .
+npm install      # first time only
+npm run dev      # start a local dev server
+npm run dev -- --open   # same, and open it in your browser
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Other useful commands:
 
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+npm run check    # type-check the project
+npm run build    # create a production build
+npm run preview  # preview the production build locally
 ```
 
-## Building
+## Making changes
 
-To create a production version of your app:
+Every change to `main` goes live automatically, so please **don't push directly to `main`**. Use a pull request so the change can be previewed first:
 
-```sh
-npm run build
-```
+1. **Create a branch** from `main`, for example `update-contact-page`.
+2. **Make your changes** and push the branch to GitHub.
+3. **Open a pull request** into `main`.
+4. **Check the Deploy Preview.** Netlify builds your branch and adds a preview link to the pull request (it looks like `deploy-preview-12--<site>.netlify.app`). Each new push to the branch updates the preview.
+5. **Merge** once the preview looks right.
+6. **It deploys automatically.** Netlify rebuilds `main`, and the live site updates within a minute or two.
 
-You can preview the production build with `npm run preview`.
+### If the Deploy Preview doesn't appear
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- On private repos, Netlify may block or hold a deploy for approval when it comes from someone who isn't a member of the Netlify team. Ask the site owner to approve it in Netlify, or to add you to the team.
+- If the build fails, open the preview's deploy log from the pull request to see the error. Running `npm run build` locally usually reproduces it.
+
+## Hosting
+
+- The site deploys from the `main` branch using `@sveltejs/adapter-netlify`.
+- Build settings, the domain and environment variables are managed in the Netlify dashboard. Ask the site owner if you need access.
