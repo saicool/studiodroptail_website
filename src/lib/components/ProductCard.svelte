@@ -44,12 +44,12 @@
 	}
 	/* The main photo is shown whole (never cropped), centred in the same-size tile
 	   with a little white space around it, so every card lines up. */
-	.main {
+	.media .main {
 		object-fit: contain;
 		padding: 6%;
 	}
 	/* The hover photo is also shown whole, on white, so no part of a rug is ever cut */
-	.hover {
+	.media .hover {
 		object-fit: contain;
 		padding: 6%;
 		background: #fff;
