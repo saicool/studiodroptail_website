@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Gallery from '$lib/components/Gallery.svelte';
 	import ProductCard from '$lib/components/ProductCard.svelte';
 	import { productSlug } from '$lib/data/catalogue';
 
@@ -7,20 +8,15 @@
 	const gallery = $derived(
 		product.gallery ?? ([product.image, product.hoverImage].filter(Boolean) as string[])
 	);
-	const slides = $derived(gallery.length ? gallery : [null, null]);
 </script>
 
 <svelte:head>
 	<title>{product.name} by {product.designer} | Studio Drop Tail</title>
 </svelte:head>
 
-<section class="gallery" aria-label="Gallery">
-	{#each slides as src, i}
-		<div class="slide">
-			{#if src}<img {src} alt="{product.name}, photo {i + 1}" loading={i === 0 ? 'eager' : 'lazy'} />{/if}
-		</div>
-	{/each}
-</section>
+{#key product.number}
+	<Gallery images={gallery} alt={product.name} />
+{/key}
 
 <section class="info">
 	<h1>{product.name}</h1>
@@ -84,35 +80,6 @@
 {/if}
 
 <style>
-	.gallery {
-		display: flex;
-		overflow-x: auto;
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
-	}
-	.gallery::-webkit-scrollbar {
-		display: none;
-	}
-	.slide {
-		flex: none;
-		width: calc(1261 * var(--u));
-		height: calc(842 * var(--u));
-		margin-left: calc(7.8 * var(--u));
-		padding: 1px;
-		background: #fff;
-		scroll-snap-align: start;
-	}
-	.slide img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.slide:not(:has(img)) {
-		background: #f3f3f3;
-		background-clip: content-box;
-	}
-
 	.info {
 		padding: calc(18.5 * var(--u)) var(--pad) calc(78 * var(--u));
 	}
@@ -192,11 +159,6 @@
 	}
 
 	@media (max-width: 900px) {
-		.slide {
-			width: 88vw;
-			height: 66vw;
-			margin-left: 8px;
-		}
 		h1,
 		.designer {
 			font-size: 30px;
