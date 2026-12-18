@@ -1,6 +1,7 @@
 // Generated from "SDT - RUG UPLOAD.xlsx" (41 rugs). Edit freely: each entry is one product.
-// Photos live in static/products/rugs/<number>-<1..4>.webp. Photo 1 is the main grid photo,
-// photo 2 appears on hover, and all of them show in the product page gallery.
+// Photos live in static/products/rugs/<number>-<1..4>.webp. "image" is the main grid photo (for the
+// 28 rugs in Figma it is the photo picked there), "hoverImage" appears on hover, and all photos show
+// in the product page gallery.
 import type { Product } from './catalogue';
 
 export const rugs: Product[] = [
@@ -55,8 +56,8 @@ export const rugs: Product[] = [
 		"number": "003",
 		"name": "#003 Carpet",
 		"designer": "Lorenzo Vitturi",
-		"image": "/products/rugs/003-1.webp",
-		"hoverImage": "/products/rugs/003-2.webp",
+		"image": "/products/rugs/003-2.webp",
+		"hoverImage": "/products/rugs/003-1.webp",
 		"gallery": [
 			"/products/rugs/003-1.webp",
 			"/products/rugs/003-2.webp",
@@ -100,8 +101,8 @@ export const rugs: Product[] = [
 		"number": "005",
 		"name": "#005 Carpet",
 		"designer": "Jaipur Rugs",
-		"image": "/products/rugs/005-1.webp",
-		"hoverImage": "/products/rugs/005-2.webp",
+		"image": "/products/rugs/005-2.webp",
+		"hoverImage": "/products/rugs/005-1.webp",
 		"gallery": [
 			"/products/rugs/005-1.webp",
 			"/products/rugs/005-2.webp"
@@ -330,8 +331,8 @@ export const rugs: Product[] = [
 		"number": "015",
 		"name": "#015 Carpet",
 		"designer": "Kavi",
-		"image": "/products/rugs/015-1.webp",
-		"hoverImage": "/products/rugs/015-2.webp",
+		"image": "/products/rugs/015-4.webp",
+		"hoverImage": "/products/rugs/015-1.webp",
 		"gallery": [
 			"/products/rugs/015-1.webp",
 			"/products/rugs/015-2.webp",
@@ -661,8 +662,8 @@ export const rugs: Product[] = [
 		"number": "029",
 		"name": "#029 Carpet",
 		"designer": "Jaipur Rugs",
-		"image": "/products/rugs/029-1.webp",
-		"hoverImage": "/products/rugs/029-2.webp",
+		"image": "/products/rugs/029-3.webp",
+		"hoverImage": "/products/rugs/029-1.webp",
 		"gallery": [
 			"/products/rugs/029-1.webp",
 			"/products/rugs/029-2.webp",
@@ -708,8 +709,8 @@ export const rugs: Product[] = [
 		"number": "031",
 		"name": "#031 Carpet",
 		"designer": "Jaipur Rugs",
-		"image": "/products/rugs/031-1.webp",
-		"hoverImage": "/products/rugs/031-2.webp",
+		"image": "/products/rugs/031-2.webp",
+		"hoverImage": "/products/rugs/031-1.webp",
 		"gallery": [
 			"/products/rugs/031-1.webp",
 			"/products/rugs/031-2.webp",
@@ -825,8 +826,8 @@ export const rugs: Product[] = [
 		"number": "036",
 		"name": "#036 Carpet",
 		"designer": "Gurjeet Singh",
-		"image": "/products/rugs/036-1.webp",
-		"hoverImage": "/products/rugs/036-2.webp",
+		"image": "/products/rugs/036-3.webp",
+		"hoverImage": "/products/rugs/036-1.webp",
 		"gallery": [
 			"/products/rugs/036-1.webp",
 			"/products/rugs/036-2.webp",

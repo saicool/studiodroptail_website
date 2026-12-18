@@ -48,8 +48,11 @@
 		object-fit: contain;
 		padding: 6%;
 	}
-	/* The hover photo is a close-up of the texture, so it fills the tile */
+	/* The hover photo is also shown whole, on white, so no part of a rug is ever cut */
 	.hover {
+		object-fit: contain;
+		padding: 6%;
+		background: #fff;
 		opacity: 0;
 	}
 	.card:hover .hover {
