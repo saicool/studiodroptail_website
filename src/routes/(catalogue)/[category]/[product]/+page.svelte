@@ -126,8 +126,12 @@
 		display: grid;
 		grid-template-columns: calc(807 * var(--u)) calc(831 * var(--u));
 		column-gap: calc(89 * var(--u));
-		align-items: start;
-		padding: calc(30 * var(--u)) var(--pad) 0 calc(92 * var(--u));
+		/* Text is centred vertically against the photo (the caption hangs below it) */
+		align-items: center;
+		padding: calc(30 * var(--u)) var(--pad) calc(56.5 * var(--u)) calc(92 * var(--u));
+	}
+	figure {
+		position: relative;
 	}
 	.story-media {
 		aspect-ratio: 807 / 573;
@@ -140,11 +144,13 @@
 		display: block;
 	}
 	figcaption {
+		position: absolute;
+		top: 100%;
+		left: 0;
 		padding-top: calc(25.5 * var(--u));
 		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
 	}
 	.story p {
-		padding-top: calc(83 * var(--u));
 		font: 400 calc(38.2 * var(--u)) / calc(47.97 * var(--u)) 'Inter', sans-serif;
 	}
 
@@ -184,6 +190,9 @@
 		.story {
 			grid-template-columns: 1fr;
 			padding: 32px var(--pad) 0;
+		}
+		figcaption {
+			position: static;
 		}
 		figcaption {
 			font-size: 13px;
