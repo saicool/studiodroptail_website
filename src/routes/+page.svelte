@@ -179,7 +179,7 @@
 				</div>
 			</div>
 			<button class="category-home-btn" onclick={closeCategoryPage} aria-label="Go home">
-				<img src="studio drop tail inline logo.png" alt="Studio Droptail" />
+				<img src="/brand/logo-inline.svg" alt="Studio Droptail" />
 			</button>
 		</div>
 	{/if}
@@ -196,7 +196,7 @@
 				<p class="menu-subtext">COME BACK SOON - WE'LL FEED YOU PROPERLY THEN.</p>
 
 				<button class="menu-back" onclick={toggleMenu}>
-					<img src="studio_drop_tail_menu_img.svg" alt="Studio Drop Tail" class="menu-back-img" />
+					<img src="/brand/logo-inline.svg" alt="Studio Droptail" class="menu-back-img" />
 				</button>
 			</div>
 		</div>

@@ -29,7 +29,7 @@
 
 	<header class="sticky">
 		<a class="logo" href="/" aria-label="Studio Drop Tail home">
-			<img src="/brand/logo-inline.svg" alt="Studio Drop Tail" width="310" height="26" />
+			<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
 		</a>
 
 		<nav class="menu" class:open={menuOpen}>
