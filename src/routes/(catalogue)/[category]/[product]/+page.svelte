@@ -66,7 +66,10 @@
 			</div>
 			<figcaption>{story.caption}</figcaption>
 		</figure>
-		<p>{story.text}</p>
+		<div class="story-text">
+			{#if 'tagline' in story && story.tagline}<p class="tagline">{story.tagline}</p>{/if}
+			<p>{story.text}</p>
+		</div>
 	</section>
 {/if}
 
@@ -150,6 +153,10 @@
 		padding-top: calc(25.5 * var(--u));
 		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
 	}
+	.story .tagline {
+		margin-bottom: calc(30 * var(--u));
+		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
+	}
 	.story p {
 		font: 400 calc(38.2 * var(--u)) / calc(47.97 * var(--u)) 'Inter', sans-serif;
 	}
@@ -174,7 +181,11 @@
 			line-height: 34px;
 		}
 		.description,
-		.story p {
+		.story .tagline {
+		margin-bottom: calc(30 * var(--u));
+		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
+	}
+	.story p {
 			font-size: 17px;
 			line-height: 24px;
 			padding-top: 16px;
