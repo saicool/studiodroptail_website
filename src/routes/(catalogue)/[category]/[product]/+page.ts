@@ -12,8 +12,10 @@ export const load: PageLoad = ({ params }) => {
 	const index = category?.products.findIndex((p) => productSlug(p) === params.product) ?? -1;
 	if (!category || index < 0) error(404, 'Not found');
 	const product = category.products[index];
-	// Related products: the next four in the same category
+	// Related products: four others, same collection first, then the next ones in the list
 	const n = category.products.length;
-	const related = Array.from({ length: Math.min(4, n - 1) }, (_, i) => category.products[(index + 1 + i) % n]);
+	const others = Array.from({ length: n - 1 }, (_, i) => category.products[(index + 1 + i) % n]);
+	const sameCollection = others.filter((p) => product.collection && p.collection === product.collection);
+	const related = [...new Set([...sameCollection, ...others])].slice(0, 4);
 	return { category, product, related };
 };

@@ -6,8 +6,32 @@
 	let { data } = $props();
 	const category = $derived(data.category);
 
-	const filters = ['Edition', 'Categories', 'Designer'];
+	type Key = 'edition' | 'artForm' | 'designer';
+	const filters: { label: string; key: Key }[] = [
+		{ label: 'Edition', key: 'edition' },
+		{ label: 'Categories', key: 'artForm' },
+		{ label: 'Designer', key: 'designer' }
+	];
+
+	let open = $state<Key | null>(null);
+	let selected = $state<Partial<Record<Key, string>>>({});
+
+	const options = (key: Key) =>
+		[...new Set(category.products.map((p) => p[key]).filter(Boolean) as string[])].sort();
+
+	const shown = $derived(
+		category.products.filter((p) =>
+			(Object.entries(selected) as [Key, string][]).every(([k, v]) => !v || p[k] === v)
+		)
+	);
+
+	function choose(key: Key, value: string | undefined) {
+		selected = { ...selected, [key]: value };
+		open = null;
+	}
 </script>
+
+<svelte:window onclick={() => (open = null)} />
 
 <svelte:head>
 	<title>{category.titleLight.replace('.', '')}{category.titleBold.replace('.', '')} | Studio Drop Tail</title>
@@ -26,15 +50,33 @@
 	<div class="filters">
 		<span class="filter-label">Filter:</span>
 		{#each filters as f}
-			<button class="filter" type="button">
-				{f}
+			<div class="filter-wrap">
+			<button
+				class="filter"
+				type="button"
+				aria-expanded={open === f.key}
+				onclick={(e) => {
+					e.stopPropagation();
+					open = open === f.key ? null : f.key;
+				}}
+			>
+				{selected[f.key] ?? f.label}
 				<svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M14.58 1.01a.78.78 0 0 0-1.1 0L7.8 6.69 2.1 1a.78.78 0 1 0-1.1 1.1l6.23 6.24a.78.78 0 0 0 1.1 0l6.24-6.24a.78.78 0 0 0 0-1.1Z" fill="#000" fill-opacity=".75" /></svg>
 			</button>
+			{#if open === f.key}
+				<ul class="dropdown">
+					<li><button type="button" class:active={!selected[f.key]} onclick={() => choose(f.key, undefined)}>All</button></li>
+					{#each options(f.key) as o}
+						<li><button type="button" class:active={selected[f.key] === o} onclick={() => choose(f.key, o)}>{o}</button></li>
+					{/each}
+				</ul>
+			{/if}
+			</div>
 		{/each}
 	</div>
 
 	<div class="grid">
-		{#each category.products as product}
+		{#each shown as product (product.number)}
 			<ProductCard {product} href="/{category.slug}/{productSlug(product)}" />
 		{/each}
 	</div>
@@ -87,6 +129,37 @@
 		letter-spacing: inherit;
 		color: #000;
 	}
+	.filter-wrap {
+		position: relative;
+	}
+	.dropdown {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		z-index: 10;
+		min-width: 100%;
+		list-style: none;
+		padding: 8px 0;
+		background: #fff;
+		border: 1px solid #000;
+		white-space: nowrap;
+	}
+	.dropdown button {
+		display: block;
+		width: 100%;
+		padding: 2px 14px;
+		text-align: left;
+		background: none;
+		border: 0;
+		cursor: pointer;
+		font: inherit;
+		letter-spacing: inherit;
+		color: #000;
+	}
+	.dropdown button:hover,
+	.dropdown button.active {
+		text-decoration: underline;
+	}
 	.filter svg {
 		width: calc(16 * var(--u));
 		height: auto;
@@ -127,7 +200,38 @@
 			margin-right: 16px;
 			gap: 6px;
 		}
-		.filter svg {
+		.filter-wrap {
+		position: relative;
+	}
+	.dropdown {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		z-index: 10;
+		min-width: 100%;
+		list-style: none;
+		padding: 8px 0;
+		background: #fff;
+		border: 1px solid #000;
+		white-space: nowrap;
+	}
+	.dropdown button {
+		display: block;
+		width: 100%;
+		padding: 2px 14px;
+		text-align: left;
+		background: none;
+		border: 0;
+		cursor: pointer;
+		font: inherit;
+		letter-spacing: inherit;
+		color: #000;
+	}
+	.dropdown button:hover,
+	.dropdown button.active {
+		text-decoration: underline;
+	}
+	.filter svg {
 			width: 12px;
 		}
 		.grid {

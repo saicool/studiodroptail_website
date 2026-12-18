@@ -2,6 +2,8 @@
 // To add a product: copy an entry, change its number, text and photos,
 // and drop the photos into static/products/<category>/.
 
+import { rugs } from './rugs';
+
 export type Product = {
 	/** Product number as shown in the name, e.g. "001" */
 	number: string;
@@ -23,6 +25,9 @@ export type Product = {
 	material?: string;
 	/** Link to a downloadable PDF technical sheet */
 	technicalSheet?: string;
+	collection?: string;
+	/** Supplier's own product code, for internal reference */
+	code?: string;
 };
 
 export type Category = {
@@ -37,28 +42,11 @@ export type Category = {
 	products: Product[];
 };
 
-const placeholderDetails = {
-	description:
-		'The symbolic power of fire is captured through the designs of three kilim rugs. Ember transforms the blazing firewood into burned-like shapes, evoking the fire’s fading intensity. Together, these rugs speak about the solace of being together and the solitude found in losing oneself in',
-	artForm: 'Knotted',
-	edition: 'Artisan availability - Limited',
-	year: 'Timeless',
-	size: ['L: 200 x H: 300 cm', 'L: 78.7 x H: 118.1’’'],
-	material: 'NZ Wool'
-};
-
 const rugIntro = [
 	'**Knotted, Woven, Tufted**, no matter the form. it will always represent as a symbol of healing and care.',
 	'Every loop meticulously placed, every tuft tenderly pressed, these rugs embodies the epitome of **craftsmanship and artistry.**\na testament to the **skilled hands of rural India** that brought it to life.',
 	'**Handcrafted in rural India and Nepal.**'
 ];
-
-function carpets(count: number): Product[] {
-	return Array.from({ length: count }, (_, i) => {
-		const number = String(i + 1).padStart(3, '0');
-		return { number, name: `#${number} Carpet`, designer: 'JR', ...placeholderDetails };
-	});
-}
 
 export const categories: Category[] = [
 	{
@@ -66,20 +54,12 @@ export const categories: Category[] = [
 		titleLight: '.ARTISANAL ',
 		titleBold: 'RUGS.',
 		intro: rugIntro,
-		story: {
-			caption: 'HAND KNOTTED RUGS',
-			text: placeholderDetails.description
-		},
-		products: carpets(28)
-	},
-	{
-		slug: 'art-and-sculptures',
-		titleLight: '.ART & ',
-		titleBold: 'SCULPTURES.',
-		// Placeholder copy from the Figma file (same as the rugs page) until the real text is ready
-		intro: rugIntro,
-		products: carpets(14)
+		// The story block (loom photo + text) on product pages is hidden until its photo and text are ready:
+		// story: { image: '/products/rugs/story.webp', caption: 'HAND KNOTTED RUGS', text: '...' },
+		products: rugs
 	}
+	// Art & Sculptures is on hold. To bring it back, add an entry here like the one above
+	// (slug: 'art-and-sculptures', titleLight: '.ART & ', titleBold: 'SCULPTURES.').
 ];
 
 export function getCategory(slug: string) {
