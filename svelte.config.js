@@ -6,7 +6,14 @@ const config = {
 		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
 		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
 		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
-		adapter: adapter()
+		adapter: adapter(),
+		prerender: {
+			// The privacy policy page doesn't exist yet; don't fail the build over links to it
+			handleHttpError: ({ path, message }) => {
+				if (path === '/privacy-policy') return;
+				throw new Error(message);
+			}
+		}
 	}
 };
 
