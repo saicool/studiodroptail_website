@@ -2,9 +2,11 @@
 	import Gallery from '$lib/components/Gallery.svelte';
 	import ProductCard from '$lib/components/ProductCard.svelte';
 	import { productSlug } from '$lib/data/catalogue';
+	import { crafts } from '$lib/data/crafts';
 
 	let { data } = $props();
 	const { category, product, related } = $derived(data);
+	const story = $derived((product.artForm && crafts[product.artForm]) || category.story);
 	const gallery = $derived(
 		product.gallery ?? ([product.image, product.hoverImage].filter(Boolean) as string[])
 	);
@@ -56,15 +58,15 @@
 	</dl>
 </section>
 
-{#if category.story}
+{#if story}
 	<section class="story">
 		<figure>
 			<div class="story-media">
-				{#if category.story.image}<img src={category.story.image} alt="" loading="lazy" />{/if}
+				{#if story.image}<img src={story.image} alt={story.caption} loading="lazy" />{/if}
 			</div>
-			<figcaption>{category.story.caption}</figcaption>
+			<figcaption>{story.caption}</figcaption>
 		</figure>
-		<p>{category.story.text}</p>
+		<p>{story.text}</p>
 	</section>
 {/if}
 
@@ -123,8 +125,9 @@
 	.story {
 		display: grid;
 		grid-template-columns: calc(807 * var(--u)) calc(831 * var(--u));
-		column-gap: calc(156 * var(--u));
-		padding: calc(113 * var(--u)) var(--pad) 0 calc(118 * var(--u));
+		column-gap: calc(89 * var(--u));
+		align-items: start;
+		padding: calc(30 * var(--u)) var(--pad) 0 calc(92 * var(--u));
 	}
 	.story-media {
 		aspect-ratio: 807 / 573;
@@ -141,7 +144,7 @@
 		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
 	}
 	.story p {
-		padding-top: calc(113 * var(--u));
+		padding-top: calc(83 * var(--u));
 		font: 400 calc(38.2 * var(--u)) / calc(47.97 * var(--u)) 'Inter', sans-serif;
 	}
 

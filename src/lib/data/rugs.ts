@@ -930,7 +930,7 @@ export const rugs: Product[] = [
 			"/products/rugs/040-4.webp"
 		],
 		"description": "The Nomadic Threads collection blends tradition and modernity with jute dhurrie and Jute somak. It seamlessly merges visual and tactile textures, telling stories of tribal craftsmanship. What sets the Nomadic Threads collection apart is its ability to seamlessly blend traditional techniques with contemporary aesthetics. Each piece tells a story, carrying with it the essence of generations of skill and creativity. The natural fibers of jute bring warmth and earthiness, while the intricate weaves and patterns add depth and character to the decor. From cozy living rooms to minimalist offices, these pieces add an understated elegance and warmth to any space.",
-		"artForm": "Dhurrie",
+		"artForm": "Handwoven",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -953,7 +953,7 @@ export const rugs: Product[] = [
 			"/products/rugs/041-4.webp"
 		],
 		"description": "The Nomadic Threads collection blends tradition and modernity with jute dhurrie and Jute somak. It seamlessly merges visual and tactile textures, telling stories of tribal craftsmanship. What sets the Nomadic Threads collection apart is its ability to seamlessly blend traditional techniques with contemporary aesthetics. Each piece tells a story, carrying with it the essence of generations of skill and creativity. The natural fibers of jute bring warmth and earthiness, while the intricate weaves and patterns add depth and character to the decor. From cozy living rooms to minimalist offices, these pieces add an understated elegance and warmth to any space.",
-		"artForm": "Dhurrie",
+		"artForm": "Handwoven",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
