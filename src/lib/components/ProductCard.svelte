@@ -42,6 +42,13 @@
 	.media:has(img) {
 		background: #fff;
 	}
+	/* The main photo is shown whole (never cropped), centred in the same-size tile
+	   with a little white space around it, so every card lines up. */
+	.main {
+		object-fit: contain;
+		padding: 6%;
+	}
+	/* The hover photo is a close-up of the texture, so it fills the tile */
 	.hover {
 		opacity: 0;
 	}
