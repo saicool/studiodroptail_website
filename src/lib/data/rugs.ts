@@ -233,7 +233,8 @@ export const rugs: Product[] = [
 			"/products/rugs/010-1.webp",
 			"/products/rugs/010-2.webp",
 			"/products/rugs/010-3.webp",
-			"/products/rugs/010-4.webp"
+			"/products/rugs/010-4.webp",
+			"/products/rugs/010-5.webp"
 		],
 		"description": "Shaped like a cut stone, this rug is built from angular facets of burnt red and apricot. Fine carved lines run across each plane and catch the light differently with every turn. Hand tufted in wool and viscose, it brings the quiet weight of a sculpture to the floor.",
 		"artForm": "Hand Tufted",
