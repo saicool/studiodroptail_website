@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Banner from '$lib/components/Banner.svelte';
-	import SiteMenu from '$lib/components/SiteMenu.svelte';
-	import MenuButton from '$lib/components/MenuButton.svelte';
+	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
-	let menuOpen = $state(false);
 	let aboutEl: HTMLElement;
 
 	onMount(() => {
@@ -23,7 +20,9 @@
 		function glide() {
 			if (cancelled) return;
 			const start = window.scrollY;
-			const offset = window.innerWidth > 900 ? window.innerWidth * (90 / 1920) + 20 : 72;
+			// Stop just under the fixed header (banner + logo bar)
+			const u = window.innerWidth > 900 ? Math.min(1, Math.max(0.62, window.innerWidth / 1920)) : 1;
+			const offset = window.innerWidth > 900 ? 20 + 141 * u + 20 * u : 20 + 72 + 16;
 			const target = aboutEl.getBoundingClientRect().top + window.scrollY - offset;
 			const dist = target - start;
 			if (dist <= 0) return;
@@ -74,7 +73,7 @@
 </svelte:head>
 
 <div class="site">
-	<div class="banner-slot"><Banner /></div>
+	<SiteHeader />
 
 	<!-- First screen: the logo, in exactly the same place as on the homepage -->
 	<section class="hero">
@@ -144,9 +143,6 @@
 	</main>
 
 	<SiteFooter />
-
-	<SiteMenu bind:open={menuOpen} />
-	<MenuButton bind:open={menuOpen} />
 </div>
 
 <style>
@@ -158,18 +154,16 @@
 		color: #000;
 		font-family: 'Inter', sans-serif;
 	}
-	.banner-slot {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 4;
-	}
 
-	/* Same box and position as the homepage logo */
+	/* Same box and position as the homepage logo: the hero fills the screen below the header */
 	.hero {
 		position: relative;
-		height: 100vh;
+		height: calc(100vh - 20px - 141 * var(--u));
+	}
+	@media (max-width: 900px) {
+		.hero {
+			height: calc(100vh - 20px - 72px);
+		}
 	}
 	.hero-logo {
 		position: absolute;
