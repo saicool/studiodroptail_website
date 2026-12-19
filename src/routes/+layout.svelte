@@ -26,7 +26,7 @@
 		<a href="tel:+393206991646">T: +39 3206991646</a>
 	</div>
 	<div class="footer-right">
-		<span class="copyright">© 2026</span>
+		<span class="copyright">Est. 1994</span>
 	</div>
 </footer>
 {/if}
@@ -76,8 +76,8 @@
 		justify-content: space-between;
 		padding: 0.8rem 2rem;
 		color: #000;
-		font-family: 'Mansalva', serif;
-		font-size: 0.85rem;
+		font-family: 'Inter', sans-serif;
+		font-size: 0.8rem;
 		letter-spacing: 0.04em;
 		flex-wrap: wrap;
 	}

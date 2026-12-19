@@ -29,7 +29,7 @@
 		<span class="item">Punavuorenkatu 16, 00150 Helsinki</span>
 		<a class="item" href="mailto:info@studiodroptail.com">E: info@Studiodroptail.com</a>
 		<a class="item" href="tel:+393206991646">T: +39 3206991646</a>
-		<span class="copy">© 2026</span>
+		<span class="copy">Est. 1994</span>
 	</div>
 </footer>
 
@@ -101,7 +101,7 @@
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		font: 400 15px/17.5px 'Mansalva', cursive;
+		font: 400 14px/17.5px 'Inter', sans-serif;
 	}
 	.bottom a {
 		color: #000;
@@ -115,8 +115,7 @@
 	}
 	.copy {
 		margin-left: auto;
-		font-size: 20.3px;
-		line-height: 23.66px;
+		letter-spacing: 0.02em;
 	}
 	@media (max-width: 900px) {
 		.bottom {
