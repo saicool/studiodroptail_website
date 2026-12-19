@@ -212,7 +212,7 @@
 
 
 	.contacts {
-		margin: calc(240 * var(--u)) 0 calc(60 * var(--u));
+		margin: calc(240 * var(--u)) 0 calc(32 * var(--u));
 		text-align: center;
 	}
 	.contacts h2 {

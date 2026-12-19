@@ -36,7 +36,7 @@
 <style>
 	.footer {
 		background: #fff;
-		padding: calc(32 * var(--u)) 0 16px;
+		padding: 0 0 16px;
 		color: #000;
 	}
 	.newsletter {
@@ -96,7 +96,7 @@
 		font: 400 14px 'Inter', sans-serif;
 	}
 	.bottom {
-		margin-top: calc(109 * var(--u));
+		margin-top: calc(64 * var(--u));
 		padding: calc(23.4 * var(--u)) var(--pad) 0;
 		display: flex;
 		align-items: center;
