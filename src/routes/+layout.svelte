@@ -2,7 +2,10 @@
 	import { page } from '$app/state';
 	let { children } = $props();
 	// Catalogue pages (rugs, art, products) bring their own footer from the new design
-	const isCatalogue = $derived(page.route.id?.startsWith('/(catalogue)') ?? false);
+	// The About page also brings its own (newsletter) footer
+	const isCatalogue = $derived(
+		(page.route.id?.startsWith('/(catalogue)') || page.route.id === '/about') ?? false
+	);
 </script>
 
 <svelte:head>

@@ -1,11 +1,21 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
 	import MenuButton from '$lib/components/MenuButton.svelte';
 
 
 	let menuOpen = $state(false);
+	let leaving = $state(false);
+
+	// Logo click: the images fade away, the logo stays exactly where it is, and the About page
+	// takes over with the same logo in the same place (it then glides up to the About text).
+	function openAbout() {
+		if (leaving) return;
+		leaving = true;
+		setTimeout(() => goto('/about'), 650);
+	}
 	let scrollContainer: HTMLDivElement;
 
 
@@ -119,11 +129,11 @@
 	<title>STUDIO DROPTAIL</title>
 </svelte:head>
 
-<div class="page">
+<div class="page" class:leaving>
 	<div class="banner-slot"><Banner /></div>
 
 	<div class="header">
-		<button tabindex="0" onclick={() => (menuOpen = true)}>
+		<button tabindex="0" onclick={openAbout} aria-label="About Studio Droptail">
 			<img src="Heading 1.svg" alt="Studio Droptail" loading="eager"/>
 		</button>
 	</div>
@@ -195,6 +205,18 @@
 		left: 0;
 		right: 0;
 		z-index: 4; /* above the images and logo, under the open menu */
+	}
+
+	/* Fade the images (and the small footer) out when leaving for the About page */
+	.grid-scroll {
+		transition: opacity 600ms cubic-bezier(0.075, 0.82, 0.165, 1);
+	}
+	.leaving .grid-scroll {
+		opacity: 0;
+	}
+	:global(html:has(.page.leaving) .footer) {
+		opacity: 0;
+		transition: opacity 600ms;
 	}
 
 	.grid-scroll {
