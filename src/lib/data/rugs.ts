@@ -17,7 +17,7 @@ export const rugs: Product[] = [
 			"/products/rugs/001-3.webp",
 			"/products/rugs/001-4.webp"
 		],
-		"description": "The elegance of the Free Verse collection by Kavi will elevate any room in your home. The collection is lost in the translation of design language between hand and machine and showcases crumbling foil, inexpert origami, and traced drawings. Made from Persian knotting with the finest hand-carded, hand-spun wool and bamboo silk to make every rug in the collection a piece of art.",
+		"description": "A classic medallion, seen through Kavi's Free Verse lens. An ornate Persian field of sunset gold blooms over an oyster and fuchsia ground, its border softly faded as if worn by time. Hand knotted in wool and silk, the familiar is made new, and the sheen keeps every detail glowing.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -180,7 +180,7 @@ export const rugs: Product[] = [
 			"/products/rugs/008-3.webp",
 			"/products/rugs/008-4.webp"
 		],
-		"description": "In the Afterglow collection is inspired by light and shadow play of spatial planes in nature. Interpreted in a painterly style, the complexity of the colors and shades is built through minute details. One can immerse in the complex details of a small space and in another moment wonder away to the magic of the full flow of the work. A pleasant effect or feeling that lingers after something is done, experienced, or achieved, basking in the afterglow of success.",
+		"description": "From Kavi's Afterglow collection, inspired by light and shadow moving across spatial planes. Deep sangria and rust are pulled into soft, streaked bands, like warm light slipping across a wall at the end of the day. Hand knotted in wool and bamboo silk, its colour seems to glow from within.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -252,7 +252,7 @@ export const rugs: Product[] = [
 			"/products/rugs/011-3.webp",
 			"/products/rugs/011-4.webp"
 		],
-		"description": "In the Afterglow collection is inspired by light and shadow play of spatial planes in nature. Interpreted in a painterly style, the complexity of the colors and shades is built through minute details. One can immerse in the complex details of a small space and in another moment wonder away to the magic of the full flow of the work. A pleasant effect or feeling that lingers after something is done, experienced, or achieved, basking in the afterglow of success.",
+		"description": "Afterglow by Kavi, painted in mist. Charcoal, black olive and dark ivory drift across the surface in loose, cloud-like washes, with flashes of slate blue breaking through. Hand knotted in wool and bamboo silk, it reads like a storm sky caught just before it clears.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -300,7 +300,7 @@ export const rugs: Product[] = [
 			"/products/rugs/013-3.webp",
 			"/products/rugs/013-4.webp"
 		],
-		"description": "In the Afterglow collection is inspired by light and shadow play of spatial planes in nature. Interpreted in a painterly style, the complexity of the colors and shades is built through minute details. One can immerse in the complex details of a small space and in another moment wonder away to the magic of the full flow of the work. A pleasant effect or feeling that lingers after something is done, experienced, or achieved, basking in the afterglow of success.",
+		"description": "In this Afterglow piece by Kavi, planes of sea green, sage and soft plum overlap like shadows cast by folded paper. Each block is built from fine, streaked knots, so its edges blur and shimmer. Hand knotted in wool and bamboo silk, the colours shift quietly as the light moves through the day.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -324,7 +324,7 @@ export const rugs: Product[] = [
 			"/products/rugs/014-3.webp",
 			"/products/rugs/014-4.webp"
 		],
-		"description": "In the Afterglow collection is inspired by light and shadow play of spatial planes in nature. Interpreted in a painterly style, the complexity of the colors and shades is built through minute details. One can immerse in the complex details of a small space and in another moment wonder away to the magic of the full flow of the work. A pleasant effect or feeling that lingers after something is done, experienced, or achieved, basking in the afterglow of success.",
+		"description": "Kavi's Afterglow in its quietest form. Warm greys, taupe and white are layered in fine horizontal strokes, like stone seen through morning haze. Hand knotted in wool and bamboo silk, the surface rewards a closer look, where small details of colour emerge from the calm.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -348,7 +348,7 @@ export const rugs: Product[] = [
 			"/products/rugs/015-3.webp",
 			"/products/rugs/015-4.webp"
 		],
-		"description": "In the Afterglow collection is inspired by light and shadow play of spatial planes in nature. Interpreted in a painterly style, the complexity of the colors and shades is built through minute details. One can immerse in the complex details of a small space and in another moment wonder away to the magic of the full flow of the work. A pleasant effect or feeling that lingers after something is done, experienced, or achieved, basking in the afterglow of success.",
+		"description": "From Kavi's Afterglow collection, a sky in watercolour. Light sea mist and pale blue spread across the surface and fade into soft white, with a touch of ochre settling near the edge. Hand knotted in wool and silk and finished with a fringe, it brings the stillness of open air into the room.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -372,7 +372,7 @@ export const rugs: Product[] = [
 			"/products/rugs/016-3.webp",
 			"/products/rugs/016-4.webp"
 		],
-		"description": "In the Afterglow collection is inspired by light and shadow play of spatial planes in nature. Interpreted in a painterly style, the complexity of the colors and shades is built through minute details. One can immerse in the complex details of a small space and in another moment wonder away to the magic of the full flow of the work. A pleasant effect or feeling that lingers after something is done, experienced, or achieved, basking in the afterglow of success.",
+		"description": "A warm Afterglow by Kavi. Soft beige deepens into peach, terracotta and rust towards the corners, like late sunlight falling across a plaster wall. Hand knotted in wool and silk, its gentle gradients and fine streaks give the rug a glow that changes with the hour.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -396,7 +396,7 @@ export const rugs: Product[] = [
 			"/products/rugs/017-3.webp",
 			"/products/rugs/017-4.webp"
 		],
-		"description": "In the Afterglow collection is inspired by light and shadow play of spatial planes in nature. Interpreted in a painterly style, the complexity of the colors and shades is built through minute details. One can immerse in the complex details of a small space and in another moment wonder away to the magic of the full flow of the work. A pleasant effect or feeling that lingers after something is done, experienced, or achieved, basking in the afterglow of success.",
+		"description": "Kavi's Afterglow, drawn in near-neutrals. Dune dust and cloud white fall in soft vertical drips and horizontal washes, like reflections trembling on still water. Hand knotted in wool and bamboo silk, its pale palette brings light and space to a room while still holding plenty to discover.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -468,7 +468,7 @@ export const rugs: Product[] = [
 			"/products/rugs/020-3.webp",
 			"/products/rugs/020-4.webp"
 		],
-		"description": "Inde Rose channels art, architecture, design, and nature into larger-than-life art objects that harmonize, and in doing so, creates relationships between spaces, bodies, and the experience of beauty and luxury. Hand-knotted to perfection using the finest silk, the collection takes the historic tradition of coordinated décor elements to the next level with its coordinated pairs of rugs. Each pair has one graphic-heavy piece and a visually lighter one that subtly mirrors its palette and patterns.",
+		"description": "Inde Rose by Vinita Chaitanya turns the rug into a larger-than-life art object. In this oval, elephants wander through a dense jungle of surf green leaves, with deep red blossoms glowing between them. Hand knotted in wool and silk, every leaf is drawn in fine detail, like a botanical painting underfoot.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -492,7 +492,7 @@ export const rugs: Product[] = [
 			"/products/rugs/021-3.webp",
 			"/products/rugs/021-4.webp"
 		],
-		"description": "The collection, Jaipur Wunderkammer is inspired by the peculiar architecture and colors of the city of Jaipur. It is a tribute to all the things that make this city unique and uses rugs as a medium to bring to life its art and culture. The collection will make you fall in love with the subtle charisma of the pink city. Made from hand tufted wool and viscose to provide a cozy and luxurious appearance.",
+		"description": "Matteo Cibic's Jaipur Wunderkammer is a love letter to the Pink City. Overlapping circles, striped in brown, gold and tea rose, echo the arches and domes of Jaipur. Hand tufted in wool and viscose, its scalloped outline and carved stripes make it as much an object as a rug.",
 		"artForm": "Hand Tufted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -564,7 +564,7 @@ export const rugs: Product[] = [
 			"/products/rugs/024-3.webp",
 			"/products/rugs/024-4.webp"
 		],
-		"description": "The gradual decline of civilizations to disorder: the patterns within this collection seem to create that sense of disorder and yet there is an almost hypnotic sense of calm and peace within each. It is this juxtaposition that the collection speaks to.",
+		"description": "Entropy explores the slow slide from order into disorder. Here, light peach and medium tan break apart in distressed, eroded patches, like an old wall losing its plaster, yet the result is strangely calm. Hand knotted in wool, it carries the beauty of things that change with time.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -636,7 +636,7 @@ export const rugs: Product[] = [
 			"/products/rugs/027-3.webp",
 			"/products/rugs/027-4.webp"
 		],
-		"description": "Explore modern designs for a contemporary space with the opulent Uvenuti collection. A collection of mesh textures and abstract designs, Uvenuti weaves a calm atmosphere with on-trend blues, saturated grays, and earth hues of white. Knotted to perfection, by hand, using high-quality premium yarns, it is a work of art for your floors, perfect for an artistic look in your living room or professional spaces.",
+		"description": "From the Uvenuti collection, a quiet study in texture. Fine lines radiate outward from the centre across a field of ashwood and honey, like ripples spreading from a single point. Hand knotted in wool and bamboo silk, the sheen changes with every angle and gives a simple palette real depth.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -660,7 +660,7 @@ export const rugs: Product[] = [
 			"/products/rugs/028-3.webp",
 			"/products/rugs/028-4.webp"
 		],
-		"description": "Featuring a contemporary take on Moroccan patterns, the range of hand-knotted rugs from the Zuri collection are sure to bring out the best with any decor scheme. Showcased in vibrant natural tones, these plush area rugs showcase distressed designs that are reminiscent of tile motifs. They are constructed of handspun wool, giving them a soft and luxurious texture.",
+		"description": "From the Zuri collection, a contemporary take on Moroccan pattern, reduced to its purest form. Undyed white wool rises in fine, uneven ridges that run across the rug like lines drawn by hand. Hand knotted, its soft, deep pile brings warmth and texture without a single colour.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -708,7 +708,7 @@ export const rugs: Product[] = [
 			"/products/rugs/030-3.webp",
 			"/products/rugs/030-4.webp"
 		],
-		"description": "With its tone-on-tone palette, the rugs from the Azalea collection will instantly uplift the mood of any space. Adding warmth and comfort to floors and tying together a variety of decor, these wool and viscose rugs are knotted by hand with a soft texture that makes every step inviting.",
+		"description": "Shaped like a slice of a tree, this Azalea rug traces growth rings in tone-on-tone marble and white sand. Threads of gold zari run through it like cracks mended with gold, catching the light as you move. Hand knotted in bamboo silk and zari, it turns a natural form into something precious.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -732,7 +732,7 @@ export const rugs: Product[] = [
 			"/products/rugs/031-3.webp",
 			"/products/rugs/031-4.webp"
 		],
-		"description": "With its tone-on-tone palette, the rugs from the Azalea collection will instantly uplift the mood of any space. Adding warmth and comfort to floors and tying together a variety of decor, these wool and viscose rugs are knotted by hand with a soft texture that makes every step inviting.",
+		"description": "From the Azalea collection. Soft rings of marble and white sand ripple across the field, as if carved from wood or stone, while fine veins of gold zari trace their way through the surface. Hand knotted in bamboo silk and zari, its lustre stays quiet until the light finds the gold.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -897,7 +897,7 @@ export const rugs: Product[] = [
 			"/products/rugs/038-3.webp",
 			"/products/rugs/038-4.webp"
 		],
-		"description": "The Hidden collection is inspired by the unnoticed beauty of experiences and processes while undergoing development and is still in motion. The mystery of not knowing the outcome and result is what dominates every pattern and artful representation of this collection. Made from fine quality wool and bamboo silk, each design depicts the chaotic element of a journey, expressed through a palette of grays, blues, whites, and mahogany, sometimes infused with occasional twirls, otherwise embraced in their basic form.",
+		"description": "The Hidden collection is about beauty still in motion, before the outcome is known. Pale green, moss and soft sand are washed in long vertical strokes, like reeds blurred by rain. Hand knotted in wool and silk, its silky highlights and muted tones give the rug a calm, unfinished poetry.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -921,7 +921,7 @@ export const rugs: Product[] = [
 			"/products/rugs/039-3.webp",
 			"/products/rugs/039-4.webp"
 		],
-		"description": "The Jean collection celebrates the beauty of foundational textures and versatile design. Artisans skillfully craft each piece on traditional hand looms, primarily using durable wool yarn. Jean pieces often blur boundaries between form and void, circle and square, offering styles from subtle abstracts and tribal patterns to calming solid hues. The focus remains on creating pleasing textures and easy-to-match colors that complement any living space. These rugs provide a touch of understated elegance and reliable style for everyday life, forming the perfect base with comfort and quiet sophistication.",
+		"description": "Jean celebrates foundational textures. This piece is pure colour: apricot fading into peach dust in a soft, even gradient from one end to the other. Woven on a handloom in wool, it is simple, warm and easy to live with, a quiet base for the rest of the room.",
 		"artForm": "Handloom",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -945,7 +945,7 @@ export const rugs: Product[] = [
 			"/products/rugs/040-3.webp",
 			"/products/rugs/040-4.webp"
 		],
-		"description": "The Nomadic Threads collection blends tradition and modernity with jute dhurrie and Jute somak. It seamlessly merges visual and tactile textures, telling stories of tribal craftsmanship. What sets the Nomadic Threads collection apart is its ability to seamlessly blend traditional techniques with contemporary aesthetics. Each piece tells a story, carrying with it the essence of generations of skill and creativity. The natural fibers of jute bring warmth and earthiness, while the intricate weaves and patterns add depth and character to the decor. From cozy living rooms to minimalist offices, these pieces add an understated elegance and warmth to any space.",
+		"description": "From the Nomadic Threads collection. An organic oval of natural jute, with a textured inner pebble set slightly off-centre, like a stone resting in sand. Handwoven using techniques passed down through generations, its earthy tone and tactile weave bring quiet warmth to a room.",
 		"artForm": "Handwoven",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -968,7 +968,7 @@ export const rugs: Product[] = [
 			"/products/rugs/041-3.webp",
 			"/products/rugs/041-4.webp"
 		],
-		"description": "The Nomadic Threads collection blends tradition and modernity with jute dhurrie and Jute somak. It seamlessly merges visual and tactile textures, telling stories of tribal craftsmanship. What sets the Nomadic Threads collection apart is its ability to seamlessly blend traditional techniques with contemporary aesthetics. Each piece tells a story, carrying with it the essence of generations of skill and creativity. The natural fibers of jute bring warmth and earthiness, while the intricate weaves and patterns add depth and character to the decor. From cozy living rooms to minimalist offices, these pieces add an understated elegance and warmth to any space.",
+		"description": "From the Nomadic Threads collection. Small blocks of natural jute and ivory alternate in a tight checkerboard, framed by a plain border. Handwoven using traditional tribal techniques, the pattern feels both graphic and handmade, and the natural fibre brings warmth and texture underfoot.",
 		"artForm": "Handwoven",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
