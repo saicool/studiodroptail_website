@@ -49,7 +49,9 @@
 	:global(html, body) {
 		width: 100%;
 		height: 100%;
-		overflow-x: hidden;
+		/* "clip" (not "hidden") so the page itself scrolls, not the body box.
+		   That lets every page open at the very top when you click through. */
+		overflow-x: clip;
 		font-family: 'Cormorant Garamond', serif;
 	}
 
