@@ -32,9 +32,9 @@ export const crafts: Record<string, Craft> = {
 		tagline: 'Luxury, Woven In Rhythm.',
 		text: 'Handloom weaving is a dance between man and machine-except the machine is powered by human hands alone. This technique is known for producing subtle, symmetrical patterns and textures that feel soft underfoot and soothing to the eye.'
 	},
-	'Wall Art': {
+	'Hand Knotted Wall Art': {
 		image: '/products/crafts/wall-art.webp',
-		caption: 'WALL ART',
+		caption: 'HAND KNOTTED WALL ART',
 		tagline: 'The Gold Standard Of Rug-Making.',
 		text: handKnottedText
 	}

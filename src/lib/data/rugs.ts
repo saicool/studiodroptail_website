@@ -41,7 +41,7 @@ export const rugs: Product[] = [
 			"/products/rugs/002-3.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Hand Knotted",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -64,7 +64,7 @@ export const rugs: Product[] = [
 			"/products/rugs/003-3.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Hand Knotted",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -86,7 +86,7 @@ export const rugs: Product[] = [
 			"/products/rugs/004-2.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Hand Knotted",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -110,7 +110,7 @@ export const rugs: Product[] = [
 			"/products/rugs/005-4.webp",
 			"/products/rugs/005-5.webp"
 		],
-		"artForm": "Hand Knotted",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -131,7 +131,7 @@ export const rugs: Product[] = [
 			"/products/rugs/006-1.webp",
 			"/products/rugs/006-2.webp"
 		],
-		"artForm": "Hand Knotted",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -744,7 +744,7 @@ export const rugs: Product[] = [
 			"/products/rugs/032-3.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Wall Art",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -766,7 +766,7 @@ export const rugs: Product[] = [
 			"/products/rugs/033-2.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Wall Art",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -790,7 +790,7 @@ export const rugs: Product[] = [
 			"/products/rugs/034-4.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Hand Knotted",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -814,7 +814,7 @@ export const rugs: Product[] = [
 			"/products/rugs/035-4.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Wall Art",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
@@ -838,7 +838,7 @@ export const rugs: Product[] = [
 			"/products/rugs/036-4.webp"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
-		"artForm": "Hand Knotted",
+		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
 		"size": [
