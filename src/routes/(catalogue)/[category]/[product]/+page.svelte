@@ -53,7 +53,7 @@
 		<dd>Upon request, please contact <a href="mailto:info@studiodroptail.com?subject={encodeURIComponent(product.name)}">info@studiodroptail.com</a></dd>
 		<dt>Technical sheet:</dt>
 		<dd>
-			{#if product.technicalSheet}<a href={product.technicalSheet} download>Download</a>{:else}<a href="mailto:info@studiodroptail.com?subject={encodeURIComponent('Technical sheet: ' + product.name)}">Download</a>{/if}
+			{#if product.technicalSheet}<a href={product.technicalSheet} target="_blank" rel="noopener">Download</a>{:else}<a href="mailto:info@studiodroptail.com?subject={encodeURIComponent('Technical sheet: ' + product.name)}">Download</a>{/if}
 		</dd>
 	</dl>
 </section>
