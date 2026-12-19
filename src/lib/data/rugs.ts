@@ -43,7 +43,7 @@ export const rugs: Product[] = [
 			"/products/rugs/002-video-2.mp4",
 			"/products/rugs/002-video.mp4"
 		],
-		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
+		"description": "Lorenzo Vitturi presents a series of hand-knotted wall pieces created with artisans of the Jaipur Rug Foundation in India. Rooted in his origins in Venice and Peru, the works translate his sculptural language into wool and silk: soft volumes, cascading fringe and fractal textures that shift with scale. Each piece reads like an emotional map, a meeting point of cultures, materials and hands, where borders begin to dissolve.",
 		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -67,7 +67,7 @@ export const rugs: Product[] = [
 			"/products/rugs/003-3.webp",
 			"/products/rugs/003-video.mp4"
 		],
-		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
+		"description": "Lorenzo Vitturi presents a series of hand-knotted wall pieces created with artisans of the Jaipur Rug Foundation in India. Rooted in his origins in Venice and Peru, the works translate his sculptural language into wool and silk: soft volumes, cascading fringe and fractal textures that shift with scale. Each piece reads like an emotional map, a meeting point of cultures, materials and hands, where borders begin to dissolve.",
 		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -91,7 +91,7 @@ export const rugs: Product[] = [
 			"/products/rugs/004-3.webp",
 			"/products/rugs/004-video.mp4"
 		],
-		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
+		"description": "Lorenzo Vitturi presents a series of hand-knotted wall pieces created with artisans of the Jaipur Rug Foundation in India. Rooted in his origins in Venice and Peru, the works translate his sculptural language into wool and silk: soft volumes, cascading fringe and fractal textures that shift with scale. Each piece reads like an emotional map, a meeting point of cultures, materials and hands, where borders begin to dissolve.",
 		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -116,7 +116,7 @@ export const rugs: Product[] = [
 			"/products/rugs/005-4.webp",
 			"/products/rugs/005-5.webp"
 		],
-		"description": "Named after murrina, the art of fusing coloured glass canes into one pattern, this hand-knotted wall piece weaves checks of tiger lily and blue inside a dense ebony outline. A long curtain of blue fringe falls across the surface, turning a quiet wall into a moment of slow movement.",
+		"description": "Lorenzo Vitturi presents a series of hand-knotted wall pieces created with artisans of the Jaipur Rug Foundation in India. Rooted in his origins in Venice and Peru, the works translate his sculptural language into wool and silk: soft volumes, cascading fringe and fractal textures that shift with scale. Each piece reads like an emotional map, a meeting point of cultures, materials and hands, where borders begin to dissolve.",
 		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -140,7 +140,7 @@ export const rugs: Product[] = [
 			"/products/rugs/006-3.webp",
 			"/products/rugs/006-video.mp4"
 		],
-		"description": "Metamorphosis captures a form caught mid-change. Pile in deep red and gold is folded inside an ebony outline, giving way to soft blue tufts and a red fringe that spills from its base. Hand knotted in wool and bamboo silk, it hangs like a living sculpture, never quite finished becoming.",
+		"description": "Lorenzo Vitturi presents a series of hand-knotted wall pieces created with artisans of the Jaipur Rug Foundation in India. Rooted in his origins in Venice and Peru, the works translate his sculptural language into wool and silk: soft volumes, cascading fringe and fractal textures that shift with scale. Each piece reads like an emotional map, a meeting point of cultures, materials and hands, where borders begin to dissolve.",
 		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
