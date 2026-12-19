@@ -131,7 +131,7 @@
 				</div>
 				<div>
 					<span>Office:</span>
-					<b class="u">Punavuorenkatu 16,<br />Helsinki 00150</b>
+					<a href="https://www.google.com/maps/search/?api=1&amp;query=Punavuorenkatu+16%2C+00150+Helsinki" target="_blank" rel="noopener noreferrer"><b>Punavuorenkatu 16,<br />Helsinki 00150</b></a>
 				</div>
 				<div>
 					<span>Social:</span>
