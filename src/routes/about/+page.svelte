@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>STUDIO DROPTAIL • ABOUT</title>
+</svelte:head>
+
 <div class="page">
 	<div class="overlay"></div>
 	<div class="content">

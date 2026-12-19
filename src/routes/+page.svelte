@@ -114,6 +114,10 @@
 	];
 </script>
 
+<svelte:head>
+	<title>STUDIO DROPTAIL</title>
+</svelte:head>
+
 <div class="page">
 	<header>
 		<p class="header-text">Just hired a web designer........</p>
