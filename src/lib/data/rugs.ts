@@ -112,9 +112,9 @@ export const rugs: Product[] = [
 		"gallery": [
 			"/products/rugs/005-1.webp",
 			"/products/rugs/005-2.webp",
+			"/products/rugs/005-6.webp",
 			"/products/rugs/005-3.webp",
-			"/products/rugs/005-4.webp",
-			"/products/rugs/005-5.webp"
+			"/products/rugs/005-4.webp"
 		],
 		"description": "Lorenzo Vitturi presents a series of hand-knotted wall pieces created with artisans of the Jaipur Rug Foundation in India. Rooted in his origins in Venice and Peru, the works translate his sculptural language into wool and silk: soft volumes, cascading fringe and fractal textures that shift with scale. Each piece reads like an emotional map, a meeting point of cultures, materials and hands, where borders begin to dissolve.",
 		"artForm": "Hand Knotted Wall Art",
