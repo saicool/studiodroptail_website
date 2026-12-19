@@ -110,6 +110,7 @@ export const rugs: Product[] = [
 			"/products/rugs/005-4.webp",
 			"/products/rugs/005-5.webp"
 		],
+		"description": "Named after murrina, the art of fusing coloured glass canes into one pattern, this hand-knotted wall piece weaves checks of tiger lily and blue inside a dense ebony outline. A long curtain of blue fringe falls across the surface, turning a quiet wall into a moment of slow movement.",
 		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -131,6 +132,7 @@ export const rugs: Product[] = [
 			"/products/rugs/006-1.webp",
 			"/products/rugs/006-2.webp"
 		],
+		"description": "Metamorphosis captures a form caught mid-change. Pile in deep red and gold is folded inside an ebony outline, giving way to soft blue tufts and a red fringe that spills from its base. Hand knotted in wool and bamboo silk, it hangs like a living sculpture, never quite finished becoming.",
 		"artForm": "Hand Knotted Wall Art",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -154,6 +156,7 @@ export const rugs: Product[] = [
 			"/products/rugs/007-3.webp",
 			"/products/rugs/007-4.webp"
 		],
+		"description": "From the Free Verse collection by Kavi, this rug turns a hand-drawn gesture into knots. Quick strokes of sunset orange are scattered across a field of fuchsia rose, like pencil marks left on paper. Hand knotted in wool and silk, its sheen shifts with the light and keeps the surface alive all day.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -201,6 +204,7 @@ export const rugs: Product[] = [
 			"/products/rugs/009-3.webp",
 			"/products/rugs/009-4.webp"
 		],
+		"description": "Panels of mint, stone and moss rest quietly beneath a sweeping ribbon of blue that bends across the rug. Hand tufted in wool and viscose, deep navy fades into lighter shades, so the form seems to flow like water over still ground.",
 		"artForm": "Hand Tufted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -224,6 +228,7 @@ export const rugs: Product[] = [
 			"/products/rugs/010-3.webp",
 			"/products/rugs/010-4.webp"
 		],
+		"description": "Shaped like a cut stone, this rug is built from angular facets of burnt red and apricot. Fine carved lines run across each plane and catch the light differently with every turn. Hand tufted in wool and viscose, it brings the quiet weight of a sculpture to the floor.",
 		"artForm": "Hand Tufted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -271,6 +276,7 @@ export const rugs: Product[] = [
 			"/products/rugs/012-3.webp",
 			"/products/rugs/012-4.webp"
 		],
+		"description": "Part of Kavi's Afterglow collection, inspired by light and shadow moving across spatial planes. Blocks of black berry, ashwood and silver drift into one another with brushed, streaked edges, like the last light fading on a wall at dusk. Hand knotted in wool and bamboo silk for a soft, shifting lustre.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -414,6 +420,7 @@ export const rugs: Product[] = [
 			"/products/rugs/018-3.webp",
 			"/products/rugs/018-4.webp"
 		],
+		"description": "Two soft forms in warm sand and ash grey rest on a pale ground, rounded at every corner. Come Around is about calm and balance: colour placed with restraint and given room to breathe. Hand tufted in wool and viscose, its gentle sheen lets the shapes appear to float.",
 		"artForm": "Hand Tufted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -437,6 +444,7 @@ export const rugs: Product[] = [
 			"/products/rugs/019-3.webp",
 			"/products/rugs/019-4.webp"
 		],
+		"description": "Like a wave caught in motion, this rug unfolds in curling layers of twilight blue and blue heaven, scattered with small flecks like sea foam or stars. Hand tufted in wool and viscose, its free-form outline breaks away from the rectangle and turns the floor into a shoreline.",
 		"artForm": "Hand Tufted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -508,6 +516,7 @@ export const rugs: Product[] = [
 			"/products/rugs/022-3.webp",
 			"/products/rugs/022-4.webp"
 		],
+		"description": "From Kavi's Afterglow collection, this rug holds the softness of light passing through leaves. Lime and sage greens are layered in fine, weathered strokes, as if the colour has been worn by the sun. Hand knotted in wool and bamboo silk, the surface glows gently and changes as you move around it.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -531,6 +540,7 @@ export const rugs: Product[] = [
 			"/products/rugs/023-3.webp",
 			"/products/rugs/023-4.webp"
 		],
+		"description": "Two rounded forms in artichoke green rise from a rectangular base, ringed with tone-on-tone bands like growth rings or ripples on water. Hand knotted in wool and carved by hand, the layers give the surface real depth: a quiet landscape you can feel underfoot.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -578,6 +588,7 @@ export const rugs: Product[] = [
 			"/products/rugs/025-3.webp",
 			"/products/rugs/025-4.webp"
 		],
+		"description": "An oval within an oval, softly offset like a shadow. Aprezo layers artichoke green and stone in carved, sculpted levels, so the rug reads almost like a relief. Hand tufted in wool, its organic outline and muted palette bring a calm, grounded presence to the room.",
 		"artForm": "Hand Tufted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
@@ -673,6 +684,7 @@ export const rugs: Product[] = [
 			"/products/rugs/029-3.webp",
 			"/products/rugs/029-4.webp"
 		],
+		"description": "From the Zuri collection, a contemporary take on Moroccan pattern. Thick blocks of undyed white pile are broken by fine lines of anthracite, like cracks in dried earth or a grid drawn by hand. Hand knotted in natural wool, its deep pile invites you to touch.",
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
 		"year": "Timeless",
