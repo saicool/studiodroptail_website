@@ -76,8 +76,8 @@
 		justify-content: space-between;
 		padding: 0.8rem 2rem;
 		color: #000;
-		font-family: 'Inter', sans-serif;
-		font-size: 0.8rem;
+		font-family: 'Mansalva', serif;
+		font-size: 0.85rem;
 		letter-spacing: 0.04em;
 		flex-wrap: wrap;
 	}

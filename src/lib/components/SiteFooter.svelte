@@ -101,7 +101,7 @@
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		font: 400 14px/17.5px 'Inter', sans-serif;
+		font: 400 15px/17.5px 'Mansalva', cursive;
 	}
 	.bottom a {
 		color: #000;
@@ -115,7 +115,8 @@
 	}
 	.copy {
 		margin-left: auto;
-		letter-spacing: 0.02em;
+		font-size: 20.3px;
+		line-height: 23.66px;
 	}
 	@media (max-width: 900px) {
 		.bottom {
