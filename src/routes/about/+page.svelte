@@ -120,6 +120,17 @@
 				made it real.
 			</p>
 			<p>
+				Alongside our own workshops, we work with a small, carefully chosen circle of
+				<b>independent artisans and ateliers</b>, each a master of its own craft. Some are family workshops
+				that have practised the same technique for generations; others are young studios giving an old craft a
+				new voice. We seek them out and choose them for one reason only: the quality of their hands.
+			</p>
+			<p>
+				We never ask them to become someone else. Every workshop keeps its own way of working, its own rhythm,
+				its own signature. Our role is to <b>bring their work to the people who will treasure it</b>, and to
+				make sure the story of every maker travels with every piece.
+			</p>
+			<p>
 				We are in no hurry. Galleries, and a way to collect our work, are on their way. Until then, this is
 				where we keep our story, and perhaps where yours begins.
 			</p>
