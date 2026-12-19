@@ -26,7 +26,7 @@
 		<a href="tel:+393206991646">T: +39 3206991646</a>
 	</div>
 	<div class="footer-right">
-		<span class="copyright">Est. 1994</span>
+		<span class="copyright">Three decades of craft, since 1994</span>
 	</div>
 </footer>
 {/if}

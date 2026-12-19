@@ -29,7 +29,7 @@
 		<span class="item">Punavuorenkatu 16, 00150 Helsinki</span>
 		<a class="item" href="mailto:info@studiodroptail.com">E: info@Studiodroptail.com</a>
 		<a class="item" href="tel:+393206991646">T: +39 3206991646</a>
-		<span class="copy">Est. 1994</span>
+		<span class="copy">Three decades of craft, since 1994</span>
 	</div>
 </footer>
 
