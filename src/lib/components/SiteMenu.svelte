@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import { afterNavigate } from '$app/navigation';
+	import { rugs } from '$lib/data/rugs';
+
+	// Rug numbers come straight from the rug list, so they stay right when rugs are added
+	const rugCollections = new Set(rugs.map((r) => r.collection?.trim().toLowerCase()).filter(Boolean)).size;
 
 	// The site menu (category list). Opens from the homepage logo and from every Menu button.
 	let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -13,12 +17,12 @@
 	});
 
 	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
-		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10, image: '/arts_and_sculptures_img.jpg' },
-		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5, image: '/fine_furniture_category_2.jpg' },
-		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1, image: '/textiles_category.jpg' },
-		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2, image: '/cultural_craft_category.jpeg' },
-		{ name: '', bold: 'LIGHTS', collections: 1, products: 3, image: null }
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: rugCollections, products: rugs.length, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 0, products: 0, image: '/arts_and_sculptures_img.jpg' },
+		{ name: 'FINE ', bold: 'FURNITURE', collections: 0, products: 0, image: '/fine_furniture_category_2.jpg' },
+		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/textiles_category.jpg' },
+		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/cultural_craft_category.jpeg' },
+		{ name: '', bold: 'LIGHTS', collections: 0, products: 0, image: null }
 	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href?: string }[];
 </script>
 
