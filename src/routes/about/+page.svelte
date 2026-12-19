@@ -108,23 +108,16 @@
 				and <b>designers and artists from around the world</b>.
 			</p>
 			<p>
-				A designer arrives with a sketch, a feeling, a question. Our artisans answer with generations of
-				knowledge. We pair every idea with the hands best suited to bring it to life, and then we let the two
-				talk: through samples and conversations, through patient trial and the occasional happy accident,
-				until the piece finds its form.
-			</p>
-			<p>
-				What comes out of that dialogue is neither purely design nor purely craft. It is
-				<b>contemporary design made by ancestral hands</b>: art, furniture, rugs and objects with a story in
-				every knot, grain and fold, each one carrying two names, the person who imagined it and the craft that
-				made it real.
-			</p>
-			<p>
 				Alongside our own workshops, we work with a carefully chosen circle of
 				<b>artisanal companies of every size</b>, each a master of its own craft. Some are great heritage
-				houses that have carried their craft across generations and whole communities of makers. Others are
-				family workshops, or independent studios giving an old technique a new voice. What unites them is a
-				simple promise: <b>to keep the handmade alive</b>.
+				houses whose looms have passed from grandparent to grandchild, carrying whole villages of makers with
+				them. Others are family workshops where a technique survives because someone refused to let it go, or
+				independent studios teaching an old craft to speak again.
+			</p>
+			<p>
+				All of them are keepers of something fragile. Every knot tied by hand, every surface shaped by a
+				chisel, is a quiet act of remembering. <b>When a craft is no longer practised, it is lost forever.</b>
+				So, piece by piece and hand by hand, we have chosen to <b>keep the handmade alive</b>.
 			</p>
 			<p>
 				Whatever their size, we choose them for the same reasons: <b>the quality of their hands</b>, and the
