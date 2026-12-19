@@ -1,9 +1,16 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { afterNavigate } from '$app/navigation';
 
 	// The site menu (category list). Opens from the homepage logo and from every Menu button.
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 	let hoveredCategory = $state<number | null>(null);
+
+	// Picking a page in the menu always closes the menu, even when you are already on that page
+	afterNavigate(() => {
+		open = false;
+		hoveredCategory = null;
+	});
 
 	const categories = [
 		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
