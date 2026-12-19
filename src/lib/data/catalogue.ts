@@ -1,0 +1,74 @@
+// All product content for the catalogue lives in this one file.
+// To add a product: copy an entry, change its number, text and photos,
+// and drop the photos into static/products/<category>/.
+
+import { rugs } from './rugs';
+
+export type Product = {
+	/** Product number as shown in the name, e.g. "001" */
+	number: string;
+	/** Display name, e.g. "#001 Carpet" */
+	name: string;
+	designer: string;
+	/** Main photo, shown in the grid and first in the gallery */
+	image?: string;
+	/** Second photo, shown when hovering over the card in the grid */
+	hoverImage?: string;
+	/** All photos for the product page gallery (defaults to image + hoverImage) */
+	gallery?: string[];
+	description?: string;
+	artForm?: string;
+	edition?: string;
+	year?: string;
+	/** One line per entry, e.g. metric then imperial */
+	size?: string[];
+	material?: string;
+	/** Link to a downloadable PDF technical sheet */
+	technicalSheet?: string;
+	collection?: string;
+	/** Supplier's own product code, for internal reference */
+	code?: string;
+};
+
+export type Category = {
+	slug: string;
+	/** Title parts: light text, then bold text, as in the design (".ARTISANAL RUGS.") */
+	titleLight: string;
+	titleBold: string;
+	/** Intro paragraphs. Wrap words in **double stars** to make them bold. */
+	intro: string[];
+	/** Story block on the product page (photo + caption + text) */
+	story?: { image?: string; caption: string; text: string };
+	products: Product[];
+};
+
+const rugIntro = [
+	'**Knotted, Woven, Tufted**, no matter the form. it will always represent as a symbol of healing and care.',
+	'Every loop meticulously placed, every tuft tenderly pressed, these rugs embodies the epitome of **craftsmanship and artistry.**\na testament to the **skilled hands of rural India** that brought it to life.',
+	'**Handcrafted in rural India and Nepal.**'
+];
+
+export const categories: Category[] = [
+	{
+		slug: 'artisanal-rugs',
+		titleLight: '.ARTISANAL ',
+		titleBold: 'RUGS.',
+		intro: rugIntro,
+		// The story block (loom photo + text) on product pages is hidden until its photo and text are ready:
+		// story: { image: '/products/rugs/story.webp', caption: 'HAND KNOTTED RUGS', text: '...' },
+		products: rugs
+	}
+	// Art & Sculptures is on hold. To bring it back, add an entry here like the one above
+	// (slug: 'art-and-sculptures', titleLight: '.ART & ', titleBold: 'SCULPTURES.').
+];
+
+export function getCategory(slug: string) {
+	return categories.find((c) => c.slug === slug);
+}
+
+export function productSlug(p: Product) {
+	return `${p.number}-${p.name.replace(/^#\d+\s*/, '')}`
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/(^-|-$)/g, '');
+}

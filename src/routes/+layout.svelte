@@ -1,23 +1,27 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	let { children } = $props();
+	// Catalogue pages (rugs, art, products) bring their own footer from the new design
+	const isCatalogue = $derived(page.route.id?.startsWith('/(catalogue)') ?? false);
 </script>
 
 <svelte:head>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 	<link
-		href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@400;600;700;900&display=swap"
+		href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@400;500;600;700;800;900&display=swap"
 		rel="stylesheet"
 	/>
 </svelte:head>
 
 {@render children()}
 
+{#if !isCatalogue}
 <footer class="footer">
 	<div class="footer-left">
-		<span>Studio Drop Tail. Business ID - 3561666-5</span>
+		<span>Studio Droptail. VAT ID FI35616665</span>
 		<a href="/privacy-policy">Privacy policy</a>
-		<span>Kanavakatu 1, Helsinki 00610</span>
+		<span>Punavuorenkatu 16, 00150 Helsinki</span>
 		<a href="mailto:info@Studiodroptail.com">E: info@Studiodroptail.com</a>
 		<a href="tel:+393206991646">T: +39 3206991646</a>
 	</div>
@@ -25,6 +29,7 @@
 		<span class="copyright">© 2026</span>
 	</div>
 </footer>
+{/if}
 
 <style>
 	@font-face {

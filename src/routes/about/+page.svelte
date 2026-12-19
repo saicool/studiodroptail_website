@@ -1,9 +1,13 @@
+<svelte:head>
+	<title>STUDIO DROPTAIL • ABOUT</title>
+</svelte:head>
+
 <div class="page">
 	<div class="overlay"></div>
 	<div class="content">
 		<h1>About</h1>
 		<p>
-			Studio Drop Tail is a creative studio dedicated to crafting memorable visual experiences.
+			Studio Droptail is a creative studio dedicated to crafting memorable visual experiences.
 			We believe in the power of design to tell stories and connect people.
 		</p>
 		<a href="/" class="back">&larr; Back</a>
