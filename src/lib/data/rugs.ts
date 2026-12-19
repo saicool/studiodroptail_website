@@ -80,13 +80,14 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "004",
-		"name": "#004 Metamorphosis",
+		"name": "#004 Caminantes",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/004-1.webp",
 		"hoverImage": "/products/rugs/004-2.webp",
 		"gallery": [
 			"/products/rugs/004-1.webp",
 			"/products/rugs/004-2.webp",
+			"/products/rugs/004-3.webp",
 			"/products/rugs/004-video.mp4"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
@@ -98,8 +99,8 @@ export const rugs: Product[] = [
 			"L: 37.4 x H: 66.1’’"
 		],
 		"material": "Wool & Bamboo Silk",
-		"collection": "Metamorphosis",
-		"code": "RUG1178205"
+		"collection": "Caminantes",
+		"code": "RUG1203098"
 	},
 	{
 		"number": "005",
