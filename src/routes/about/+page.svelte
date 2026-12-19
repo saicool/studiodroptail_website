@@ -86,37 +86,32 @@
 	<main class="about" bind:this={aboutEl}>
 		<h1 class="title"><strong>.ABOUT</strong> &amp; ALL ABOUT.</h1>
 
-		<div class="text">
-			<p>
-				<b>Knotted, Woven, Tufted</b>, no matter the form. it will always represent as a symbol of healing
-				and care.
-			</p>
-			<p>
-				Every loop meticulously placed, every tuft tenderly pressed, these rugs embodies the epitome of
-				<b>craftsmanship and artistry.</b><br />a testament to the <b>skilled hands of rural India</b> that
-				brought it to life.
-			</p>
-			<p><b>Handcrafted in rural India and Nepal.</b></p>
-		</div>
-
 		<div class="text story">
 			<p>
-				<b>It began in 1994, in India,</b> with a loom, a few weavers and a quiet belief: that something made
-				slowly, by hand, carries a feeling a machine never can.
+				<b>It began in 1994, in India,</b> in a small workshop where every day started with the sound of hands
+				at work: the knock of a loom, the scrape of a chisel, the soft pull of thread drawn tight.
 			</p>
 			<p>
-				For three decades we worked beside <b>artisan families in India and Nepal</b>, learning their knots,
-				their dyes and their patience. Every rug left the loom carrying the mark of the hands that made it.
+				We grew up among <b>makers</b>. Weavers who could read a pattern the way others read a letter.
+				Carpenters who knew a piece of wood by its smell. Carvers and metalsmiths who learned their craft from
+				their mothers and fathers, and passed it on to their children. Nothing was rushed, and nothing was
+				wasted.
 			</p>
 			<p>
-				Today, <b>Studio Droptail</b> has grown into a studio between <b>India and Helsinki</b>. We still
-				begin at the loom, but now we work with designers and artists from around the world on
-				<b>rugs, art and objects</b> that sit somewhere between heritage craft and collectible design.
+				From those workshops came <b>rugs, furniture and art objects</b>, made for homes we would never see.
+				Each one carried something of the people who made it: a little patience, a little pride, and the quiet
+				hope that it would be loved for a very long time.
+			</p>
+			<p><b>That is our root, and it has never moved.</b></p>
+			<p>
+				Three decades later, Studio Droptail has become something new. We bring that same heritage together
+				with designers and artists from around the world, creating <b>pieces that live between craft and
+				collectible design</b>: art, furniture, rugs and objects with a story in every knot, grain and fold.
 			</p>
 			<p>
-				Some pieces are made for a single room, others for a single person. <b>All of them are made to last.</b>
+				We are in no hurry. Galleries, and a way to collect our work, are on their way. Until then, this is
+				where we keep our story, and perhaps where yours begins.
 			</p>
-			<p>Galleries, and a home to collect our work, are on their way. For now, the story lives here.</p>
 		</div>
 
 		<section class="contacts">
@@ -219,9 +214,7 @@
 	.text b {
 		font-weight: 600;
 	}
-	.story {
-		margin-top: calc(144 * var(--u));
-	}
+
 
 	.contacts {
 		margin: calc(240 * var(--u)) 0 calc(60 * var(--u));
@@ -278,9 +271,7 @@
 		.text p + p {
 			margin-top: 20px;
 		}
-		.story {
-			margin-top: 48px;
-		}
+
 		.contacts {
 			margin-top: 96px;
 		}
