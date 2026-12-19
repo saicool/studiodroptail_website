@@ -26,7 +26,7 @@
 	<div class="bottom">
 		<span>Studio Drop Tail.&nbsp;&nbsp;&nbsp;&nbsp; VAT FI3561666-5</span>
 		<a class="item" href="/privacy-policy">Privacy policy</a>
-		<span class="item">Kanavakatu 1, Helsinki 00160</span>
+		<span class="item">Punavuorenkatu 16, 00150 Helsinki</span>
 		<a class="item" href="mailto:info@studiodroptail.com">E: info@Studiodroptail.com</a>
 		<a class="item" href="tel:+393206991646">T: +39 3206991646</a>
 		<span class="copy">© 2026</span>
