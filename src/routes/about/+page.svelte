@@ -87,8 +87,7 @@
 
 		<div class="text story">
 			<p class="facts">
-				<b>Established 1994</b> · <b>Roots India</b> · <b>Rugs, art, furniture &amp; objects</b> ·
-				<b>Galleries coming soon</b>
+				<b>Established 1994</b> · <b>Roots India</b> · <b>Rugs, art, furniture &amp; objects</b>
 			</p>
 			<p>
 				Studio Droptail is an art and design house rooted in the craft traditions of India, established in
