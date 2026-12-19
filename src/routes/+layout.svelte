@@ -19,7 +19,7 @@
 {#if !isCatalogue}
 <footer class="footer">
 	<div class="footer-left">
-		<span>Studio Drop Tail. Business ID - 3561666-5</span>
+		<span>Studio Drop Tail. VAT ID FI35616665</span>
 		<a href="/privacy-policy">Privacy policy</a>
 		<span>Punavuorenkatu 16, 00150 Helsinki</span>
 		<a href="mailto:info@Studiodroptail.com">E: info@Studiodroptail.com</a>
