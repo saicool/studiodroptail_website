@@ -7,8 +7,9 @@ import { rugs } from './rugs';
 export type Product = {
 	/** Product number as shown in the name, e.g. "001" */
 	number: string;
-	/** Display name, e.g. "#001 Carpet" */
+	/** Display name, e.g. "#001 Free Verse" */
 	name: string;
+	/** Designer's name, shown on its own line under the name. Leave empty ("") when there is none. */
 	designer: string;
 	/** Main photo, shown in the grid and first in the gallery */
 	image?: string;

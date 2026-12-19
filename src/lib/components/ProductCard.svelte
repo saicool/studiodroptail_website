@@ -14,7 +14,7 @@
 	</div>
 	<div class="caption">
 		<span>{product.name}</span>
-		<span>By {product.designer}</span>
+		{#if product.designer}<span>{product.designer}</span>{/if}
 	</div>
 </a>
 
