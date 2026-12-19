@@ -1,90 +1,44 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import SiteMenu from '$lib/components/SiteMenu.svelte';
+	import Banner from '$lib/components/Banner.svelte';
+
+	let bannerOpen = $state(true);
 
 	let menuOpen = $state(false);
-	let categoryPageOpen = $state(false);
 	let scrollContainer: HTMLDivElement;
-	let hoveredCategory = $state<number | null>(null);
 
 	function toggleMenu() {
 		menuOpen = !menuOpen;
 	}
 
-	function openCategoryPage() {
-		categoryPageOpen = true;
-	}
-
-	function closeCategoryPage() {
-		categoryPageOpen = false;
-	}
-
-	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
-		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10, image: '/arts_and_sculptures_img.jpg' },
-		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5, image: '/fine_furniture_category_2.jpg' },
-		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1, image: '/textiles_category.jpg' },
-		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2, image: '/cultural_craft_category.jpeg' },
-		{ name: '', bold: 'LIGHTS', collections: 1, products: 3, image: null }
-	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href?: string }[];
 
 	onMount(() => {
-		const speed = 0.5; // pixels per frame (~30px/sec at 60fps)
+		// Same as delvisunlimited.it: the image column scrolls itself 1px every frame and never
+		// pauses; the visitor can scroll on top of it (plain native scroll), and it loops forever.
 		let animationId: number;
-		let userScrolling = false;
-		let resumeTimeout: ReturnType<typeof setTimeout>;
-		let scrollAccumulator = 0;
 
-		function autoScroll() {
-			if (!userScrolling && scrollContainer) {
-				// Accumulate fractional pixels and apply only whole-pixel
-				// increments — Safari ignores sub-pixel scrollTop values
-				scrollAccumulator += speed;
-				if (scrollAccumulator >= 1) {
-					const px = Math.floor(scrollAccumulator);
-					scrollContainer.scrollTop += px;
-					scrollAccumulator -= px;
-				}
-			}
+		function loop() {
 			if (scrollContainer) {
+				scrollContainer.scrollTop += 1;
 				// Content is duplicated, so half the scrollHeight is one full set
-				const halfScroll = scrollContainer.scrollHeight / 2;
-				if (scrollContainer.scrollTop >= halfScroll) {
-					scrollContainer.scrollTop -= halfScroll;
-				}
+				const half = scrollContainer.scrollHeight / 2;
+				if (scrollContainer.scrollTop >= half) scrollContainer.scrollTop -= half;
 			}
-			animationId = requestAnimationFrame(autoScroll);
-		}
-
-		function onUserScroll() {
-			userScrolling = true;
-			clearTimeout(resumeTimeout);
-			resumeTimeout = setTimeout(() => {
-				userScrolling = false;
-			}, 1000); // Resume auto-scroll 3s after user stops
+			animationId = requestAnimationFrame(loop);
 		}
 
 		function onScroll() {
-			const halfScroll = scrollContainer.scrollHeight / 2;
-			if (scrollContainer.scrollTop >= halfScroll) {
-				scrollContainer.scrollTop -= halfScroll;
-			} else if (scrollContainer.scrollTop <= 0) {
-				scrollContainer.scrollTop += halfScroll;
-			}
+			const half = scrollContainer.scrollHeight / 2;
+			if (scrollContainer.scrollTop >= half) scrollContainer.scrollTop -= half;
+			else if (scrollContainer.scrollTop <= 0) scrollContainer.scrollTop += half;
 		}
 
-		scrollContainer.addEventListener('wheel', onUserScroll);
-		scrollContainer.addEventListener('touchstart', onUserScroll);
-		scrollContainer.addEventListener('pointerdown', onUserScroll);
 		scrollContainer.addEventListener('scroll', onScroll);
-
-		animationId = requestAnimationFrame(autoScroll);
+		animationId = requestAnimationFrame(loop);
 
 		return () => {
 			cancelAnimationFrame(animationId);
-			clearTimeout(resumeTimeout);
-			scrollContainer.removeEventListener('wheel', onUserScroll);
-			scrollContainer.removeEventListener('touchstart', onUserScroll);
-			scrollContainer.removeEventListener('pointerdown', onUserScroll);
 			scrollContainer.removeEventListener('scroll', onScroll);
 		};
 	});
@@ -118,13 +72,15 @@
 	<title>STUDIO DROPTAIL</title>
 </svelte:head>
 
-<div class="page">
+<div class="page" class:with-banner={bannerOpen}>
+	<div class="banner-slot"><Banner bind:open={bannerOpen} /></div>
+
 	<header>
 		<p class="header-text">Just hired a web designer........</p>
 	</header>
 
 	<div class="header">
-		<button tabindex="0" onclick={openCategoryPage}>
+		<button tabindex="0" onclick={() => (menuOpen = true)}>
 			<img src="Heading 1.svg" alt="Studio Droptail" loading="eager"/>
 		</button>
 	</div>
@@ -141,6 +97,8 @@
 		{/each}
 	</div>
 
+	<SiteMenu bind:open={menuOpen} />
+
 	<div class="menu-container">
 		<button class="menu-toggle" onclick={toggleMenu} aria-label="Toggle menu">
 			<span class="hamburger" class:open={menuOpen}>
@@ -152,64 +110,7 @@
 		</button>
 	</div>
 
-	{#if categoryPageOpen}
-		<div class="category-overlay" transition:fade>
-			<div class="category-content">
-				<p class="category-top-label">₹$ MONEY MAKING PAGE $£</p>
-				<div class="category-list">
-					{#each categories as cat, i}
-						<div
-							class="category-row"
-							class:hovered={hoveredCategory === i}
-							onmouseenter={(e) => { e.stopPropagation(); hoveredCategory = i; }}
-							onmouseleave={(e) => { e.stopPropagation(); hoveredCategory = null; }}
-							role="listitem"
-						>
-							{#if cat.image && hoveredCategory === i}
-								<div class="category-image-popup">
-									<img src={cat.image} alt={cat.bold} />
-								</div>
-							{/if}
-							<svelte:element this={cat.href ? 'a' : 'span'} href={cat.href} class="category-name-wrapper">
-								<span class="category-name">
-									{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
-								</span>
-								<span class="category-meta">
-									({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
-								</span>
-							</svelte:element>
-						</div>
-					{/each}
-				</div>
-			</div>
-			<button class="category-home-btn" onclick={closeCategoryPage} aria-label="Go home">
-				<img src="/brand/logo-inline.svg" alt="Studio Droptail" />
-			</button>
-		</div>
-	{/if}
-
-	{#if menuOpen}
-		<div class="menu-overlay" transition:fade>
-			<div class="menu-overlay-content">
-				<h2 class="menu-heading">404 :( CURIOSITY FOUND.</h2>
-				<h2 class="menu-heading">MENU NOT YET.</h2>
-
-				<p class="menu-subtext">DINT WE JUST SAY WE HIRED A WEB DESIGNER ?</p>
-
-				<p class="menu-subtext">OUR HANDS ARE BUSY MAKING ART, NOT MENUS.</p>
-				<p class="menu-subtext">COME BACK SOON - WE'LL FEED YOU PROPERLY THEN.</p>
-
-				<button class="menu-back" onclick={toggleMenu}>
-					<img src="/brand/logo-inline.svg" alt="Studio Droptail" class="menu-back-img" />
-				</button>
-			</div>
-		</div>
-	{/if}
 </div>
-
-<script lang="ts" module>
-	import { fade } from 'svelte/transition';
-</script>
 
 <style>
 	.page {
@@ -262,18 +163,25 @@
 		display: block;
 	}
 
-	h1 {
-		filter: invert(1);
-		pointer-events: none;
-		font-family: 'Inter', sans-serif;
-		font-weight: 900;
-		font-size: 6em;
+	/* Figma: the big logo sits right above the footer (not centred) on desktop */
+	@media (min-width: 900px) {
+		.header {
+			align-items: flex-end;
+			padding-bottom: 46px;
+		}
 	}
 
-	.logo {
-		width: clamp(200px, 40vw, 500px);
-		height: auto;
-		display: block;
+	/* Top banner (same as the other pages) pushes the header text and Menu down 20px */
+	.banner-slot {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 4; /* above the images and logo, under the open menu */
+	}
+	.with-banner header,
+	.with-banner .menu-container {
+		transform: translateY(20px);
 	}
 
 	.grid-scroll {
@@ -332,66 +240,6 @@
 		gap: 0.5rem;
 	}
 
-	.menu-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 5;
-		background: #c0392b;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.menu-overlay-content {
-		text-align: center;
-		color: #fff;
-		padding: 2rem;
-	}
-
-	.menu-heading {
-		font-family: 'Inter', sans-serif;
-		font-weight: 700;
-		font-size: clamp(2rem, 5vw, 4rem);
-		line-height: 1.2;
-		margin: 0;
-		text-transform: uppercase;
-	}
-
-	.menu-subtext {
-		font-family: 'Inter', sans-serif;
-		font-weight: 400;
-		font-size: clamp(0.75rem, 1.5vw, 1rem);
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		margin: 0.5rem 0;
-		color: rgba(255, 255, 255, 0.9);
-	}
-
-	.menu-subtext:nth-of-type(1) {
-		margin-top: 2.5rem;
-		margin-bottom: 2rem;
-	}
-
-	.menu-back {
-		display: inline-block;
-		margin-top: 3rem;
-		background: none;
-		border: none;
-		padding: 0;
-		cursor: pointer;
-		transition: opacity 0.2s;
-	}
-
-	.menu-back:hover {
-		opacity: 0.7;
-	}
-
-	.menu-back-img {
-		width: clamp(200px, 30vw, 450px);
-		height: auto;
-		display: block;
-	}
-
 	.menu-toggle {
 		display: flex;
 		align-items: center;
@@ -445,141 +293,4 @@
 		text-transform: uppercase;
 	}
 
-	/* Category overlay */
-	.category-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 5;
-		background: #fff;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.category-content {
-		text-align: center;
-		padding: 2rem;
-		max-width: 900px;
-		width: 100%;
-		transform: translate(0, -3%);
-	}
-
-	.category-top-label {
-		font-family: 'Inter', sans-serif;
-		font-weight: 700;
-		font-size: 0.75rem;
-		letter-spacing: 0.15em;
-		text-transform: uppercase;
-		color: #000;
-		margin-bottom: 2.5rem;
-	}
-
-	.category-list {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.15rem;
-	}
-
-	.category-row {
-		position: relative;
-		display: flex;
-		justify-content: center;
-		width: 100%;
-	}
-
-	a.category-name-wrapper {
-		color: inherit;
-		text-decoration: none;
-		cursor: pointer;
-	}
-
-	.category-row.hovered .category-name {
-		-webkit-text-stroke: 1.5px #001f5b;
-		color: #001f5b;
-	}
-
-	.category-row.hovered .category-meta {
-		color: #001f5b;
-	}
-
-	.category-row.hovered .category-name-wrapper,
-	.category-row.hovered .category-meta {
-		z-index: 2;
-	}
-
-	.category-image-popup {
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
-		z-index: 1;
-		pointer-events: none;
-		width: clamp(280px, 35vw, 480px);
-		height: auto;
-	}
-
-	.category-image-popup img {
-		width: 100%;
-		height: auto;
-		display: block;
-		object-fit: cover;
-		border-radius: 4px;
-	}
-
-	.category-name-wrapper {
-		position: relative;
-		font-family: 'Inter', sans-serif;
-		font-weight: 400;
-		font-size: clamp(2rem, 5.5vw, 4.5rem);
-		line-height: 1.15;
-		color: #000;
-		text-transform: uppercase;
-		letter-spacing: -0.02em;
-		white-space: nowrap;
-		transition: color 0.15s, -webkit-text-stroke 0.15s;
-	}
-
-	.category-bold {
-		font-weight: 700;
-	}
-
-	.category-meta {
-		position: absolute;
-		left: 100%;
-		margin-left: 4rem;
-		top: 0;
-		font-family: 'Inter', sans-serif;
-		font-weight: 400;
-		font-size: clamp(0.5rem, 0.9vw, 0.7rem);
-		color: #000;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		line-height: 1.4;
-		text-align: left;
-		white-space: nowrap;
-		margin-top: 1.2em;
-		transition: color 0.2s;
-	}
-
-	.category-home-btn {
-		position: fixed;
-		bottom: 4rem;
-		left: 2rem;
-		background: none;
-		border: none;
-		padding: 0;
-		cursor: pointer;
-		transition: opacity 0.2s;
-	}
-
-	.category-home-btn:hover {
-		opacity: 0.6;
-	}
-
-	.category-home-btn img {
-		width: clamp(120px, 20vw, 800px);
-		height: auto;
-		display: block;
-	}
 </style>

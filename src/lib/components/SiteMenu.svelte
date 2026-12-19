@@ -1,0 +1,194 @@
+<script lang="ts">
+	import { fade } from 'svelte/transition';
+
+	// The site menu (category list). Opens from the homepage logo and from every Menu button.
+	let { open = $bindable(false) }: { open?: boolean } = $props();
+	let hoveredCategory = $state<number | null>(null);
+
+	const categories = [
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10, image: '/arts_and_sculptures_img.jpg' },
+		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5, image: '/fine_furniture_category_2.jpg' },
+		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1, image: '/textiles_category.jpg' },
+		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2, image: '/cultural_craft_category.jpeg' },
+		{ name: '', bold: 'LIGHTS', collections: 1, products: 3, image: null }
+	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href?: string }[];
+</script>
+
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+
+	{#if open}
+		<div class="category-overlay" transition:fade>
+			<div class="category-content">
+				<p class="category-top-label">₹$ MONEY MAKING PAGE $£</p>
+				<div class="category-list">
+					{#each categories as cat, i}
+						<div
+							class="category-row"
+							class:hovered={hoveredCategory === i}
+							onmouseenter={(e) => { e.stopPropagation(); hoveredCategory = i; }}
+							onmouseleave={(e) => { e.stopPropagation(); hoveredCategory = null; }}
+							role="listitem"
+						>
+							{#if cat.image && hoveredCategory === i}
+								<div class="category-image-popup">
+									<img src={cat.image} alt={cat.bold} />
+								</div>
+							{/if}
+							<svelte:element this={cat.href ? 'a' : 'span'} href={cat.href} class="category-name-wrapper">
+								<span class="category-name">
+									{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
+								</span>
+								<span class="category-meta">
+									({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
+								</span>
+							</svelte:element>
+						</div>
+					{/each}
+				</div>
+			</div>
+			<button class="category-home-btn" onclick={() => (open = false)} aria-label="Close menu">
+				<img src="/brand/logo-inline.svg" alt="Studio Droptail" />
+			</button>
+		</div>
+	{/if}
+
+<style>
+	/* Category overlay */
+	.category-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 5;
+		background: #fff;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.category-content {
+		text-align: center;
+		padding: 2rem;
+		max-width: 900px;
+		width: 100%;
+		transform: translate(0, -3%);
+	}
+
+	.category-top-label {
+		font-family: 'Inter', sans-serif;
+		font-weight: 700;
+		font-size: 0.75rem;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+		color: #000;
+		margin-bottom: 2.5rem;
+	}
+
+	.category-list {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.15rem;
+	}
+
+	.category-row {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		width: 100%;
+	}
+
+	a.category-name-wrapper {
+		color: inherit;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.category-row.hovered .category-name {
+		-webkit-text-stroke: 1.5px #001f5b;
+		color: #001f5b;
+	}
+
+	.category-row.hovered .category-meta {
+		color: #001f5b;
+	}
+
+	.category-row.hovered .category-name-wrapper,
+	.category-row.hovered .category-meta {
+		z-index: 2;
+	}
+
+	.category-image-popup {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		z-index: 1;
+		pointer-events: none;
+		width: clamp(280px, 35vw, 480px);
+		height: auto;
+	}
+
+	.category-image-popup img {
+		width: 100%;
+		height: auto;
+		display: block;
+		object-fit: cover;
+		border-radius: 4px;
+	}
+
+	.category-name-wrapper {
+		position: relative;
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: clamp(2rem, 5.5vw, 4.5rem);
+		line-height: 1.15;
+		color: #000;
+		text-transform: uppercase;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+		transition: color 0.15s, -webkit-text-stroke 0.15s;
+	}
+
+	.category-bold {
+		font-weight: 700;
+	}
+
+	.category-meta {
+		position: absolute;
+		left: 100%;
+		margin-left: 4rem;
+		top: 0;
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: clamp(0.5rem, 0.9vw, 0.7rem);
+		color: #000;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		line-height: 1.4;
+		text-align: left;
+		white-space: nowrap;
+		margin-top: 1.2em;
+		transition: color 0.2s;
+	}
+
+	.category-home-btn {
+		position: fixed;
+		bottom: 4rem;
+		left: 2rem;
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		transition: opacity 0.2s;
+	}
+
+	.category-home-btn:hover {
+		opacity: 0.6;
+	}
+
+	.category-home-btn img {
+		width: clamp(120px, 20vw, 800px);
+		height: auto;
+		display: block;
+	}
+</style>
