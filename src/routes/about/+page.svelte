@@ -239,19 +239,23 @@
 		flex-direction: column;
 		align-items: center;
 	}
+	/* Underline thickens on hover, as on delvisunlimited.it/pages/about */
 	.grid a {
 		color: #000;
 		text-decoration: underline;
 		text-underline-offset: 0.12em;
+		text-decoration-thickness: 0.04em;
+		transition: text-decoration-thickness 0.1s ease;
+	}
+	.grid a:hover,
+	.grid a:focus-visible {
+		text-decoration-thickness: 0.08em;
 	}
 	.grid b {
 		font-weight: 700;
 	}
 	.grid a b {
 		font-weight: 700;
-	}
-	.grid a:hover {
-		opacity: 0.6;
 	}
 
 	@media (max-width: 900px) {
