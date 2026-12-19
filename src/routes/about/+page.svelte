@@ -104,9 +104,20 @@
 			</p>
 			<p><b>That is our root, and it has never moved.</b></p>
 			<p>
-				Three decades later, Studio Droptail has become something new. We bring that same heritage together
-				with designers and artists from around the world, creating <b>pieces that live between craft and
-				collectible design</b>: art, furniture, rugs and objects with a story in every knot, grain and fold.
+				Three decades later, Studio Droptail has become something new: a meeting place between those workshops
+				and <b>designers and artists from around the world</b>.
+			</p>
+			<p>
+				A designer arrives with a sketch, a feeling, a question. Our artisans answer with generations of
+				knowledge. We pair every idea with the hands best suited to bring it to life, and then we let the two
+				talk: through samples and conversations, through patient trial and the occasional happy accident,
+				until the piece finds its form.
+			</p>
+			<p>
+				What comes out of that dialogue is neither purely design nor purely craft. It is
+				<b>contemporary design made by ancestral hands</b>: art, furniture, rugs and objects with a story in
+				every knot, grain and fold, each one carrying two names, the person who imagined it and the craft that
+				made it real.
 			</p>
 			<p>
 				We are in no hurry. Galleries, and a way to collect our work, are on their way. Until then, this is
