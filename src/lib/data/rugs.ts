@@ -15,7 +15,8 @@ export const rugs: Product[] = [
 			"/products/rugs/001-1.webp",
 			"/products/rugs/001-2.webp",
 			"/products/rugs/001-3.webp",
-			"/products/rugs/001-4.webp"
+			"/products/rugs/001-4.webp",
+			"/products/rugs/001-5.webp"
 		],
 		"description": "A classic medallion, seen through Kavi's Free Verse lens. An ornate Persian field of sunset gold blooms over an oyster and fuchsia ground, its border softly faded as if worn by time. Hand knotted in wool and silk, the familiar is made new, and the sheen keeps every detail glowing.",
 		"artForm": "Hand Knotted",
