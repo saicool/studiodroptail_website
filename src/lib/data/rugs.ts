@@ -7,6 +7,7 @@ import type { Product } from './catalogue';
 export const rugs: Product[] = [
 	{
 		"number": "001",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-001-free-verse-tech-sheet.pdf",
 		"name": "#001 Free Verse",
 		"designer": "Kavi",
 		"image": "/products/rugs/001-1.webp",
@@ -32,6 +33,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "002",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-002-caminantes-tech-sheet.pdf",
 		"name": "#002 Caminantes",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/002-1.webp",
@@ -57,6 +59,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "003",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-003-caminantes-tech-sheet.pdf",
 		"name": "#003 Caminantes",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/003-2.webp",
@@ -81,6 +84,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "004",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-004-caminantes-tech-sheet.pdf",
 		"name": "#004 Caminantes",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/004-1.webp",
@@ -105,6 +109,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "005",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-005-murrina-on-the-move-tech-sheet.pdf",
 		"name": "#005 Murrina on the Move",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/005-2.webp",
@@ -130,6 +135,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "006",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-006-metamorphosis-tech-sheet.pdf",
 		"name": "#006 Metamorphosis",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/006-1.webp",
@@ -154,6 +160,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "007",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-007-free-verse-tech-sheet.pdf",
 		"name": "#007 Free Verse",
 		"designer": "Kavi",
 		"image": "/products/rugs/007-1.webp",
@@ -178,6 +185,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "008",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-008-afterglow-tech-sheet.pdf",
 		"name": "#008 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/008-1.webp",
@@ -202,6 +210,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "009",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-009-meander-tech-sheet.pdf",
 		"name": "#009 Meander",
 		"designer": "",
 		"image": "/products/rugs/009-1.webp",
@@ -226,6 +235,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "010",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-010-strata-tech-sheet.pdf",
 		"name": "#010 Strata",
 		"designer": "",
 		"image": "/products/rugs/010-1.webp",
@@ -251,6 +261,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "011",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-011-afterglow-tech-sheet.pdf",
 		"name": "#011 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/011-1.webp",
@@ -275,6 +286,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "012",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-012-afterglow-tech-sheet.pdf",
 		"name": "#012 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/012-1.webp",
@@ -299,6 +311,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "013",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-013-afterglow-tech-sheet.pdf",
 		"name": "#013 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/013-1.webp",
@@ -323,6 +336,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "014",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-014-afterglow-tech-sheet.pdf",
 		"name": "#014 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/014-1.webp",
@@ -347,6 +361,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "015",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-015-afterglow-tech-sheet.pdf",
 		"name": "#015 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/015-4.webp",
@@ -371,6 +386,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "016",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-016-afterglow-tech-sheet.pdf",
 		"name": "#016 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/016-1.webp",
@@ -395,6 +411,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "017",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-017-afterglow-tech-sheet.pdf",
 		"name": "#017 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/017-1.webp",
@@ -419,6 +436,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "018",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-018-come-around-tech-sheet.pdf",
 		"name": "#018 Come Around",
 		"designer": "",
 		"image": "/products/rugs/018-1.webp",
@@ -443,6 +461,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "019",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-019-laguna-tech-sheet.pdf",
 		"name": "#019 Laguna",
 		"designer": "",
 		"image": "/products/rugs/019-1.webp",
@@ -467,6 +486,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "020",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-020-inde-rose-tech-sheet.pdf",
 		"name": "#020 Inde Rose",
 		"designer": "Vinita Chaitanya",
 		"image": "/products/rugs/020-1.webp",
@@ -491,6 +511,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "021",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-021-jaipur-wunderkammer-tech-sheet.pdf",
 		"name": "#021 Jaipur Wunderkammer",
 		"designer": "Matteo Cibic",
 		"image": "/products/rugs/021-1.webp",
@@ -515,6 +536,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "022",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-022-afterglow-tech-sheet.pdf",
 		"name": "#022 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/022-1.webp",
@@ -539,6 +561,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "023",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-023-azalea-tech-sheet.pdf",
 		"name": "#023 Azalea",
 		"designer": "",
 		"image": "/products/rugs/023-1.webp",
@@ -563,6 +586,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "024",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-024-entropy-tech-sheet.pdf",
 		"name": "#024 Entropy",
 		"designer": "",
 		"image": "/products/rugs/024-1.webp",
@@ -587,6 +611,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "025",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-025-aprezo-tech-sheet.pdf",
 		"name": "#025 Aprezo",
 		"designer": "",
 		"image": "/products/rugs/025-1.webp",
@@ -611,6 +636,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "026",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-026-chaos-theory-tech-sheet.pdf",
 		"name": "#026 Chaos Theory",
 		"designer": "Kavi",
 		"image": "/products/rugs/026-1.webp",
@@ -635,6 +661,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "027",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-027-uvenuti-tech-sheet.pdf",
 		"name": "#027 Uvenuti",
 		"designer": "Kavi",
 		"image": "/products/rugs/027-1.webp",
@@ -659,6 +686,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "028",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-028-zuri-tech-sheet.pdf",
 		"name": "#028 Zuri",
 		"designer": "Kavi",
 		"image": "/products/rugs/028-1.webp",
@@ -683,6 +711,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "029",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-029-zuri-tech-sheet.pdf",
 		"name": "#029 Zuri",
 		"designer": "Kavi",
 		"image": "/products/rugs/029-3.webp",
@@ -707,6 +736,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "030",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-030-azalea-tech-sheet.pdf",
 		"name": "#030 Azalea",
 		"designer": "Kavi",
 		"image": "/products/rugs/030-1.webp",
@@ -731,6 +761,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "031",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-031-azalea-tech-sheet.pdf",
 		"name": "#031 Azalea",
 		"designer": "Kavi",
 		"image": "/products/rugs/031-2.webp",
@@ -755,6 +786,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "032",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-032-wall-art-tech-sheet.pdf",
 		"name": "#032 Wall Art",
 		"designer": "",
 		"image": "/products/rugs/032-1.webp",
@@ -778,6 +810,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "033",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-033-wall-art-tech-sheet.pdf",
 		"name": "#033 Wall Art",
 		"designer": "",
 		"image": "/products/rugs/033-1.webp",
@@ -800,6 +833,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "034",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-034-dreamers-tech-sheet.pdf",
 		"name": "#034 Dreamers",
 		"designer": "Gurjeet Singh",
 		"image": "/products/rugs/034-1.webp",
@@ -824,6 +858,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "035",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-035-wall-art-tech-sheet.pdf",
 		"name": "#035 Wall Art",
 		"designer": "",
 		"image": "/products/rugs/035-1.webp",
@@ -848,6 +883,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "036",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-036-dreamers-tech-sheet.pdf",
 		"name": "#036 Dreamers",
 		"designer": "Gurjeet Singh",
 		"image": "/products/rugs/036-3.webp",
@@ -872,6 +908,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "037",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-037-box-tech-sheet.pdf",
 		"name": "#037 Box",
 		"designer": "",
 		"image": "/products/rugs/037-1.webp",
@@ -896,6 +933,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "038",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-038-hidden-tech-sheet.pdf",
 		"name": "#038 Hidden",
 		"designer": "Kavi",
 		"image": "/products/rugs/038-1.webp",
@@ -920,6 +958,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "039",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-039-jean-tech-sheet.pdf",
 		"name": "#039 Jean",
 		"designer": "",
 		"image": "/products/rugs/039-1.webp",
@@ -944,6 +983,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "040",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-040-nomadic-threads-tech-sheet.pdf",
 		"name": "#040 Nomadic Threads",
 		"designer": "",
 		"image": "/products/rugs/040-1.webp",
@@ -967,6 +1007,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "041",
+		"technicalSheet": "/tech-sheets/Studio-Droptail-041-nomadic-threads-tech-sheet.pdf",
 		"name": "#041 Nomadic Threads",
 		"designer": "",
 		"image": "/products/rugs/041-1.webp",
