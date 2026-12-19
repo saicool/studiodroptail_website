@@ -135,7 +135,7 @@
 				</div>
 				<div>
 					<span>Social:</span>
-					<b class="u">Instagram</b>
+					<a href="https://www.instagram.com/studiodroptail/" target="_blank" rel="noopener noreferrer"><b>Instagram</b></a>
 				</div>
 			</div>
 		</section>
