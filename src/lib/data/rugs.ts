@@ -105,7 +105,10 @@ export const rugs: Product[] = [
 		"hoverImage": "/products/rugs/005-1.webp",
 		"gallery": [
 			"/products/rugs/005-1.webp",
-			"/products/rugs/005-2.webp"
+			"/products/rugs/005-2.webp",
+			"/products/rugs/005-3.webp",
+			"/products/rugs/005-4.webp",
+			"/products/rugs/005-5.webp"
 		],
 		"artForm": "Hand Knotted",
 		"edition": "Artisan availability - Limited",
