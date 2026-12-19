@@ -47,17 +47,24 @@
 					{/each}
 				</div>
 			</div>
-			<button class="category-home-btn" onclick={() => (open = false)} aria-label="Close menu">
-				<img src="/brand/logo-inline.svg" alt="Studio Droptail" />
-			</button>
+			<!-- Same logo, same place as the header on the product pages -->
+			<a class="menu-logo" href="/" aria-label="Studio Droptail home" onclick={() => (open = false)}>
+				<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
+			</a>
 		</div>
 	{/if}
 
 <style>
 	/* Category overlay */
 	.category-overlay {
+		/* Same design-pixel unit as the product pages (Figma is 1920px wide) */
+		--u: clamp(0.62px, calc(100vw / 1920), 1px);
 		position: fixed;
-		inset: 0;
+		/* Starts under the 20px banner, which stays visible */
+		inset: 20px 0 0 0;
+		/* Centre the list in the space between the logo and the footer */
+		padding-top: calc(96 * var(--u));
+		padding-bottom: 46px; /* clear the footer */
 		z-index: 5;
 		background: #fff;
 		display: flex;
@@ -70,7 +77,6 @@
 		padding: 2rem;
 		max-width: 900px;
 		width: 100%;
-		transform: translate(0, -3%);
 	}
 
 	.category-top-label {
@@ -171,24 +177,31 @@
 		transition: color 0.2s;
 	}
 
-	.category-home-btn {
-		position: fixed;
-		bottom: 4rem;
-		left: 2rem;
-		background: none;
-		border: none;
-		padding: 0;
-		cursor: pointer;
-		transition: opacity 0.2s;
-	}
-
-	.category-home-btn:hover {
-		opacity: 0.6;
-	}
-
-	.category-home-btn img {
-		width: clamp(120px, 20vw, 800px);
-		height: auto;
+	.menu-logo {
+		position: absolute;
+		left: 50%;
+		top: calc(59 * var(--u));
+		transform: translateX(-50%);
 		display: block;
+		line-height: 0;
+	}
+	.menu-logo img {
+		width: calc(310 * var(--u));
+		height: auto;
+	}
+
+	@media (max-width: 900px) {
+		.category-overlay {
+			--u: 1px;
+			padding-top: 72px;
+		}
+		.menu-logo {
+			top: 26px;
+			left: 16px;
+			transform: none;
+		}
+		.menu-logo img {
+			width: 180px;
+		}
 	}
 </style>
