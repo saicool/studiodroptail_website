@@ -1,71 +1,293 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import SiteHeader from '$lib/components/SiteHeader.svelte';
+	import SiteFooter from '$lib/components/SiteFooter.svelte';
+
+	let aboutEl: HTMLElement;
+
+	onMount(() => {
+		// The page opens with the big logo exactly where it sits on the homepage,
+		// then glides up (Studio Twentyseven easing) so the visitor starts reading at ".ABOUT & ALL ABOUT."
+		// Scrolling back to the top shows the logo again.
+		let raf = 0;
+		let cancelled = false;
+		const stop = () => {
+			cancelled = true;
+			cancelAnimationFrame(raf);
+		};
+		const ease = (t: number) => Math.sqrt(1 - Math.pow(t - 1, 2)); // easeOutCirc ≈ cubic-bezier(.075,.82,.165,1)
+
+		function glide() {
+			if (cancelled) return;
+			const start = window.scrollY;
+			// Stop just under the fixed header (banner + logo bar)
+			const u = window.innerWidth > 900 ? Math.min(1, Math.max(0.62, window.innerWidth / 1920)) : 1;
+			const offset = window.innerWidth > 900 ? 20 + 141 * u + 20 * u : 20 + 72 + 16;
+			const target = aboutEl.getBoundingClientRect().top + window.scrollY - offset;
+			const dist = target - start;
+			if (dist <= 0) return;
+			const duration = 1800;
+			const t0 = performance.now();
+			const step = (now: number) => {
+				if (cancelled) return;
+				const t = Math.min(1, (now - t0) / duration);
+				window.scrollTo(0, start + dist * ease(t));
+				if (t < 1) raf = requestAnimationFrame(step);
+			};
+			raf = requestAnimationFrame(step);
+		}
+
+		// If the visitor scrolls themselves, let them take over
+		window.addEventListener('wheel', stop, { passive: true });
+		window.addEventListener('touchstart', stop, { passive: true });
+		window.addEventListener('keydown', stop);
+
+		// Wait for the first-visit logo intro to finish, then a short pause, then glide
+		const html = document.documentElement;
+		let timer: ReturnType<typeof setTimeout>;
+		const begin = () => (timer = setTimeout(glide, 450));
+		let observer: MutationObserver | undefined;
+		if (html.classList.contains('sdt-loading')) {
+			observer = new MutationObserver(() => {
+				if (!html.classList.contains('sdt-loading')) {
+					observer?.disconnect();
+					begin();
+				}
+			});
+			observer.observe(html, { attributes: true, attributeFilter: ['class'] });
+		} else begin();
+
+		return () => {
+			stop();
+			clearTimeout(timer);
+			observer?.disconnect();
+			window.removeEventListener('wheel', stop);
+			window.removeEventListener('touchstart', stop);
+			window.removeEventListener('keydown', stop);
+		};
+	});
+</script>
+
 <svelte:head>
 	<title>STUDIO DROPTAIL • ABOUT</title>
 </svelte:head>
 
-<div class="page">
-	<div class="overlay"></div>
-	<div class="content">
-		<h1>About</h1>
-		<p>
-			Studio Droptail is a creative studio dedicated to crafting memorable visual experiences.
-			We believe in the power of design to tell stories and connect people.
-		</p>
-		<a href="/" class="back">&larr; Back</a>
-	</div>
+<div class="site">
+	<SiteHeader />
+
+	<!-- First screen: the logo, in exactly the same place as on the homepage -->
+	<section class="hero">
+		<div class="hero-logo">
+			<img src="/Heading 1.svg" alt="Studio Droptail" />
+		</div>
+	</section>
+
+	<main class="about" bind:this={aboutEl}>
+		<h1 class="title"><strong>.ABOUT</strong> &amp; ALL ABOUT.</h1>
+
+		<div class="text story">
+			<p class="facts">
+				<b>Established 1994</b> · <b>Roots India</b> · <b>Rugs, art, furniture &amp; objects</b>
+			</p>
+			<p>
+				Studio Droptail is an art and design house rooted in the craft traditions of India, established in
+				1994. What began as a workshop of weavers, carpenters, carvers and metalsmiths producing rugs,
+				furniture and art objects has grown, over three decades, into a studio presenting contemporary,
+				collectible and handmade works for clients around the world.
+			</p>
+			<p>
+				Apart from its own ateliers, Studio Droptail works in collaboration with artisanal companies of every
+				size, from heritage houses that have carried their craft across generations to family workshops and
+				independent studios, and with designers and artists from around the world. Each workshop is chosen
+				for the quality of its hands and the care it shows for the people behind the work. Each keeps its own
+				rhythm, its own technique, its own signature.
+			</p>
+			<p>
+				The result is a collection that may be described as heritage and contemporary, quiet and expressive,
+				yet it resists easy definition: rugs knotted and woven by hand, art and sculpture, furniture and
+				objects, each carrying the story of the maker who shaped it.
+			</p>
+			<p><b>Galleries and collecting are the next chapter. For now, the work speaks first.</b></p>
+		</div>
+
+		<section class="contacts">
+			<h2><strong>.Con</strong>tacts.</h2>
+			<div class="grid">
+				<div>
+					<span>General enquiries:</span>
+					<a href="mailto:info@studiodroptail.com"><b>info@</b>studiodroptail.com</a>
+				</div>
+				<div>
+					<span>Press:</span>
+					<a href="mailto:press@studiodroptail.com"><b>press@</b>studiodroptail.com</a>
+				</div>
+				<div>
+					<span>Sales:</span>
+					<a href="mailto:info@studiodroptail.com"><b>info@</b>studiodroptail.com</a>
+				</div>
+				<div>
+					<span>Telephone:</span>
+					<a href="tel:+393206991646"><b>+ 39 3206991646</b></a>
+				</div>
+				<div>
+					<span>Office:</span>
+					<a href="https://www.google.com/maps/search/?api=1&amp;query=Punavuorenkatu+16%2C+00150+Helsinki" target="_blank" rel="noopener noreferrer"><b>Punavuorenkatu 16,<br />Helsinki 00150</b></a>
+				</div>
+				<div>
+					<span>Social:</span>
+					<a href="https://www.instagram.com/studiodroptail/" target="_blank" rel="noopener noreferrer"><b>Instagram</b></a>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<SiteFooter />
 </div>
 
 <style>
-	.page {
+	.site {
+		/* One Figma design pixel (Figma is 1920px wide), like the catalogue pages */
+		--u: clamp(0.62px, calc(100vw / 1920), 1px);
+		--pad: calc(25 * var(--u));
+		background: #fff;
+		color: #000;
+		font-family: 'Inter', sans-serif;
+	}
+
+	/* Same box and position as the homepage logo: the hero fills the screen below the header */
+	.hero {
 		position: relative;
-		width: 100vw;
-		height: 100vh;
-		background: url('/background.jpg') center/cover no-repeat;
+		height: calc(100vh - 20px - 141 * var(--u));
+	}
+	@media (max-width: 900px) {
+		.hero {
+			height: calc(100vh - 20px - 72px);
+		}
+	}
+	.hero-logo {
+		position: absolute;
+		inset: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		mix-blend-mode: difference;
+	}
+	.hero-logo img {
+		width: 100vw;
+		height: auto;
+		display: block;
+	}
+	@media (min-width: 900px) {
+		.hero-logo {
+			align-items: flex-end;
+			padding-bottom: 46px;
+		}
 	}
 
-	.overlay {
-		position: absolute;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.55);
+	.about {
+		padding: calc(40 * var(--u)) var(--pad) 0;
 	}
-
-	.content {
-		position: relative;
-		z-index: 1;
-		color: #fff;
-		max-width: 600px;
-		padding: 2rem;
+	.title {
+		text-align: center;
+		font: 400 calc(67.6 * var(--u)) / calc(64.2 * var(--u)) 'Inter', sans-serif;
+		margin-bottom: calc(111 * var(--u));
+	}
+	.title strong {
+		font-weight: 800;
+	}
+	.text {
+		max-width: calc(1250 * var(--u));
+		font: 400 calc(38.8 * var(--u)) / calc(48 * var(--u)) 'Inter', sans-serif;
+	}
+	.text p + p {
+		margin-top: calc(48 * var(--u));
+	}
+	.text b {
+		font-weight: 600;
+	}
+	/* Studio Twentyseven style fact line in capitals; the story itself in sentence case */
+	.story .facts {
+		text-transform: uppercase;
+	}
+	.story {
+		margin-left: auto;
+		margin-right: auto;
 		text-align: center;
 	}
 
-	h1 {
-		font-size: 3rem;
-		font-weight: 300;
-		letter-spacing: 0.15em;
-		text-transform: uppercase;
-		margin-bottom: 1.5rem;
+
+	.contacts {
+		/* Spacing follows delvisunlimited.it/pages/about (measured, in Figma pixels) */
+		margin: calc(240 * var(--u)) 0 calc(274 * var(--u));
+		text-align: center;
+	}
+	.contacts h2 {
+		font: 400 calc(124.8 * var(--u)) / 1 'Inter', sans-serif;
+		margin-bottom: calc(184 * var(--u));
+	}
+	.contacts h2 strong {
+		font-weight: 800;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		row-gap: calc(174 * var(--u));
+		font: 400 calc(38.5 * var(--u)) / calc(48 * var(--u)) 'Inter', sans-serif;
+	}
+	.grid > div {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	/* Underline thickens on hover, as on delvisunlimited.it/pages/about */
+	.grid a {
+		color: #000;
+		text-decoration: underline;
+		text-underline-offset: 0.12em;
+		text-decoration-thickness: 0.04em;
+		transition: text-decoration-thickness 0.1s ease;
+	}
+	.grid a:hover,
+	.grid a:focus-visible {
+		text-decoration-thickness: 0.08em;
+	}
+	.grid b {
+		font-weight: 700;
+	}
+	.grid a b {
+		font-weight: 700;
 	}
 
-	p {
-		font-size: 1.15rem;
-		line-height: 1.8;
-		font-weight: 300;
-		margin-bottom: 2rem;
-	}
+	@media (max-width: 900px) {
+		.site {
+			--u: 1px;
+			--pad: 16px;
+		}
+		.title {
+			font-size: 30px;
+			line-height: 34px;
+			margin-bottom: 32px;
+		}
+		.text {
+			font-size: 17px;
+			line-height: 24px;
+		}
+		.text p + p {
+			margin-top: 20px;
+		}
 
-	.back {
-		color: #fff;
-		text-decoration: none;
-		font-size: 0.95rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		opacity: 0.7;
-		transition: opacity 0.2s;
-	}
-
-	.back:hover {
-		opacity: 1;
+		.contacts {
+			margin-top: 96px;
+		}
+		.contacts h2 {
+			font-size: 52px;
+			margin-bottom: 40px;
+		}
+		.grid {
+			grid-template-columns: 1fr;
+			row-gap: 28px;
+			font-size: 17px;
+			line-height: 24px;
+		}
 	}
 </style>
