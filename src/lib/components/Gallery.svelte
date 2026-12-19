@@ -6,6 +6,11 @@
 
 	let { images, alt }: { images: string[]; alt: string } = $props();
 
+	// A gallery entry ending in .mp4 is a video: it plays silently on a loop,
+	// with a still from its first frame (same name, .webp) shown while it loads.
+	const isVideo = (src: string) => src.endsWith('.mp4');
+	const poster = (src: string) => src.replace(/\.mp4$/, '.webp');
+
 	let container: HTMLDivElement;
 	let prev: HTMLButtonElement;
 	let next: HTMLButtonElement;
@@ -18,7 +23,7 @@
 		openAt = index;
 		document.documentElement.style.overflow = 'hidden';
 		await tick();
-		modal?.querySelectorAll('img')[index]?.scrollIntoView({ block: 'center' });
+		modal?.querySelectorAll('img, video')[index]?.scrollIntoView({ block: 'center' });
 		modal?.focus();
 	}
 	function closeModal() {
@@ -58,7 +63,11 @@
 		<div class="swiper-wrapper">
 			{#each images as src, i}
 				<div class="swiper-slide" data-index={i}>
-					<img {src} alt="{alt}, photo {i + 1} of {images.length}" loading={i < 2 ? 'eager' : 'lazy'} />
+					{#if isVideo(src)}
+						<video {src} poster={poster(src)} width="720" height="1280" autoplay muted loop playsinline preload="metadata" aria-label="{alt}, video"></video>
+					{:else}
+						<img {src} alt="{alt}, photo {i + 1} of {images.length}" loading={i < 2 ? 'eager' : 'lazy'} />
+					{/if}
 				</div>
 			{/each}
 		</div>
@@ -76,7 +85,11 @@
 		</button>
 		{#each images as src, i}
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-			<img {src} alt="{alt}, photo {i + 1} of {images.length}" onclick={closeModal} />
+			{#if isVideo(src)}
+				<video {src} poster={poster(src)} width="720" height="1280" autoplay muted loop playsinline aria-label="{alt}, video" onclick={closeModal}></video>
+			{:else}
+				<img {src} alt="{alt}, photo {i + 1} of {images.length}" onclick={closeModal} />
+			{/if}
 		{/each}
 	</div>
 {/if}
@@ -95,7 +108,8 @@
 		height: 100%;
 		padding-left: calc(7.8 * var(--u));
 	}
-	.swiper-slide img {
+	.swiper-slide img,
+	.swiper-slide video {
 		display: block;
 		cursor: zoom-in;
 		height: 100%;
@@ -151,7 +165,8 @@
 		outline: none;
 		animation: fade-in 0.25s ease;
 	}
-	.modal img {
+	.modal img,
+	.modal video {
 		display: block;
 		flex: none;
 		max-width: 83vw;
@@ -184,7 +199,8 @@
 		}
 	}
 	@media (max-width: 900px) {
-		.modal img {
+		.modal img,
+		.modal video {
 			max-width: 100vw;
 		}
 		.close {

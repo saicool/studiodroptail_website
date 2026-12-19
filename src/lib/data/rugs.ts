@@ -39,7 +39,8 @@ export const rugs: Product[] = [
 		"gallery": [
 			"/products/rugs/002-1.webp",
 			"/products/rugs/002-2.webp",
-			"/products/rugs/002-3.webp"
+			"/products/rugs/002-3.webp",
+			"/products/rugs/002-video.mp4"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
 		"artForm": "Hand Knotted Wall Art",
@@ -62,7 +63,8 @@ export const rugs: Product[] = [
 		"gallery": [
 			"/products/rugs/003-1.webp",
 			"/products/rugs/003-2.webp",
-			"/products/rugs/003-3.webp"
+			"/products/rugs/003-3.webp",
+			"/products/rugs/003-video.mp4"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
 		"artForm": "Hand Knotted Wall Art",
@@ -84,7 +86,8 @@ export const rugs: Product[] = [
 		"hoverImage": "/products/rugs/004-2.webp",
 		"gallery": [
 			"/products/rugs/004-1.webp",
-			"/products/rugs/004-2.webp"
+			"/products/rugs/004-2.webp",
+			"/products/rugs/004-video.mp4"
 		],
 		"description": "Let your walls move from silent backdrop to headline act. Each hand-knotted tapestry in this edit is a pulse of texture. Natural fibers sculpted into ripples, tassels, and reliefs that beg to be touched. Abstract landscapes, tonal fringe, botanical knots: every piece is one-of-a-kind, signed by the artisan’s own tension and twist of yarn. Hang one and watch light play across its fibers, casting shadows that paintings can’t dream of. This is the kind of wall art that steals glances, starts conversations, and anchors a room in warmth and soul. Choose yours before someone else claims the wall-worthy masterpiece meant for you.",
 		"artForm": "Hand Knotted Wall Art",
@@ -131,7 +134,8 @@ export const rugs: Product[] = [
 		"hoverImage": "/products/rugs/006-2.webp",
 		"gallery": [
 			"/products/rugs/006-1.webp",
-			"/products/rugs/006-2.webp"
+			"/products/rugs/006-2.webp",
+			"/products/rugs/006-video.mp4"
 		],
 		"description": "Metamorphosis captures a form caught mid-change. Pile in deep red and gold is folded inside an ebony outline, giving way to soft blue tufts and a red fringe that spills from its base. Hand knotted in wool and bamboo silk, it hangs like a living sculpture, never quite finished becoming.",
 		"artForm": "Hand Knotted Wall Art",
