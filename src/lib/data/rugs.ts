@@ -7,7 +7,7 @@ import type { Product } from './catalogue';
 export const rugs: Product[] = [
 	{
 		"number": "001",
-		"name": "#001 Carpet",
+		"name": "#001 Free Verse",
 		"designer": "Kavi",
 		"image": "/products/rugs/001-1.webp",
 		"hoverImage": "/products/rugs/001-2.webp",
@@ -31,7 +31,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "002",
-		"name": "#002 Carpet",
+		"name": "#002 Caminantes",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/002-1.webp",
 		"hoverImage": "/products/rugs/002-2.webp",
@@ -54,7 +54,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "003",
-		"name": "#003 Carpet",
+		"name": "#003 Caminantes",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/003-2.webp",
 		"hoverImage": "/products/rugs/003-1.webp",
@@ -77,7 +77,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "004",
-		"name": "#004 Carpet",
+		"name": "#004 Metamorphosis",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/004-1.webp",
 		"hoverImage": "/products/rugs/004-2.webp",
@@ -99,7 +99,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "005",
-		"name": "#005 Carpet",
+		"name": "#005 Murrina on the Move",
 		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/005-2.webp",
 		"hoverImage": "/products/rugs/005-1.webp",
@@ -124,8 +124,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "006",
-		"name": "#006 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#006 Metamorphosis",
+		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/006-1.webp",
 		"hoverImage": "/products/rugs/006-2.webp",
 		"gallery": [
@@ -146,7 +146,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "007",
-		"name": "#007 Carpet",
+		"name": "#007 Free Verse",
 		"designer": "Kavi",
 		"image": "/products/rugs/007-1.webp",
 		"hoverImage": "/products/rugs/007-2.webp",
@@ -170,7 +170,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "008",
-		"name": "#008 Carpet",
+		"name": "#008 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/008-1.webp",
 		"hoverImage": "/products/rugs/008-2.webp",
@@ -194,8 +194,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "009",
-		"name": "#009 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#009 Meander",
+		"designer": "",
 		"image": "/products/rugs/009-1.webp",
 		"hoverImage": "/products/rugs/009-2.webp",
 		"gallery": [
@@ -218,8 +218,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "010",
-		"name": "#010 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#010 Strata",
+		"designer": "",
 		"image": "/products/rugs/010-1.webp",
 		"hoverImage": "/products/rugs/010-2.webp",
 		"gallery": [
@@ -242,7 +242,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "011",
-		"name": "#011 Carpet",
+		"name": "#011 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/011-1.webp",
 		"hoverImage": "/products/rugs/011-2.webp",
@@ -266,7 +266,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "012",
-		"name": "#012 Carpet",
+		"name": "#012 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/012-1.webp",
 		"hoverImage": "/products/rugs/012-2.webp",
@@ -290,7 +290,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "013",
-		"name": "#013 Carpet",
+		"name": "#013 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/013-1.webp",
 		"hoverImage": "/products/rugs/013-2.webp",
@@ -314,7 +314,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "014",
-		"name": "#014 Carpet",
+		"name": "#014 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/014-1.webp",
 		"hoverImage": "/products/rugs/014-2.webp",
@@ -338,7 +338,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "015",
-		"name": "#015 Carpet",
+		"name": "#015 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/015-4.webp",
 		"hoverImage": "/products/rugs/015-1.webp",
@@ -362,7 +362,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "016",
-		"name": "#016 Carpet",
+		"name": "#016 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/016-1.webp",
 		"hoverImage": "/products/rugs/016-2.webp",
@@ -386,7 +386,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "017",
-		"name": "#017 Carpet",
+		"name": "#017 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/017-1.webp",
 		"hoverImage": "/products/rugs/017-2.webp",
@@ -410,8 +410,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "018",
-		"name": "#018 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#018 Come Around",
+		"designer": "",
 		"image": "/products/rugs/018-1.webp",
 		"hoverImage": "/products/rugs/018-2.webp",
 		"gallery": [
@@ -434,8 +434,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "019",
-		"name": "#019 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#019 Laguna",
+		"designer": "",
 		"image": "/products/rugs/019-1.webp",
 		"hoverImage": "/products/rugs/019-2.webp",
 		"gallery": [
@@ -458,7 +458,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "020",
-		"name": "#020 Carpet",
+		"name": "#020 Inde Rose",
 		"designer": "Vinita Chaitanya",
 		"image": "/products/rugs/020-1.webp",
 		"hoverImage": "/products/rugs/020-2.webp",
@@ -482,7 +482,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "021",
-		"name": "#021 Carpet",
+		"name": "#021 Jaipur Wunderkammer",
 		"designer": "Matteo Cibic",
 		"image": "/products/rugs/021-1.webp",
 		"hoverImage": "/products/rugs/021-2.webp",
@@ -506,7 +506,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "022",
-		"name": "#022 Carpet",
+		"name": "#022 Afterglow",
 		"designer": "Kavi",
 		"image": "/products/rugs/022-1.webp",
 		"hoverImage": "/products/rugs/022-2.webp",
@@ -530,8 +530,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "023",
-		"name": "#023 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#023 Azalea",
+		"designer": "",
 		"image": "/products/rugs/023-1.webp",
 		"hoverImage": "/products/rugs/023-2.webp",
 		"gallery": [
@@ -554,8 +554,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "024",
-		"name": "#024 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#024 Entropy",
+		"designer": "",
 		"image": "/products/rugs/024-1.webp",
 		"hoverImage": "/products/rugs/024-2.webp",
 		"gallery": [
@@ -578,8 +578,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "025",
-		"name": "#025 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#025 Aprezo",
+		"designer": "",
 		"image": "/products/rugs/025-1.webp",
 		"hoverImage": "/products/rugs/025-2.webp",
 		"gallery": [
@@ -602,7 +602,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "026",
-		"name": "#026 Carpet",
+		"name": "#026 Chaos Theory",
 		"designer": "Kavi",
 		"image": "/products/rugs/026-1.webp",
 		"hoverImage": "/products/rugs/026-2.webp",
@@ -626,8 +626,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "027",
-		"name": "#027 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#027 Uvenuti",
+		"designer": "Kavi",
 		"image": "/products/rugs/027-1.webp",
 		"hoverImage": "/products/rugs/027-2.webp",
 		"gallery": [
@@ -650,8 +650,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "028",
-		"name": "#028 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#028 Zuri",
+		"designer": "Kavi",
 		"image": "/products/rugs/028-1.webp",
 		"hoverImage": "/products/rugs/028-2.webp",
 		"gallery": [
@@ -674,8 +674,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "029",
-		"name": "#029 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#029 Zuri",
+		"designer": "Kavi",
 		"image": "/products/rugs/029-3.webp",
 		"hoverImage": "/products/rugs/029-1.webp",
 		"gallery": [
@@ -698,8 +698,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "030",
-		"name": "#030 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#030 Azalea",
+		"designer": "Kavi",
 		"image": "/products/rugs/030-1.webp",
 		"hoverImage": "/products/rugs/030-2.webp",
 		"gallery": [
@@ -722,8 +722,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "031",
-		"name": "#031 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#031 Azalea",
+		"designer": "Kavi",
 		"image": "/products/rugs/031-2.webp",
 		"hoverImage": "/products/rugs/031-1.webp",
 		"gallery": [
@@ -746,8 +746,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "032",
-		"name": "#032 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#032 Wall Art",
+		"designer": "",
 		"image": "/products/rugs/032-1.webp",
 		"hoverImage": "/products/rugs/032-2.webp",
 		"gallery": [
@@ -769,8 +769,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "033",
-		"name": "#033 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#033 Wall Art",
+		"designer": "",
 		"image": "/products/rugs/033-1.webp",
 		"hoverImage": "/products/rugs/033-2.webp",
 		"gallery": [
@@ -791,7 +791,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "034",
-		"name": "#034 Carpet",
+		"name": "#034 Dreamers",
 		"designer": "Gurjeet Singh",
 		"image": "/products/rugs/034-1.webp",
 		"hoverImage": "/products/rugs/034-2.webp",
@@ -815,8 +815,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "035",
-		"name": "#035 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#035 Wall Art",
+		"designer": "",
 		"image": "/products/rugs/035-1.webp",
 		"hoverImage": "/products/rugs/035-2.webp",
 		"gallery": [
@@ -839,7 +839,7 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "036",
-		"name": "#036 Carpet",
+		"name": "#036 Dreamers",
 		"designer": "Gurjeet Singh",
 		"image": "/products/rugs/036-3.webp",
 		"hoverImage": "/products/rugs/036-1.webp",
@@ -863,8 +863,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "037",
-		"name": "#037 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#037 Box",
+		"designer": "",
 		"image": "/products/rugs/037-1.webp",
 		"hoverImage": "/products/rugs/037-2.webp",
 		"gallery": [
@@ -887,8 +887,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "038",
-		"name": "#038 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#038 Hidden",
+		"designer": "Kavi",
 		"image": "/products/rugs/038-1.webp",
 		"hoverImage": "/products/rugs/038-2.webp",
 		"gallery": [
@@ -911,8 +911,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "039",
-		"name": "#039 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#039 Jean",
+		"designer": "",
 		"image": "/products/rugs/039-1.webp",
 		"hoverImage": "/products/rugs/039-2.webp",
 		"gallery": [
@@ -935,8 +935,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "040",
-		"name": "#040 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#040 Nomadic Threads",
+		"designer": "",
 		"image": "/products/rugs/040-1.webp",
 		"hoverImage": "/products/rugs/040-2.webp",
 		"gallery": [
@@ -958,8 +958,8 @@ export const rugs: Product[] = [
 	},
 	{
 		"number": "041",
-		"name": "#041 Carpet",
-		"designer": "Jaipur Rugs",
+		"name": "#041 Nomadic Threads",
+		"designer": "",
 		"image": "/products/rugs/041-1.webp",
 		"hoverImage": "/products/rugs/041-2.webp",
 		"gallery": [

@@ -22,7 +22,7 @@
 
 <section class="info">
 	<h1>{product.name}</h1>
-	<p class="designer">By {product.designer}</p>
+	{#if product.designer}<p class="designer">{product.designer}</p>{/if}
 
 	{#if product.description}
 		<p class="description">{product.description}</p>
