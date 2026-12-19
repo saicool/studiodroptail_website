@@ -196,12 +196,11 @@
 			padding-top: 72px;
 		}
 		.menu-logo {
-			top: 26px;
-			left: 16px;
-			transform: none;
+			top: 36px;
+			transform: translate(-50%, -50%);
 		}
 		.menu-logo img {
-			width: 180px;
+			width: 140px;
 		}
 	}
 </style>

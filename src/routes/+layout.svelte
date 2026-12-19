@@ -55,6 +55,16 @@
 		font-family: 'Cormorant Garamond', serif;
 	}
 
+	/* Hide the page scrollbar on every page (the homepage already has none).
+	   On Windows a visible scrollbar makes the page narrower on long pages only,
+	   which nudged the centred logo and the Menu button between pages. */
+	:global(html) {
+		scrollbar-width: none;
+	}
+	:global(html::-webkit-scrollbar) {
+		display: none;
+	}
+
 	.footer {
 		position: fixed;
 		bottom: 0;

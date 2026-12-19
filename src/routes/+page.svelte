@@ -2,14 +2,12 @@
 	import { onMount } from 'svelte';
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
+	import MenuButton from '$lib/components/MenuButton.svelte';
 
 
 	let menuOpen = $state(false);
 	let scrollContainer: HTMLDivElement;
 
-	function toggleMenu() {
-		menuOpen = !menuOpen;
-	}
 
 
 	onMount(() => {
@@ -94,16 +92,7 @@
 
 	<SiteMenu bind:open={menuOpen} />
 
-	<div class="menu-container">
-		<button class="menu-toggle" onclick={toggleMenu} aria-label="Toggle menu">
-			<span class="hamburger" class:open={menuOpen}>
-				<span></span>
-				<span></span>
-				<span></span>
-			</span>
-			<span class="menu-label">Menu</span>
-		</button>
-	</div>
+	<MenuButton bind:open={menuOpen} />
 
 </div>
 
@@ -157,9 +146,6 @@
 		right: 0;
 		z-index: 4; /* above the images and logo, under the open menu */
 	}
-	.menu-container {
-		transform: translateY(20px);
-	}
 
 	.grid-scroll {
 		position: relative;
@@ -206,68 +192,13 @@
 		display: block;
 	}
 
-	.menu-container {
-		position: fixed;
-		top: 2rem;
-		right: 2rem;
-		z-index: 10;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 0.5rem;
-	}
 
-	.menu-toggle {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		background: rgba(255, 141, 40, 0.9);
-		backdrop-filter: blur(10px);
-		border: none;
-		border-radius: 8px;
-		padding: 0.6rem 1rem;
-		cursor: pointer;
-		color: #000;
-		font-family: 'Inter', serif;
-		font-size: 0.95rem;
-		letter-spacing: 0.1em;
-		transition: background 0.2s;
-	}
 
-	.menu-toggle:hover {
-		background: #FF8D28;
-	}
 
-	.hamburger {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		width: 18px;
-	}
 
-	.hamburger span {
-		display: block;
-		height: 2px;
-		width: 100%;
-		background: #000;
-		border-radius: 1px;
-		transition: transform 0.3s, opacity 0.3s;
-	}
 
-	.hamburger.open span:nth-child(1) {
-		transform: translateY(6px) rotate(45deg);
-	}
 
-	.hamburger.open span:nth-child(2) {
-		opacity: 0;
-	}
 
-	.hamburger.open span:nth-child(3) {
-		transform: translateY(-6px) rotate(-45deg);
-	}
 
-	.menu-label {
-		text-transform: uppercase;
-	}
 
 </style>
