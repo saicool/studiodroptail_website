@@ -121,11 +121,10 @@
 			</p>
 			<p>
 				Alongside our own workshops, we work with a carefully chosen circle of
-				<b>artisans, ateliers and heritage craft houses</b>, each a master of its own craft. Some are among the
-				oldest and largest makers in India: generational companies that have spent close to a century keeping
-				hand-knotting alive, with tens of thousands of weavers in villages across the country and a deep
-				commitment to the communities behind every loom. Others are family workshops that have practised the
-				same technique for generations, or independent studios giving an old craft a new voice.
+				<b>artisanal companies of every size</b>, each a master of its own craft. Some are great heritage
+				houses that have carried their craft across generations and whole communities of makers. Others are
+				family workshops, or independent studios giving an old technique a new voice. What unites them is a
+				simple promise: <b>to keep the handmade alive</b>.
 			</p>
 			<p>
 				Whatever their size, we choose them for the same reasons: <b>the quality of their hands</b>, and the
