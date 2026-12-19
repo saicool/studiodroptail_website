@@ -3,8 +3,9 @@
 	import { afterNavigate } from '$app/navigation';
 	import { rugs } from '$lib/data/rugs';
 
-	// Rug numbers come straight from the rug list, so they stay right when rugs are added
-	const rugCollections = new Set(rugs.map((r) => r.collection?.trim().toLowerCase()).filter(Boolean)).size;
+	// Rug numbers come straight from the rug list, so they stay right when rugs are added.
+	// "Collections" = number of different designers (rugs with no designer aren't counted).
+	const rugCollections = new Set(rugs.map((r) => r.designer?.trim().toLowerCase()).filter(Boolean)).size;
 
 	// The site menu (category list). Opens from the homepage logo and from every Menu button.
 	let { open = $bindable(false) }: { open?: boolean } = $props();
