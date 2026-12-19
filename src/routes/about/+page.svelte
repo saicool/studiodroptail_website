@@ -239,8 +239,7 @@
 		flex-direction: column;
 		align-items: center;
 	}
-	.grid a,
-	.grid .u {
+	.grid a {
 		color: #000;
 		text-decoration: underline;
 		text-underline-offset: 0.12em;
