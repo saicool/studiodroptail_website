@@ -24,7 +24,7 @@
 	</div>
 
 	<div class="bottom">
-		<span>Studio Drop Tail.&nbsp;&nbsp;&nbsp;&nbsp; VAT ID FI35616665</span>
+		<span>Studio Droptail.&nbsp;&nbsp;&nbsp;&nbsp; VAT ID FI35616665</span>
 		<a class="item" href="/privacy-policy">Privacy policy</a>
 		<span class="item">Punavuorenkatu 16, 00150 Helsinki</span>
 		<a class="item" href="mailto:info@studiodroptail.com">E: info@Studiodroptail.com</a>

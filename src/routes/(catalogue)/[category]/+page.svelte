@@ -34,7 +34,7 @@
 <svelte:window onclick={() => (open = null)} />
 
 <svelte:head>
-	<title>{category.titleLight.replace('.', '')}{category.titleBold.replace('.', '')} | Studio Drop Tail</title>
+	<title>{category.titleLight.replace('.', '')}{category.titleBold.replace('.', '')} | Studio Droptail</title>
 </svelte:head>
 
 <section class="hero">

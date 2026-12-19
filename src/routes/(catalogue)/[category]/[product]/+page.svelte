@@ -13,7 +13,7 @@
 </script>
 
 <svelte:head>
-	<title>{product.name} by {product.designer} | Studio Drop Tail</title>
+	<title>{product.name} by {product.designer} | Studio Droptail</title>
 </svelte:head>
 
 {#key product.number}

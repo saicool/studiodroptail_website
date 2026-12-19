@@ -28,7 +28,7 @@
 	{/if}
 
 	<header class="sticky">
-		<a class="logo" href="/" aria-label="Studio Drop Tail home">
+		<a class="logo" href="/" aria-label="Studio Droptail home">
 			<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
 		</a>
 
