@@ -1,16 +1,11 @@
 <script lang="ts">
+	import { fade } from 'svelte/transition';
+
 	let bannerOpen = $state(true);
 	let menuOpen = $state(false);
 
 	const banner = 'BANNER IS RUNNING AS OF NOW TO THINK WHAT TO ADVERTISE - ';
 
-	const links = [
-		{ label: 'PRODUCTS', href: '/artisanal-rugs' },
-		{ label: 'COMPANY', href: '/about' },
-		{ label: 'CUSTOM DIVISION', href: null },
-		{ label: 'JOURNAL', href: null },
-		{ label: 'CONTACT US', href: '/contact' }
-	];
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)} />
@@ -32,30 +27,38 @@
 			<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
 		</a>
 
-		<nav class="menu" class:open={menuOpen}>
-			<button class="menu-btn" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen}>
-				<span class="icon" aria-hidden="true">
-					{#if menuOpen}
-						<svg width="16" height="16" viewBox="0 0 14 14"><path d="M3.73341 11.0833L2.91675 10.2667L6.18341 7.00001L2.91675 3.73334L3.73341 2.91667L7.00008 6.18334L10.2667 2.91667L11.0834 3.73334L7.81675 7.00001L11.0834 10.2667L10.2667 11.0833L7.00008 7.81667L3.73341 11.0833Z" fill="#1D1B20" /></svg>
-					{:else}
-						<svg width="16" height="16" viewBox="0 0 16 16"><path d="M12 5.6H4V4.4H12V5.6ZM12 8.6H4V7.4H12V8.6ZM12 11.6H4V10.4H12V11.6Z" fill="black" /></svg>
-					{/if}
+		<!-- Same Menu button as the homepage (a copy of it for now) -->
+		<div class="menu-container">
+			<button class="menu-toggle" onclick={() => (menuOpen = !menuOpen)} aria-label="Toggle menu">
+				<span class="hamburger" class:open={menuOpen}>
+					<span></span>
+					<span></span>
+					<span></span>
 				</span>
-				<span>{menuOpen ? 'Close' : 'Menu'}</span>
+				<span class="menu-label">Menu</span>
 			</button>
-			{#if menuOpen}
-				<ul class="menu-links">
-					{#each links as link}
-						<li>
-							{#if link.href}<a href={link.href} onclick={() => (menuOpen = false)}>{link.label}</a>{:else}<span>{link.label}</span>{/if}
-						</li>
-					{/each}
-				</ul>
-				<p class="menu-tagline"><strong>SYMBOL OF HEALING</strong> AND <strong>CARE</strong></p>
-			{/if}
-		</nav>
+		</div>
 	</header>
+
+	{#if menuOpen}
+		<div class="menu-overlay" transition:fade>
+			<div class="menu-overlay-content">
+				<h2 class="menu-heading">404 :( CURIOSITY FOUND.</h2>
+				<h2 class="menu-heading">MENU NOT YET.</h2>
+
+				<p class="menu-subtext">DINT WE JUST SAY WE HIRED A WEB DESIGNER ?</p>
+
+				<p class="menu-subtext">OUR HANDS ARE BUSY MAKING ART, NOT MENUS.</p>
+				<p class="menu-subtext">COME BACK SOON - WE'LL FEED YOU PROPERLY THEN.</p>
+
+				<button class="menu-back" onclick={() => (menuOpen = false)}>
+					<img src="/brand/logo-inline.svg" alt="Studio Droptail" class="menu-back-img" />
+				</button>
+			</div>
+		</div>
+	{/if}
 </div>
+
 
 <style>
 	.header-group {
@@ -129,96 +132,129 @@
 		height: auto;
 	}
 
-	.menu {
-		position: absolute;
-		top: calc(45 * var(--u));
-		right: calc(48 * var(--u));
-		width: 96px;
-		height: 56px;
-		background: #ff8d28;
-		border-radius: 5px;
-		transition:
-			width 0.25s ease,
-			height 0.25s ease;
-		overflow: hidden;
-	}
-	.menu.open {
-		width: 230px;
-		height: 300px;
-	}
-	.menu-btn {
-		position: absolute;
-		top: 0;
-		right: 7px;
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		height: 56px;
-		padding: 20px 14px;
-		background: none;
-		border: 0;
-		cursor: pointer;
-		font: 500 9.9px/12px 'Inter', sans-serif;
-		text-transform: uppercase;
-		color: #000;
-	}
-	.menu:not(.open) .menu-btn {
-		right: 0;
-	}
-	.icon {
-		display: flex;
-		width: 16px;
-		height: 16px;
-	}
-	.menu-links {
-		list-style: none;
-		position: absolute;
-		top: 76px;
-		left: 0;
-		right: 0;
-		text-align: center;
+	/* Copied from the homepage Menu button and its overlay */
+	.menu-container {
+		position: fixed;
+		top: 2rem;
+		right: 2rem;
+		z-index: 10;
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		align-items: flex-end;
+		gap: 0.5rem;
 	}
-	.menu-links a,
-	.menu-links span,
-	.menu-tagline {
-		font: 500 9.9px/12px 'Inter', sans-serif;
+	.menu-toggle {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		background: rgba(255, 141, 40, 0.9);
+		backdrop-filter: blur(10px);
+		border: none;
+		border-radius: 8px;
+		padding: 0.6rem 1rem;
+		cursor: pointer;
 		color: #000;
-		text-decoration: none;
+		font-family: 'Inter', serif;
+		font-size: 0.95rem;
+		letter-spacing: 0.1em;
+		transition: background 0.2s;
 	}
-	.menu-links a:hover {
-		text-decoration: underline;
+	.menu-toggle:hover {
+		background: #ff8d28;
 	}
-	.menu-links span {
-		opacity: 0.55;
+	.hamburger {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		width: 18px;
 	}
-	.menu-tagline {
-		position: absolute;
-		bottom: 12px;
-		left: 0;
-		right: 0;
+	.hamburger span {
+		display: block;
+		height: 2px;
+		width: 100%;
+		background: #000;
+		border-radius: 1px;
+		transition: transform 0.3s, opacity 0.3s;
+	}
+	.hamburger.open span:nth-child(1) {
+		transform: translateY(6px) rotate(45deg);
+	}
+	.hamburger.open span:nth-child(2) {
+		opacity: 0;
+	}
+	.hamburger.open span:nth-child(3) {
+		transform: translateY(-6px) rotate(-45deg);
+	}
+	.menu-label {
+		text-transform: uppercase;
+	}
+
+	.menu-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 5;
+		background: #c0392b;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-family: 'Inter', sans-serif;
+	}
+	.menu-overlay-content {
 		text-align: center;
-		font-weight: 400;
+		color: #fff;
+		padding: 2rem;
 	}
-	.menu-tagline strong {
-		font-weight: 800;
+	.menu-heading {
+		font-family: 'Inter', sans-serif;
+		font-weight: 700;
+		font-size: clamp(2rem, 5vw, 4rem);
+		line-height: 1.2;
+		margin: 0;
+		text-transform: uppercase;
+	}
+	.menu-subtext {
+		font-family: 'Inter', sans-serif;
+		font-weight: 400;
+		font-size: clamp(0.75rem, 1.5vw, 1rem);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		margin: 0.5rem 0;
+		color: rgba(255, 255, 255, 0.9);
+	}
+	.menu-subtext:nth-of-type(1) {
+		margin-top: 2.5rem;
+		margin-bottom: 2rem;
+	}
+	.menu-back {
+		display: inline-block;
+		margin-top: 3rem;
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		transition: opacity 0.2s;
+	}
+	.menu-back:hover {
+		opacity: 0.7;
+	}
+	.menu-back-img {
+		width: clamp(200px, 30vw, 450px);
+		height: auto;
+		display: block;
 	}
 
 	@media (max-width: 900px) {
 		.sticky {
 			height: 72px;
 		}
+		/* On phones the logo sits on the left so the Menu button never covers it */
 		.logo {
 			top: 26px;
+			left: 16px;
+			transform: none;
 		}
 		.logo img {
 			width: 180px;
-		}
-		.menu {
-			top: 8px;
-			right: 12px;
 		}
 	}
 </style>
