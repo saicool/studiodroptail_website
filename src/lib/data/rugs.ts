@@ -135,6 +135,7 @@ export const rugs: Product[] = [
 		"gallery": [
 			"/products/rugs/006-1.webp",
 			"/products/rugs/006-2.webp",
+			"/products/rugs/006-3.webp",
 			"/products/rugs/006-video.mp4"
 		],
 		"description": "Metamorphosis captures a form caught mid-change. Pile in deep red and gold is folded inside an ebony outline, giving way to soft blue tufts and a red fringe that spills from its base. Hand knotted in wool and bamboo silk, it hangs like a living sculpture, never quite finished becoming.",
