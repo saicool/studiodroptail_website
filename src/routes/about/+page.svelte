@@ -88,7 +88,7 @@
 
 		<div class="text story">
 			<p>
-				<b>It began in 1994, in India,</b> in a small workshop where every day started with the sound of hands
+				<b>It began in 1994, in India,</b> in a workshop where every day started with the sound of hands
 				at work: the knock of a loom, the scrape of a chisel, the soft pull of thread drawn tight.
 			</p>
 			<p>
@@ -120,15 +120,19 @@
 				made it real.
 			</p>
 			<p>
-				Alongside our own workshops, we work with a small, carefully chosen circle of
-				<b>independent artisans and ateliers</b>, each a master of its own craft. Some are family workshops
-				that have practised the same technique for generations; others are young studios giving an old craft a
-				new voice. We seek them out and choose them for one reason only: the quality of their hands.
+				Alongside our own workshops, we work with a carefully chosen circle of
+				<b>artisans, ateliers and heritage craft houses</b>, each a master of its own craft. Some are among the
+				oldest and largest makers in India: generational companies that have spent close to a century keeping
+				hand-knotting alive, with tens of thousands of weavers in villages across the country and a deep
+				commitment to the communities behind every loom. Others are family workshops that have practised the
+				same technique for generations, or independent studios giving an old craft a new voice.
 			</p>
 			<p>
-				We never ask them to become someone else. Every workshop keeps its own way of working, its own rhythm,
-				its own signature. Our role is to <b>bring their work to the people who will treasure it</b>, and to
-				make sure the story of every maker travels with every piece.
+				Whatever their size, we choose them for the same reasons: <b>the quality of their hands</b>, and the
+				care they show for the people who make the work. We never ask them to become someone else. Every
+				workshop keeps its own way of working, its own rhythm, its own signature. Our role is to
+				<b>bring their work to the people who will treasure it</b>, and to make sure the story of every maker
+				travels with every piece.
 			</p>
 			<p>
 				We are in no hurry. Galleries, and a way to collect our work, are on their way. Until then, this is
