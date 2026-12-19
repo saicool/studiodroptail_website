@@ -212,8 +212,8 @@
 	.text b {
 		font-weight: 600;
 	}
-	/* Studio Twentyseven style: the story is set in capitals */
-	.story {
+	/* Studio Twentyseven style fact line in capitals; the story itself in sentence case */
+	.story .facts {
 		text-transform: uppercase;
 	}
 
