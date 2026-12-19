@@ -209,6 +209,11 @@
 	.story .facts {
 		text-transform: uppercase;
 	}
+	.story {
+		margin-left: auto;
+		margin-right: auto;
+		text-align: center;
+	}
 
 
 	.contacts {
