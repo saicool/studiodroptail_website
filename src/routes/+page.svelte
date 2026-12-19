@@ -19,13 +19,13 @@
 	}
 
 	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_img.jpeg' },
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_img.jpeg', href: '/artisanal-rugs' },
 		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10, image: '/arts_and_sculptures_img.jpg' },
 		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5, image: '/fine_furniture_category_2.jpg' },
 		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1, image: '/textiles_category.jpg' },
 		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2, image: '/cultural_craft_category.jpeg' },
 		{ name: '', bold: 'LIGHTS', collections: 1, products: 3, image: null }
-	];
+	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href?: string }[];
 
 	onMount(() => {
 		const speed = 0.5; // pixels per frame (~30px/sec at 60fps)
@@ -166,14 +166,14 @@
 									<img src={cat.image} alt={cat.bold} />
 								</div>
 							{/if}
-							<span class="category-name-wrapper">
+							<svelte:element this={cat.href ? 'a' : 'span'} href={cat.href} class="category-name-wrapper">
 								<span class="category-name">
 									{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
 								</span>
 								<span class="category-meta">
 									({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
 								</span>
-							</span>
+							</svelte:element>
 						</div>
 					{/each}
 				</div>
@@ -482,6 +482,12 @@
 		display: flex;
 		justify-content: center;
 		width: 100%;
+	}
+
+	a.category-name-wrapper {
+		color: inherit;
+		text-decoration: none;
+		cursor: pointer;
 	}
 
 	.category-row.hovered .category-name {
