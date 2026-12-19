@@ -100,7 +100,7 @@ export const rugs: Product[] = [
 	{
 		"number": "005",
 		"name": "#005 Carpet",
-		"designer": "Jaipur Rugs",
+		"designer": "Lorenzo Vitturi",
 		"image": "/products/rugs/005-2.webp",
 		"hoverImage": "/products/rugs/005-1.webp",
 		"gallery": [
