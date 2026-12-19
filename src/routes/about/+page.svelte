@@ -190,7 +190,7 @@
 	.title {
 		text-align: center;
 		font: 400 calc(67.6 * var(--u)) / calc(64.2 * var(--u)) 'Inter', sans-serif;
-		margin-bottom: calc(86 * var(--u));
+		margin-bottom: calc(111 * var(--u));
 	}
 	.title strong {
 		font-weight: 800;
@@ -212,12 +212,13 @@
 
 
 	.contacts {
-		margin: calc(240 * var(--u)) 0 calc(32 * var(--u));
+		/* Spacing follows delvisunlimited.it/pages/about (measured, in Figma pixels) */
+		margin: calc(240 * var(--u)) 0 calc(274 * var(--u));
 		text-align: center;
 	}
 	.contacts h2 {
 		font: 400 calc(124.8 * var(--u)) / 1 'Inter', sans-serif;
-		margin-bottom: calc(163 * var(--u));
+		margin-bottom: calc(184 * var(--u));
 	}
 	.contacts h2 strong {
 		font-weight: 800;
@@ -225,7 +226,7 @@
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		row-gap: calc(136 * var(--u));
+		row-gap: calc(174 * var(--u));
 		font: 400 calc(38.5 * var(--u)) / calc(48 * var(--u)) 'Inter', sans-serif;
 	}
 	.grid > div {
