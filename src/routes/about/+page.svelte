@@ -115,16 +115,16 @@
 				independent studios teaching an old craft to speak again.
 			</p>
 			<p>
-				All of them are keepers of something fragile. Every knot tied by hand, every surface shaped by a
-				chisel, is a quiet act of remembering. <b>When a craft is no longer practised, it is lost forever.</b>
-				So, piece by piece and hand by hand, we have chosen to <b>keep the handmade alive</b>.
-			</p>
-			<p>
 				Whatever their size, we choose them for the same reasons: <b>the quality of their hands</b>, and the
 				care they show for the people who make the work. We never ask them to become someone else. Every
 				workshop keeps its own way of working, its own rhythm, its own signature. Our role is to
 				<b>bring their work to the people who will treasure it</b>, and to make sure the story of every maker
 				travels with every piece.
+			</p>
+			<p>
+				All of them are keepers of something fragile. Every knot tied by hand, every surface shaped by a
+				chisel, is a quiet act of remembering. <b>When a craft is no longer practised, it is lost forever.</b>
+				So, piece by piece and hand by hand, we have chosen to <b>keep the handmade alive</b>.
 			</p>
 			<p>
 				We are in no hurry. Galleries, and a way to collect our work, are on their way. Until then, this is
