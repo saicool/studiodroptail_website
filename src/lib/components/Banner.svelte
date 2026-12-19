@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Top banner strip (Figma): scrolling blue text bar, always shown on every page.
-	const banner = 'BANNER IS RUNNING AS OF NOW TO THINK WHAT TO ADVERTISE - ';
+	const banner = 'Made by hand, slowly\u00a0\u00a0·\u00a0\u00a0Artisanal rugs from Studio Droptail, Helsinki\u00a0\u00a0·\u00a0\u00a0';
 </script>
 
 <div class="banner">
