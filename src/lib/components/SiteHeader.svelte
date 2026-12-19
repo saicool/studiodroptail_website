@@ -2,13 +2,12 @@
 	import Banner from './Banner.svelte';
 	import SiteMenu from './SiteMenu.svelte';
 
-	let bannerOpen = $state(true);
 	let menuOpen = $state(false);
 
 </script>
 
 <div class="header-group">
-	<Banner bind:open={bannerOpen} />
+	<Banner />
 
 	<header class="sticky">
 		<a class="logo" href="/" aria-label="Studio Droptail home">

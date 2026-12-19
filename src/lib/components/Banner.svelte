@@ -1,19 +1,15 @@
 <script lang="ts">
-	// Top banner strip (Figma): scrolling text + Close button.
-	let { open = $bindable(true) }: { open?: boolean } = $props();
+	// Top banner strip (Figma): scrolling blue text bar, always shown on every page.
 	const banner = 'BANNER IS RUNNING AS OF NOW TO THINK WHAT TO ADVERTISE - ';
 </script>
 
-{#if open}
-	<div class="banner">
-		<div class="marquee" aria-hidden="true">
-			<div class="track">
-				<span>{banner.repeat(6)}</span><span>{banner.repeat(6)}</span>
-			</div>
+<div class="banner">
+	<div class="marquee" aria-hidden="true">
+		<div class="track">
+			<span>{banner.repeat(6)}</span><span>{banner.repeat(6)}</span>
 		</div>
-		<button class="banner-close" onclick={() => (open = false)}>Close</button>
 	</div>
-{/if}
+</div>
 
 <style>
 	.banner {
@@ -50,16 +46,5 @@
 		.track {
 			animation: none;
 		}
-	}
-	.banner-close {
-		width: 70px;
-		flex: none;
-		background: #788ce6;
-		border: 0;
-		padding: 4px 20px 4.4px 12px;
-		font: 500 11.3px/12px 'Inter', sans-serif;
-		text-transform: uppercase;
-		color: #000;
-		cursor: pointer;
 	}
 </style>

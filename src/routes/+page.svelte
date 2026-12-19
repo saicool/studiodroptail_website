@@ -3,7 +3,6 @@
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
 
-	let bannerOpen = $state(true);
 
 	let menuOpen = $state(false);
 	let scrollContainer: HTMLDivElement;
@@ -72,12 +71,8 @@
 	<title>STUDIO DROPTAIL</title>
 </svelte:head>
 
-<div class="page" class:with-banner={bannerOpen}>
-	<div class="banner-slot"><Banner bind:open={bannerOpen} /></div>
-
-	<header>
-		<p class="header-text">Just hired a web designer........</p>
-	</header>
+<div class="page">
+	<div class="banner-slot"><Banner /></div>
 
 	<div class="header">
 		<button tabindex="0" onclick={() => (menuOpen = true)}>
@@ -121,23 +116,6 @@
 		overflow: hidden;
 	}
 
-	header {
-		display: flex;
-		position: fixed;
-		width: 100vw;
-		align-items: center;
-		justify-content: center;
-		z-index: 3;
-	}
-
-	.header-text {
-		margin-top: 2em;
-		margin-bottom: 2em;
-		font-family: 'Inter', sans-serif;
-		font-weight: 600;
-		font-size: 17px;
-	}
-
 	.header {
 		position: fixed;
 		inset: 0;
@@ -171,7 +149,7 @@
 		}
 	}
 
-	/* Top banner (same as the other pages) pushes the header text and Menu down 20px */
+	/* Top banner (same as the other pages) pushes the Menu button down 20px */
 	.banner-slot {
 		position: fixed;
 		top: 0;
@@ -179,8 +157,7 @@
 		right: 0;
 		z-index: 4; /* above the images and logo, under the open menu */
 	}
-	.with-banner header,
-	.with-banner .menu-container {
+	.menu-container {
 		transform: translateY(20px);
 	}
 
