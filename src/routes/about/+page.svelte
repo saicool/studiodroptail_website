@@ -87,49 +87,29 @@
 		<h1 class="title"><strong>.ABOUT</strong> &amp; ALL ABOUT.</h1>
 
 		<div class="text story">
-			<p>
-				<b>It began in 1994, in India,</b> in a workshop where every day started with the sound of hands
-				at work: the knock of a loom, the scrape of a chisel, the soft pull of thread drawn tight.
+			<p class="facts">
+				<b>Established 1994</b> · <b>Roots India</b> · <b>Rugs, art, furniture &amp; objects</b> ·
+				<b>Galleries coming soon</b>
 			</p>
 			<p>
-				We grew up among <b>makers</b>. Weavers who could read a pattern the way others read a letter.
-				Carpenters who knew a piece of wood by its smell. Carvers and metalsmiths who learned their craft from
-				their mothers and fathers, and passed it on to their children. Nothing was rushed, and nothing was
-				wasted.
+				Studio Droptail is an art and design house rooted in the craft traditions of India, established in
+				1994. What began as a workshop of weavers, carpenters, carvers and metalsmiths producing rugs,
+				furniture and art objects has grown, over three decades, into a studio presenting contemporary,
+				collectible and handmade works for clients around the world.
 			</p>
 			<p>
-				From those workshops came <b>rugs, furniture and art objects</b>, made for homes we would never see.
-				Each one carried something of the people who made it: a little patience, a little pride, and the quiet
-				hope that it would be loved for a very long time.
-			</p>
-			<p><b>That is our root, and it has never moved.</b></p>
-			<p>
-				Three decades later, Studio Droptail has become something new: a meeting place between those workshops
-				and <b>designers and artists from around the world</b>.
+				Apart from its own ateliers, Studio Droptail works in collaboration with artisanal companies of every
+				size, from heritage houses that have carried their craft across generations to family workshops and
+				independent studios, and with designers and artists from around the world. Each workshop is chosen
+				for the quality of its hands and the care it shows for the people behind the work. Each keeps its own
+				rhythm, its own technique, its own signature.
 			</p>
 			<p>
-				Alongside our own workshops, we work with a carefully chosen circle of
-				<b>artisanal companies of every size</b>, each a master of its own craft. Some are great heritage
-				houses whose looms have passed from grandparent to grandchild, carrying whole villages of makers with
-				them. Others are family workshops where a technique survives because someone refused to let it go, or
-				independent studios teaching an old craft to speak again.
+				The result is a collection that may be described as heritage and contemporary, quiet and expressive,
+				yet it resists easy definition: rugs knotted and woven by hand, art and sculpture, furniture and
+				objects, each carrying the story of the maker who shaped it.
 			</p>
-			<p>
-				Whatever their size, we choose them for the same reasons: <b>the quality of their hands</b>, and the
-				care they show for the people who make the work. We never ask them to become someone else. Every
-				workshop keeps its own way of working, its own rhythm, its own signature. Our role is to
-				<b>bring their work to the people who will treasure it</b>, and to make sure the story of every maker
-				travels with every piece.
-			</p>
-			<p>
-				All of them are keepers of something fragile. Every knot tied by hand, every surface shaped by a
-				chisel, is a quiet act of remembering. <b>When a craft is no longer practised, it is lost forever.</b>
-				So, piece by piece and hand by hand, we have chosen to <b>keep the handmade alive</b>.
-			</p>
-			<p>
-				We are in no hurry. Galleries, and a way to collect our work, are on their way. Until then, this is
-				where we keep our story, and perhaps where yours begins.
-			</p>
+			<p><b>Galleries and collecting are the next chapter. For now, the work speaks first.</b></p>
 		</div>
 
 		<section class="contacts">
@@ -231,6 +211,10 @@
 	}
 	.text b {
 		font-weight: 600;
+	}
+	/* Studio Twentyseven style: the story is set in capitals */
+	.story {
+		text-transform: uppercase;
 	}
 
 
