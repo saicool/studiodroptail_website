@@ -2,43 +2,91 @@
 	import { onMount } from 'svelte';
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
+	import MenuButton from '$lib/components/MenuButton.svelte';
 
 
 	let menuOpen = $state(false);
 	let scrollContainer: HTMLDivElement;
 
-	function toggleMenu() {
-		menuOpen = !menuOpen;
-	}
 
 
 	onMount(() => {
-		// Same as delvisunlimited.it: the image column scrolls itself 1px every frame and never
-		// pauses; the visitor can scroll on top of it (plain native scroll), and it loops forever.
+		// Like delvisunlimited.it: the image column scrolls itself 1px every frame, never pauses,
+		// and loops forever. The visitor can scroll on top of it from anywhere on the page.
+		//
+		// The mouse wheel is handled here instead of by the browser. A mouse wheel asks the
+		// browser for a smooth, animated scroll, and our 1px-per-frame movement cancelled that
+		// animation every frame, so on many computers an external mouse did nothing (trackpads
+		// were fine). Handling it ourselves also lets the wheel work over the big logo.
 		let animationId: number;
+		let pos = scrollContainer.scrollTop; // exact position (scrollTop gets rounded on scaled screens)
+		let applied = scrollContainer.scrollTop;
+		let pending = 0; // wheel distance still to travel, eased in over a few frames
+		let userUntil = 0; // pause the auto-scroll while a finger is scrolling natively
 
-		function loop() {
-			if (scrollContainer) {
-				scrollContainer.scrollTop += 1;
-				// Content is duplicated, so half the scrollHeight is one full set
-				const half = scrollContainer.scrollHeight / 2;
-				if (scrollContainer.scrollTop >= half) scrollContainer.scrollTop -= half;
+		const half = () => scrollContainer.scrollHeight / 2;
+
+		function loop(now: number) {
+			const actual = scrollContainer.scrollTop;
+			if (Math.abs(actual - applied) > 1.5) {
+				// Moved by touch / keyboard: follow it and let it finish its own momentum
+				pos = actual;
+				userUntil = now + 150;
 			}
+			if (now >= userUntil) {
+				const step = pending * 0.15;
+				pending -= step;
+				if (Math.abs(pending) < 0.5) pending = 0;
+				pos += 1 + step;
+				const h = half();
+				if (pos >= h) pos -= h;
+				else if (pos < 0) pos += h;
+				scrollContainer.scrollTop = pos;
+			}
+			applied = scrollContainer.scrollTop;
 			animationId = requestAnimationFrame(loop);
 		}
 
+		function onWheel(e: WheelEvent) {
+			if (menuOpen) return;
+			e.preventDefault();
+			let d = e.deltaY;
+			if (e.deltaMode === 1) d *= 16; // lines
+			else if (e.deltaMode === 2) d *= window.innerHeight; // pages
+			pending += d;
+		}
+
+		// A swipe that starts on the big logo (not on the images) still scrolls the images
+		let lastY: number | null = null;
+		function onTouchStart(e: TouchEvent) {
+			lastY = scrollContainer.contains(e.target as Node) ? null : e.touches[0].clientY;
+		}
+		function onTouchMove(e: TouchEvent) {
+			if (lastY === null || menuOpen) return;
+			e.preventDefault();
+			const y = e.touches[0].clientY;
+			pending += lastY - y;
+			lastY = y;
+		}
+
 		function onScroll() {
-			const half = scrollContainer.scrollHeight / 2;
-			if (scrollContainer.scrollTop >= half) scrollContainer.scrollTop -= half;
-			else if (scrollContainer.scrollTop <= 0) scrollContainer.scrollTop += half;
+			const h = half();
+			if (scrollContainer.scrollTop >= h) scrollContainer.scrollTop -= h;
+			else if (scrollContainer.scrollTop <= 0) scrollContainer.scrollTop += h;
 		}
 
 		scrollContainer.addEventListener('scroll', onScroll);
+		window.addEventListener('wheel', onWheel, { passive: false });
+		window.addEventListener('touchstart', onTouchStart, { passive: true });
+		window.addEventListener('touchmove', onTouchMove, { passive: false });
 		animationId = requestAnimationFrame(loop);
 
 		return () => {
 			cancelAnimationFrame(animationId);
 			scrollContainer.removeEventListener('scroll', onScroll);
+			window.removeEventListener('wheel', onWheel);
+			window.removeEventListener('touchstart', onTouchStart);
+			window.removeEventListener('touchmove', onTouchMove);
 		};
 	});
 
@@ -94,16 +142,7 @@
 
 	<SiteMenu bind:open={menuOpen} />
 
-	<div class="menu-container">
-		<button class="menu-toggle" onclick={toggleMenu} aria-label="Toggle menu">
-			<span class="hamburger" class:open={menuOpen}>
-				<span></span>
-				<span></span>
-				<span></span>
-			</span>
-			<span class="menu-label">Menu</span>
-		</button>
-	</div>
+	<MenuButton bind:open={menuOpen} />
 
 </div>
 
@@ -157,9 +196,6 @@
 		right: 0;
 		z-index: 4; /* above the images and logo, under the open menu */
 	}
-	.menu-container {
-		transform: translateY(20px);
-	}
 
 	.grid-scroll {
 		position: relative;
@@ -206,68 +242,13 @@
 		display: block;
 	}
 
-	.menu-container {
-		position: fixed;
-		top: 2rem;
-		right: 2rem;
-		z-index: 10;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 0.5rem;
-	}
 
-	.menu-toggle {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		background: rgba(255, 141, 40, 0.9);
-		backdrop-filter: blur(10px);
-		border: none;
-		border-radius: 8px;
-		padding: 0.6rem 1rem;
-		cursor: pointer;
-		color: #000;
-		font-family: 'Inter', serif;
-		font-size: 0.95rem;
-		letter-spacing: 0.1em;
-		transition: background 0.2s;
-	}
 
-	.menu-toggle:hover {
-		background: #FF8D28;
-	}
 
-	.hamburger {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		width: 18px;
-	}
 
-	.hamburger span {
-		display: block;
-		height: 2px;
-		width: 100%;
-		background: #000;
-		border-radius: 1px;
-		transition: transform 0.3s, opacity 0.3s;
-	}
 
-	.hamburger.open span:nth-child(1) {
-		transform: translateY(6px) rotate(45deg);
-	}
 
-	.hamburger.open span:nth-child(2) {
-		opacity: 0;
-	}
 
-	.hamburger.open span:nth-child(3) {
-		transform: translateY(-6px) rotate(-45deg);
-	}
 
-	.menu-label {
-		text-transform: uppercase;
-	}
 
 </style>

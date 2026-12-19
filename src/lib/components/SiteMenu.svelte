@@ -1,17 +1,29 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { afterNavigate } from '$app/navigation';
+	import { rugs } from '$lib/data/rugs';
+
+	// Rug numbers come straight from the rug list, so they stay right when rugs are added.
+	// "Collections" = number of different designers; all rugs with no designer together count as one.
+	const rugCollections = new Set(rugs.map((r) => r.designer?.trim().toLowerCase() ?? '')).size;
 
 	// The site menu (category list). Opens from the homepage logo and from every Menu button.
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 	let hoveredCategory = $state<number | null>(null);
 
+	// Picking a page in the menu always closes the menu, even when you are already on that page
+	afterNavigate(() => {
+		open = false;
+		hoveredCategory = null;
+	});
+
 	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: 4, products: 11, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
-		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 4, products: 10, image: '/arts_and_sculptures_img.jpg' },
-		{ name: 'FINE ', bold: 'FURNITURE', collections: 2, products: 5, image: '/fine_furniture_category_2.jpg' },
-		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 1, image: '/textiles_category.jpg' },
-		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 1, products: 2, image: '/cultural_craft_category.jpeg' },
-		{ name: '', bold: 'LIGHTS', collections: 1, products: 3, image: null }
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: rugCollections, products: rugs.length, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 0, products: 0, image: '/arts_and_sculptures_img.jpg' },
+		{ name: 'FINE ', bold: 'FURNITURE', collections: 0, products: 0, image: '/fine_furniture_category_2.jpg' },
+		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/textiles_category.jpg' },
+		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/cultural_craft_category.jpeg' },
+		{ name: '', bold: 'LIGHTS', collections: 0, products: 0, image: null }
 	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href?: string }[];
 </script>
 
@@ -47,17 +59,24 @@
 					{/each}
 				</div>
 			</div>
-			<button class="category-home-btn" onclick={() => (open = false)} aria-label="Close menu">
-				<img src="/brand/logo-inline.svg" alt="Studio Droptail" />
-			</button>
+			<!-- Same logo, same place as the header on the product pages -->
+			<a class="menu-logo" href="/" aria-label="Studio Droptail home" onclick={() => (open = false)}>
+				<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
+			</a>
 		</div>
 	{/if}
 
 <style>
 	/* Category overlay */
 	.category-overlay {
+		/* Same design-pixel unit as the product pages (Figma is 1920px wide) */
+		--u: clamp(0.62px, calc(100vw / 1920), 1px);
 		position: fixed;
-		inset: 0;
+		/* Starts under the 20px banner, which stays visible */
+		inset: 20px 0 0 0;
+		/* Centre the list in the space between the logo and the footer */
+		padding-top: calc(96 * var(--u));
+		padding-bottom: 46px; /* clear the footer */
 		z-index: 5;
 		background: #fff;
 		display: flex;
@@ -70,7 +89,6 @@
 		padding: 2rem;
 		max-width: 900px;
 		width: 100%;
-		transform: translate(0, -3%);
 	}
 
 	.category-top-label {
@@ -171,24 +189,30 @@
 		transition: color 0.2s;
 	}
 
-	.category-home-btn {
-		position: fixed;
-		bottom: 4rem;
-		left: 2rem;
-		background: none;
-		border: none;
-		padding: 0;
-		cursor: pointer;
-		transition: opacity 0.2s;
-	}
-
-	.category-home-btn:hover {
-		opacity: 0.6;
-	}
-
-	.category-home-btn img {
-		width: clamp(120px, 20vw, 800px);
-		height: auto;
+	.menu-logo {
+		position: absolute;
+		left: 50%;
+		top: calc(59 * var(--u));
+		transform: translateX(-50%);
 		display: block;
+		line-height: 0;
+	}
+	.menu-logo img {
+		width: calc(310 * var(--u));
+		height: auto;
+	}
+
+	@media (max-width: 900px) {
+		.category-overlay {
+			--u: 1px;
+			padding-top: 72px;
+		}
+		.menu-logo {
+			top: 36px;
+			transform: translate(-50%, -50%);
+		}
+		.menu-logo img {
+			width: 140px;
+		}
 	}
 </style>

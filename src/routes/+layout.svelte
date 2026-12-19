@@ -26,7 +26,7 @@
 		<a href="tel:+393206991646">T: +39 3206991646</a>
 	</div>
 	<div class="footer-right">
-		<span class="copyright">© 2026</span>
+		<span class="copyright">Three decades of craft, since 1994</span>
 	</div>
 </footer>
 {/if}
@@ -53,6 +53,16 @@
 		   That lets every page open at the very top when you click through. */
 		overflow-x: clip;
 		font-family: 'Cormorant Garamond', serif;
+	}
+
+	/* Hide the page scrollbar on every page (the homepage already has none).
+	   On Windows a visible scrollbar makes the page narrower on long pages only,
+	   which nudged the centred logo and the Menu button between pages. */
+	:global(html) {
+		scrollbar-width: none;
+	}
+	:global(html::-webkit-scrollbar) {
+		display: none;
 	}
 
 	.footer {
