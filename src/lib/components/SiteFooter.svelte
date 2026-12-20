@@ -41,6 +41,7 @@
 					name="email"
 					required
 					autocomplete="email"
+					aria-describedby="newsletter-note"
 					placeholder=" "
 					bind:value={email}
 					oninput={() => status === 'error' && (status = 'idle')}
@@ -52,7 +53,7 @@
 				</button>
 			</div>
 		</form>
-		<p class="note" aria-live="polite">
+		<p class="note" id="newsletter-note" aria-live="polite">
 			{#if status === 'done'}
 				<span class="ok"><svg viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="6.5" fill="#428445" /><path d="M3.8 6.7l1.8 1.8 3.6-3.8" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>Thanks for subscribing</span>
 			{:else if status === 'error'}
