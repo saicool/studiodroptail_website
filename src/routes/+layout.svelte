@@ -3,8 +3,10 @@
 	let { children } = $props();
 	// Catalogue pages (rugs, art, products) bring their own footer from the new design
 	// The About page also brings its own (newsletter) footer
+	// Error pages (404 etc.) always use this homepage footer
 	const isCatalogue = $derived(
-		(page.route.id?.startsWith('/(catalogue)') || page.route.id === '/about') ?? false
+		!page.error &&
+			((page.route.id?.startsWith('/(catalogue)') || page.route.id === '/about') ?? false)
 	);
 </script>
 
