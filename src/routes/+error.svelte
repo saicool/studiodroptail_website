@@ -33,16 +33,17 @@
 		display: flex;
 		flex-direction: column;
 		background: #eb2c2c;
-		color: #fff;
 		font-family: 'Inter', sans-serif;
-		text-transform: uppercase;
-		text-align: center;
 	}
 	/* Header sits on the red, like the design */
 	.error-page :global(.sticky) {
 		background: transparent;
 	}
+	/* White uppercase text only for the message, so the Menu overlay keeps its own black text */
 	main {
+		color: #fff;
+		text-transform: uppercase;
+		text-align: center;
 		flex: 1;
 		display: flex;
 		flex-direction: column;
