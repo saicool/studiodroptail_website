@@ -64,20 +64,23 @@
 		</p>
 	</div>
 
+	<!-- Same layout, font and size as the homepage footer (src/routes/+layout.svelte) -->
 	<div class="bottom">
-		<span>Studio Droptail.&nbsp;&nbsp;&nbsp;&nbsp; VAT ID FI35616665</span>
-		<a class="item" href="/privacy-policy">Privacy policy</a>
-		<span class="item">Punavuorenkatu 16, 00150 Helsinki</span>
-		<a class="item" href="mailto:info@studiodroptail.com">E: info@Studiodroptail.com</a>
-		<a class="item" href="tel:+393206991646">T: +39 3206991646</a>
-		<span class="copy">Three decades of craft, since 1994</span>
+		<div class="bottom-left">
+			<span>Studio Droptail. VAT ID FI35616665</span>
+			<a href="/privacy-policy">Privacy policy</a>
+			<span>Punavuorenkatu 16, 00150 Helsinki</span>
+			<a href="mailto:info@Studiodroptail.com">E: info@Studiodroptail.com</a>
+			<a href="tel:+393206991646">T: +39 3206991646</a>
+		</div>
+		<span>Three decades of craft, since 1994</span>
 	</div>
 </footer>
 
 <style>
 	.footer {
 		background: #fff;
-		padding: 0 0 16px;
+		padding: 0 0 0.8rem;
 		color: #000;
 	}
 	.newsletter {
@@ -194,34 +197,33 @@
 	}
 	.bottom {
 		margin-top: calc(64 * var(--u));
-		padding: calc(23.4 * var(--u)) var(--pad) 0;
+		padding: 0.8rem 2rem 0;
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		flex-wrap: wrap;
-		font: 400 15px/17.5px 'Mansalva', cursive;
+		gap: 0.4rem 1.5rem;
+		color: #000;
+		font-family: 'Mansalva', serif;
+		font-size: 0.85rem;
+		letter-spacing: 0.04em;
+	}
+	.bottom-left {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.5rem;
 	}
 	.bottom a {
 		color: #000;
 		text-decoration: none;
+		transition: opacity 0.2s;
 	}
 	.bottom a:hover {
-		text-decoration: underline;
-	}
-	.item {
-		margin-left: 35px;
-	}
-	.copy {
-		margin-left: auto;
-		font-size: 20.3px;
-		line-height: 23.66px;
+		opacity: 0.7;
 	}
 	@media (max-width: 900px) {
 		.bottom {
-			gap: 6px 16px;
-			font-size: 13px;
-		}
-		.item {
-			margin-left: 0;
+			padding: 0.8rem var(--pad) 0;
 		}
 	}
 </style>
