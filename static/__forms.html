@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+	<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Forms</title></head>
+	<body>
+		<!-- Netlify Forms reads this file at deploy time so it knows the "newsletter" form.
+		     The real form lives in src/lib/components/SiteFooter.svelte and posts here with fetch. -->
+		<form name="newsletter" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
+			<input type="hidden" name="form-name" value="newsletter" />
+			<input type="email" name="email" />
+			<input type="text" name="page" />
+			<input type="text" name="company" />
+		</form>
+	</body>
+</html>

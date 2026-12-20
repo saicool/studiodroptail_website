@@ -1,26 +1,66 @@
 <script lang="ts">
+	import { page } from '$app/state';
+
 	let email = $state('');
-	let sent = $state(false);
+	let company = $state(''); // honeypot: people never see or fill this, bots do
+	let status = $state<'idle' | 'sending' | 'done' | 'error'>('idle');
+
+	// Sign-ups are stored by Netlify Forms (form "newsletter", declared in static/__forms.html)
+	async function subscribe(e: SubmitEvent) {
+		e.preventDefault();
+		if (status === 'sending') return;
+		status = 'sending';
+		try {
+			const res = await fetch('/__forms.html', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams({
+					'form-name': 'newsletter',
+					email,
+					page: page.url.pathname,
+					company
+				}).toString()
+			});
+			if (!res.ok) throw new Error(String(res.status));
+			status = 'done';
+			email = '';
+		} catch {
+			status = 'error';
+		}
+	}
 </script>
 
 <footer class="footer">
 	<div class="newsletter">
 		<h2>Join our <strong>newsletter</strong> for exclusive previews:</h2>
-		<form
-			onsubmit={(e) => {
-				e.preventDefault();
-				sent = true;
-			}}
-		>
-			<label>
-				<span class="label">Email</span>
-				<input type="email" required bind:value={email} aria-label="Email" />
-			</label>
-			<button type="submit" aria-label="Subscribe">
-				<svg width="24" height="39" viewBox="0 0 24 39" fill="none"><path d="M14.4 12.2a.84.84 0 0 1 1.2 0l6.7 6.7a.84.84 0 0 1 0 1.2l-6.7 6.7a.84.84 0 1 1-1.2-1.2l5.3-5.3H1.7a.84.84 0 1 1 0-1.7h18l-5.3-5.2a.84.84 0 0 1 0-1.2Z" fill="#000" /></svg>
-			</button>
+		<form onsubmit={subscribe}>
+			<div class="field">
+				<input
+					id="newsletter-email"
+					type="email"
+					name="email"
+					required
+					autocomplete="email"
+					placeholder=" "
+					bind:value={email}
+					oninput={() => status === 'error' && (status = 'idle')}
+				/>
+				<label for="newsletter-email">Email</label>
+				<input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" bind:value={company} />
+				<button type="submit" aria-label="Subscribe" disabled={status === 'sending'}>
+					<svg viewBox="0 0 24 39" fill="none" aria-hidden="true"><path d="M14.4 12.2a.84.84 0 0 1 1.2 0l6.7 6.7a.84.84 0 0 1 0 1.2l-6.7 6.7a.84.84 0 1 1-1.2-1.2l5.3-5.3H1.7a.84.84 0 1 1 0-1.7h18l-5.3-5.2a.84.84 0 0 1 0-1.2Z" fill="currentColor" /></svg>
+				</button>
+			</div>
 		</form>
-		{#if sent}<p class="thanks">Thank you.</p>{/if}
+		<p class="note" aria-live="polite">
+			{#if status === 'done'}
+				<span class="ok"><svg viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="6.5" fill="#428445" /><path d="M3.8 6.7l1.8 1.8 3.6-3.8" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>Thanks for subscribing</span>
+			{:else if status === 'error'}
+				Something went wrong. Please try again, or write to <a href="mailto:info@studiodroptail.com">info@studiodroptail.com</a>.
+			{:else}
+				By subscribing you agree to receive occasional emails from Studio Droptail. Unsubscribe at any time.
+			{/if}
+		</p>
 	</div>
 
 	<div class="bottom">
@@ -51,49 +91,105 @@
 	h2 strong {
 		font-weight: 700;
 	}
+	/* Field behaves like delvisunlimited.it: one underline that thickens on focus,
+	   an "Email" label that sits in the field and floats up small once you type */
 	form {
-		position: relative;
 		width: min(100%, calc(562 * var(--u)));
-		height: calc(75 * var(--u));
-		min-height: 52px;
-		border-top: 1px solid #000;
-		border-bottom: 1px solid #000;
-		display: flex;
-		align-items: center;
 	}
-	label {
-		flex: 1;
+	.field {
+		position: relative;
 		display: flex;
-		align-items: center;
-		height: 100%;
-		gap: 12px;
-	}
-	.label {
-		font: 700 calc(22.3 * var(--u)) / calc(35.1 * var(--u)) 'Inter', sans-serif;
+		align-items: flex-end;
 	}
 	input {
 		flex: 1;
-		height: 100%;
+		min-width: 0;
+		height: calc(75 * var(--u));
+		min-height: 52px;
+		padding: calc(22 * var(--u)) 48px 0 0;
 		border: 0;
+		border-radius: 0;
+		border-bottom: 1px solid #000;
+		box-shadow: 0 0 0 transparent;
 		outline: none;
 		background: transparent;
+		color: #000;
 		font: 400 calc(22.3 * var(--u)) 'Inter', sans-serif;
+		transition: box-shadow 0.1s ease;
+	}
+	input:focus {
+		box-shadow: 0 1px 0 #000;
+	}
+	label {
+		position: absolute;
+		left: 0;
+		top: 50%;
+		transform: translateY(-50%);
+		color: rgba(0, 0, 0, 0.75);
+		font: 400 calc(22.3 * var(--u)) 'Inter', sans-serif;
+		pointer-events: none;
+		transition: top 0.1s ease, font-size 0.1s ease;
+	}
+	input:focus + label,
+	input:not(:placeholder-shown) + label {
+		top: calc(14 * var(--u));
+		font-size: max(11px, calc(14 * var(--u)));
+	}
+	.hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
 	}
 	button {
+		position: absolute;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		width: 44px;
 		background: none;
 		border: 0;
+		padding: 0;
 		cursor: pointer;
-		padding: 0 0 0 30px;
 		display: flex;
 		align-items: center;
+		justify-content: flex-end;
+		color: #000;
 	}
 	button svg {
 		width: calc(24 * var(--u));
-		height: auto;
 		min-width: 18px;
+		height: auto;
+		transition: transform 0.2s ease;
 	}
-	.thanks {
-		font: 400 14px 'Inter', sans-serif;
+	button:hover svg,
+	button:focus-visible svg {
+		transform: translateX(4px);
+	}
+	button:disabled {
+		cursor: default;
+		opacity: 0.5;
+	}
+	.note {
+		max-width: calc(562 * var(--u));
+		margin-top: calc(-14 * var(--u));
+		font: 400 max(12px, calc(15 * var(--u))) / 1.4 'Inter', sans-serif;
+		color: rgba(0, 0, 0, 0.6);
+	}
+	.note a {
+		color: inherit;
+	}
+	.note .ok {
+		color: #000;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.note .ok svg {
+		width: 13px;
+		height: 13px;
+		flex: none;
 	}
 	.bottom {
 		margin-top: calc(64 * var(--u));
