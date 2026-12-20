@@ -15,7 +15,7 @@
 	<main>
 		{#if page.status === 404}
 			<h1>404 :<span class="light">(</span> Curiosity found.<br />This page, not yet.</h1>
-			<p>This corner of the studio is still on the loom.</p>
+			<p>This corner of the studio is still on the workbench.</p>
 			<p>Good things take time when they're made by hand.<br />Come back soon, it will be worth the wait.</p>
 		{:else}
 			<h1>{page.status} :<span class="light">(</span> Something went wrong.</h1>
