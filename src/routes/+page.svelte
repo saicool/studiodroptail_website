@@ -102,26 +102,26 @@
 
 	// Each entry defines which column (0-3) the image appears in
 	const images = [
-		{ src: '/delfino_sl_piercarloquecchia2507024654-Modifica-2.jpg.svg', col: 2 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7119-Modifica 2.jpg.svg', col: 0 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7039-Modifica 2.jpg.svg', col: 2 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7298-Modifica 2.jpg.svg', col: 0 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7027-Modifica 2.jpg.svg', col: 3 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7356-Modifica 2.jpg.svg', col: 0 },
-		{ src: '/delfino_sl_piercarloquecchia2507023546-Modifica 2.jpg.svg', col: 1 },
+		{ src: '/gallery/delfino-sl-piercarloquecchia2507024654-modifica-2.webp', col: 2 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7119-modifica-2.webp', col: 0 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7039-modifica-2.webp', col: 2 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7298-modifica-2.webp', col: 0 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7027-modifica-2.webp', col: 3 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7356-modifica-2.webp', col: 0 },
+		{ src: '/gallery/delfino-sl-piercarloquecchia2507023546-modifica-2.webp', col: 1 },
 		{ src: '/piercarloquecchia_dsl__studio_DSC6303-Modifica.jpg.png', col: 3 },
-		{ src: '/delfino_sl_piercarloquecchia2507022339-Modifica_2 2.jpg.svg', col: 1 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7456-Modifica.jpg.svg', col: 0 },
-		{ src: '/delfino_sl_piercarloquecchia2507024654-Modifica-2 2.jpg.svg', col: 2 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7119-Modifica.jpg.svg', col: 0 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7039-Modifica.jpg.svg', col: 2 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7298-Modifica.jpg.svg', col: 0 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7027-Modifica.jpg.svg', col: 3 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC7356-Modifica.jpg.svg', col: 0 },
-		{ src: '/delfino_sl_piercarloquecchia2507023546-Modifica.jpg.svg', col: 1 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC6303-Modifica.jpg.svg', col: 3 },
-		{ src: '/delfino_sl_piercarloquecchia2507022339-Modifica_2.jpg.svg', col: 1 },
-		{ src: '/delfino_sl_piercarloquecchia2507024654-Modifica-2.jpg.svg', col: 0 }
+		{ src: '/gallery/delfino-sl-piercarloquecchia2507022339-modifica-2-2.webp', col: 1 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7456-modifica.webp', col: 0 },
+		{ src: '/gallery/delfino-sl-piercarloquecchia2507024654-modifica-2-2.webp', col: 2 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7119-modifica.webp', col: 0 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7039-modifica.webp', col: 2 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7298-modifica.webp', col: 0 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7027-modifica.webp', col: 3 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7356-modifica.webp', col: 0 },
+		{ src: '/gallery/delfino-sl-piercarloquecchia2507023546-modifica.webp', col: 1 },
+		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc6303-modifica.webp', col: 3 },
+		{ src: '/gallery/delfino-sl-piercarloquecchia2507022339-modifica-2.webp', col: 1 },
+		{ src: '/gallery/delfino-sl-piercarloquecchia2507024654-modifica-2.webp', col: 0 }
 	];
 </script>
 
