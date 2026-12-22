@@ -33,8 +33,6 @@ export type Product = {
 	code?: string;
 	/** Story block for this piece only (photo + caption + text). Replaces the craft story of its art form. */
 	story?: Story;
-	/** Photos published elsewhere, shown in their own row with the publication's name */
-	press?: { name: string; images: string[] };
 	/** Rug numbers to show under "Related products" while the category has few pieces of its own */
 	pairsWith?: string[];
 };

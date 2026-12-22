@@ -76,17 +76,6 @@
 	</section>
 {/if}
 
-{#if product.press}
-	<section class="press">
-		<h2>As seen in <strong>{product.press.name}</strong></h2>
-		<div class="press-row">
-			{#each product.press.images as src, i}
-				<img {src} alt="{product.name} in {product.press.name}, photo {i + 1}" loading="lazy" />
-			{/each}
-		</div>
-	</section>
-{/if}
-
 {#if related.length}
 	<section class="related">
 		<h2>Related products</h2>
@@ -175,20 +164,6 @@
 		font: 400 calc(38.2 * var(--u)) / calc(47.97 * var(--u)) 'Inter', sans-serif;
 	}
 
-	.press {
-		padding: calc(120 * var(--u)) var(--pad) 0;
-	}
-	.press-row {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: calc(12.5 * var(--u));
-	}
-	.press-row img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-
 	.related {
 		padding: calc(79 * var(--u)) var(--pad) calc(80 * var(--u));
 	}
@@ -235,23 +210,6 @@
 		}
 		figcaption {
 			font-size: 13px;
-		}
-		.press {
-			padding-top: 48px;
-		}
-		/* Phones: swipe sideways through the photos, the next one peeking in */
-		.press-row {
-			display: flex;
-			gap: 8px;
-			margin-right: calc(-1 * var(--pad));
-			overflow-x: auto;
-			scroll-snap-type: x mandatory;
-			scrollbar-width: none;
-		}
-		.press-row img {
-			flex: none;
-			width: 78vw;
-			scroll-snap-align: start;
 		}
 		h2 {
 			font-size: 22px;
