@@ -6,29 +6,20 @@
 		<link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="48x48" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<!-- Fonts are hosted on this site (static/fonts), not loaded from Google -->
+		<link rel="preload" href="%sveltekit.assets%/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+		<link rel="stylesheet" href="%sveltekit.assets%/fonts.css" />
 		<!-- Logo intro, on the first visit of the day: the small stacked logo appears on white, then
 		     grows into the big logo of the page (or fades, on pages without one) while the white
 		     clears and the photos rise into place. The second script, in the body, runs it. -->
 		<script>
 			(function () {
 				var h = document.documentElement;
-				var fonts = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@400;500;600;700;800;900&display=swap';
-				if (document.cookie.indexOf('sdt_intro=1') === -1) {
-					document.cookie = 'sdt_intro=1; max-age=86400; path=/; SameSite=Lax';
-					h.classList.add('sdt-loading');
-					// Fonts load alongside the intro, so a slow font server can't hold the logo on screen
-					var link = document.createElement('link');
-					link.rel = 'stylesheet';
-					link.href = fonts;
-					document.head.appendChild(link);
-				} else {
-					document.write('<link rel="stylesheet" href="' + fonts.replace(/&/g, '&amp;') + '">');
-				}
+				if (document.cookie.indexOf('sdt_intro=1') !== -1) return;
+				document.cookie = 'sdt_intro=1; max-age=86400; path=/; SameSite=Lax';
+				h.classList.add('sdt-loading');
 			})();
 		</script>
-		<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
 		<style>
 			.sdt-veil, .sdt-mark { display: none; }
 			html.sdt-loading .sdt-veil {
