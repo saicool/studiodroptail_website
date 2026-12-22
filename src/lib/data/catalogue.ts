@@ -33,8 +33,6 @@ export type Product = {
 	code?: string;
 	/** Story block for this piece only (photo + caption + text). Replaces the craft story of its art form. */
 	story?: Story;
-	/** Rug numbers to show under "Related products" while the category has few pieces of its own */
-	pairsWith?: string[];
 };
 
 export type Story = { image?: string; caption: string; tagline?: string; text: string };
@@ -74,8 +72,8 @@ export const categories: Category[] = [
 		titleLight: '.ART & ',
 		titleBold: 'SCULPTURES.',
 		intro: [
-			'**Stitched, Wrapped, Assembled**, these are pieces that left the floor and found a body of their own.',
-			'The same wool and the same patience as our rugs, given **weight, posture and character.**\nMade to be walked around, not walked on.'
+			'**Collectible sculpture and art objects**, made to hold a room.',
+			'The collection gathers **limited editions and singular works** in which material leads and form follows.\nEach piece is shaped by hand, in small numbers, and chosen for its presence.'
 		],
 		columns: 2,
 		products: art

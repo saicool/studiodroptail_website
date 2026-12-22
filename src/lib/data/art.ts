@@ -26,9 +26,8 @@ export const art: Product[] = [
 		story: {
 			image: '/products/art/001-story.webp',
 			caption: 'WOOL, COTTON, WOOD & METAL',
-			tagline: 'A Rug That Learned To Stand.',
-			text: 'Look closely and the coat becomes a landscape. Loose fringe, narrow strips of patterned pile and hundreds of knotted ends overlap row after row, many of them finished with a wooden bead. Nothing lies flat, so the red shifts from wine to rust as the light moves.'
-		},
-		pairsWith: ['006', '008', '021', '001']
+			tagline: 'Material As Character.',
+			text: 'Look closely and the coat becomes a landscape. Loose fringe, narrow strips of patterned textile and hundreds of knotted ends overlap row after row, many of them finished with a wooden bead. Nothing lies flat, so the red shifts from wine to rust as the light moves.'
+		}
 	}
 ];

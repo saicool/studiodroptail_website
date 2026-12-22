@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Gallery from '$lib/components/Gallery.svelte';
 	import ProductCard from '$lib/components/ProductCard.svelte';
+	import { productSlug } from '$lib/data/catalogue';
 	import { crafts } from '$lib/data/crafts';
 
 	let { data } = $props();
@@ -62,7 +63,7 @@
 </section>
 
 {#if story}
-	<section class="story">
+	<section class="story" class:last={!related.length}>
 		<figure>
 			<div class="story-media">
 				{#if story.image}<img src={story.image} alt={story.caption} loading="lazy" />{/if}
@@ -80,8 +81,8 @@
 	<section class="related">
 		<h2>Related products</h2>
 		<div class="grid">
-			{#each related as r}
-				<ProductCard product={r.product} href={r.href} />
+			{#each related as p}
+				<ProductCard product={p} href="/{category.slug}/{productSlug(p)}" />
 			{/each}
 		</div>
 	</section>
@@ -135,6 +136,10 @@
 		/* Text is centred vertically against the photo (the caption hangs below it) */
 		align-items: center;
 		padding: calc(30 * var(--u)) var(--pad) calc(56.5 * var(--u)) calc(92 * var(--u));
+	}
+	/* No related products below: leave room for the photo caption before the newsletter */
+	.story.last {
+		margin-bottom: calc(110 * var(--u));
 	}
 	figure {
 		position: relative;
