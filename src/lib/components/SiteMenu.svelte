@@ -28,7 +28,7 @@
 		return () => (document.documentElement.style.overflow = '');
 	});
 
-	// Hover photos are 960px wide copies in static/menu (they show at 480px at most).
+	// Hover photos are 4:5 copies in static/menu, up to 960px wide (they show at a quarter of the screen width).
 	const categories = [
 		{ name: 'ARTISANAL ', bold: 'RUGS', collections: collectionsIn(rugs), products: rugs.length, image: '/menu/rugs.webp', href: '/artisanal-rugs' },
 		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: collectionsIn(art), products: art.length, image: '/menu/art.webp', href: '/art-and-sculptures' },
@@ -36,10 +36,20 @@
 		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/menu/textiles.webp', href: '/textiles' },
 		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/menu/crafts.webp', href: '/cultural-crafts' },
 		{ name: '', bold: 'LIGHTS', collections: 0, products: 0, image: null, href: '/lights' }
-	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href?: string }[];
+	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href: string }[];
 
 	// Hover photos are for computers with a mouse only; phones never show or download them
 	const canHover = () => window.matchMedia('(hover: hover) and (min-width: 901px)').matches;
+
+	// A 16px version of each photo, shown blurred until the real one is there (as on cc-tapis.com)
+	const blurred: Record<string, string> = {
+		'/menu/rugs.webp': 'data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAADwAwCdASoQABQAPtFUo0uoJKMhsAgBABoJbACdAB6QT7ICRxFRBqIAAP7Tyw6XR3Z94/c6Sx1/E8k3KPbhejafEk1Fdmp9gyQogBGXeNpB1bYSfXMkENbiSxQA5HR3dlTAkycO9o32pV8Mv6/VhXN1ZVRj+xNwS09peP7l5T6gZi4ymbtooynHINDu35KhBHIymSLoDJ73G3Ub7yGH8odSAAA=',
+		'/menu/art.webp': 'data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABwBACdASoQABQAPtFUo0uoJKMhsAgBABoJZQC7AYuu4I30j3WHPnFbzX7cAAD+9hB5iGoY9MDkMxMlWdRl2G2mS38cM15cv0PE6HNGxp6u8l3hQqGPbcEQDrMIL/MzC5WV9NmfnaZ+jd5BPjqh/dMwsuW7gAAA',
+		'/menu/furniture.webp': 'data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoQABQAPtFWo0uoJKMhsAgBABoJaQAD5GoNyq8E7e6dYigAAP7eiGJJ6Uqldm0YsUovWlAxAFlyrXzh504PeOhK/g/vhkxv9Z2+9GKbyrVq8fCPxe6DVcaaNWOno9DD/7z/byk0LIyHgWvfipHU5AAA',
+		'/menu/textiles.webp': 'data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoQABQAPtFUo0uoJKMhsAgBABoJQBOmUABR1KTQvx75wnOtKgAA/d7pwRlvISMa4sWbOjcUDrOzxs+uAfpcg5SXyH/ssMF0m+DYDTAiqCGCNMYJeOGzJ2XJYYEtfL7ZH4k0bELmPSVM8Wx9M3UBsPSuU3eYfOMiqYFUwAAA',
+		'/menu/crafts.webp': 'data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAACwBACdASoQABQAPtFUo0uoJKMhsAgBABoJbACdL1yVhi5jPx+vSzmHKCBh/EAAAPKM1Ld4xCqxsAYNsKU1yIWUChwcRPyH9k3D79Tcq36dJFIfcCRZowslxa1UduC61PihJ6r7c6bnNKVteSq5z8XB4X6Gll9ujFHt/L51NCDrvlj7sVrZk1sJconSR3nyDpVOafSRXhOT5kt2pIo15AAA'
+	};
+	let loaded = $state<Record<string, boolean>>({});
 
 	// Fetch them once the page itself has finished loading, so each one shows the moment you point at it
 	let preloaded: HTMLImageElement[] = [];
@@ -71,23 +81,29 @@
 						<div
 							class="category-row"
 							class:hovered={hoveredCategory === i}
-							onpointerenter={(e) => { if (e.pointerType === 'mouse' && canHover()) hoveredCategory = i; }}
-							onpointerleave={() => (hoveredCategory = null)}
 							role="listitem"
 						>
 							{#if cat.image && hoveredCategory === i}
 								<div class="category-image-popup">
-									<img src={cat.image} alt={cat.bold} />
+									<img src={cat.image} alt="" onload={() => (loaded[cat.image!] = true)} />
+									{#if !loaded[cat.image]}
+										<div class="category-image-blur" out:fade={{ duration: 300 }}><img src={blurred[cat.image]} alt="" /></div>
+									{/if}
 								</div>
 							{/if}
-							<svelte:element this={cat.href ? 'a' : 'span'} href={cat.href} class="category-name-wrapper">
+							<a
+								href={cat.href}
+								class="category-name-wrapper"
+								onpointerenter={(e) => { if (e.pointerType === 'mouse' && canHover()) hoveredCategory = i; }}
+								onpointerleave={() => (hoveredCategory = null)}
+							>
 								<span class="category-name">
 									{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
 								</span>
 								<span class="category-meta">
 									({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{' '}{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
 								</span>
-							</svelte:element>
+							</a>
 						</div>
 					{/each}
 				</div>
@@ -163,17 +179,14 @@
 		cursor: pointer;
 	}
 
+	/* Hover copied from the name list on cc-tapis.com/designers: at once, with no fade, the name turns
+	   blue and a 4:5 photo a quarter of the screen wide appears behind it, over the other names.
+	   The counts keep their colour and don't react. */
 	.category-row.hovered .category-name {
-		-webkit-text-stroke: 1.5px #001f5b;
-		color: #001f5b;
+		color: #0005f5;
 	}
 
-	.category-row.hovered .category-meta {
-		color: #001f5b;
-	}
-
-	.category-row.hovered .category-name-wrapper,
-	.category-row.hovered .category-meta {
+	.category-row.hovered .category-name-wrapper {
 		z-index: 2;
 	}
 
@@ -184,29 +197,38 @@
 		transform: translate(-50%, -50%);
 		z-index: 1;
 		pointer-events: none;
-		width: clamp(280px, 35vw, 480px);
-		height: auto;
+		width: 25vw;
+		aspect-ratio: 4 / 5;
+		overflow: hidden;
 	}
 
 	.category-image-popup img {
 		width: 100%;
-		height: auto;
+		height: 100%;
 		display: block;
 		object-fit: cover;
-		border-radius: 4px;
+	}
+
+	.category-image-blur {
+		position: absolute;
+		inset: 0;
+	}
+	.category-image-blur img {
+		filter: blur(12px);
+		transform: scale(1.2);
 	}
 
 	.category-name-wrapper {
 		position: relative;
 		font-family: 'Inter', sans-serif;
 		font-weight: 400;
-		font-size: clamp(2rem, 5.5vw, 4.5rem);
+		--name-size: clamp(2rem, 5.5vw, 4.5rem);
+		font-size: var(--name-size);
 		line-height: 1.15;
 		color: #000;
 		text-transform: uppercase;
 		letter-spacing: -0.02em;
 		white-space: nowrap;
-		transition: color 0.15s, -webkit-text-stroke 0.15s;
 	}
 
 	.category-bold {
@@ -215,20 +237,21 @@
 
 	.category-meta {
 		position: absolute;
-		left: 100%;
-		margin-left: 4rem;
-		top: 0;
+		/* Right beside the name, level with the top of its capitals, as on cc-tapis.com/designers.
+		   (0.02em makes up for the name's tight letter spacing; the rest is where Inter's capitals start.) */
+		left: calc(100% + 4px + 0.02 * var(--name-size));
+		top: calc(0.2115 * var(--name-size));
 		font-family: 'Inter', sans-serif;
 		font-weight: 400;
 		font-size: clamp(0.5rem, 0.9vw, 0.7rem);
 		color: #000;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		line-height: 1.4;
+		line-height: 1.2;
 		text-align: left;
 		white-space: nowrap;
-		margin-top: 1.2em;
-		transition: color 0.2s;
+		margin-top: -0.2365em;
+		pointer-events: none;
 	}
 
 	.menu-links {
@@ -288,6 +311,7 @@
 			display: block;
 			margin: 5px 0 0;
 			font-size: 11px;
+			line-height: 1.4;
 		}
 		.category-meta br {
 			display: none;
