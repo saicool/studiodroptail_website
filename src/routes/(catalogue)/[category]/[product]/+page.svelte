@@ -2,6 +2,7 @@
 	import Gallery from '$lib/components/Gallery.svelte';
 	import ProductCard from '$lib/components/ProductCard.svelte';
 	import { productSlug } from '$lib/data/catalogue';
+	import { reveal } from '$lib/motion';
 	import { crafts } from '$lib/data/crafts';
 
 	let { data } = $props();
@@ -16,11 +17,11 @@
 	<title>STUDIO DROPTAIL • {product.name.toUpperCase()}</title>
 </svelte:head>
 
+<!-- Everything starts afresh on each product, so going from one to the next glides in too -->
 {#key product.number}
-	<Gallery images={gallery} alt={product.name} />
-{/key}
+<Gallery images={gallery} alt={product.name} />
 
-<section class="info">
+<section class="info reveal" use:reveal>
 	<h1>{product.name}</h1>
 	{#if product.designer}<p class="designer">{product.designer}</p>{/if}
 
@@ -63,7 +64,7 @@
 </section>
 
 {#if story}
-	<section class="story" class:last={!related.length}>
+	<section class="story reveal" use:reveal class:last={!related.length}>
 		<figure>
 			<div class="story-media">
 				{#if story.image}<img src={story.image} alt={story.caption} loading="lazy" />{/if}
@@ -79,14 +80,15 @@
 
 {#if related.length}
 	<section class="related">
-		<h2>Related products</h2>
+		<h2 class="reveal" use:reveal>Related products</h2>
 		<div class="grid">
-			{#each related as p}
-				<ProductCard product={p} href="/{category.slug}/{productSlug(p)}" />
+			{#each related as p, i}
+				<ProductCard product={p} href="/{category.slug}/{productSlug(p)}" order={i} />
 			{/each}
 		</div>
 	</section>
 {/if}
+{/key}
 
 <style>
 	.info {

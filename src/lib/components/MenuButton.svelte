@@ -54,7 +54,7 @@
 		width: 100%;
 		background: #000;
 		border-radius: 1px;
-		transition: transform 0.3s, opacity 0.3s;
+		transition: transform 0.3s ease, opacity 0.3s ease;
 	}
 	.hamburger.open span:nth-child(1) {
 		transform: translateY(6px) rotate(45deg);

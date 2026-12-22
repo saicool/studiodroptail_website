@@ -3,6 +3,7 @@
 	import Swiper from 'swiper';
 	import { Keyboard, Mousewheel, Navigation } from 'swiper/modules';
 	import 'swiper/css';
+	import { reveal, soft } from '$lib/motion';
 	import photoSizes from 'virtual:photo-sizes';
 
 	let { images, alt }: { images: string[]; alt: string } = $props();
@@ -76,7 +77,7 @@
 	});
 </script>
 
-<section class="gallery" aria-label="Photos of {alt}">
+<section class="gallery reveal reveal-fade" use:reveal aria-label="Photos of {alt}">
 	<div class="swiper" bind:this={container}>
 		<div class="swiper-wrapper">
 			{#each slides as src, n}
@@ -108,7 +109,7 @@
 <svelte:window onkeydown={(e) => openAt !== null && e.key === 'Escape' && closeModal()} />
 
 {#if openAt !== null}
-	<div class="modal" role="dialog" aria-modal="true" aria-label="Photos of {alt}" tabindex="-1" bind:this={modal}>
+	<div class="modal" role="dialog" aria-modal="true" aria-label="Photos of {alt}" tabindex="-1" bind:this={modal} transition:soft={{ duration: 250 }}>
 		<button class="close" onclick={closeModal} aria-label="Close">
 			<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1l16 16M17 1L1 17" stroke="#000" stroke-width="1.2" /></svg>
 		</button>
@@ -185,7 +186,6 @@
 		gap: 18px;
 		padding: 18px 0;
 		outline: none;
-		animation: fade-in 0.25s ease;
 	}
 	.modal img,
 	.modal video {
@@ -214,11 +214,6 @@
 	}
 	.close:hover {
 		transform: scale(1.07);
-	}
-	@keyframes fade-in {
-		from {
-			opacity: 0;
-		}
 	}
 	@media (max-width: 900px) {
 		.modal img,

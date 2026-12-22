@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
+	import { reveal } from '$lib/motion';
 
 	let aboutEl: HTMLElement;
 
@@ -86,9 +87,9 @@
 	</section>
 
 	<main class="about" bind:this={aboutEl}>
-		<h1 class="title"><strong>.ABOUT</strong> &amp; ALL ABOUT.</h1>
+		<h1 class="title reveal" use:reveal><strong>.ABOUT</strong> &amp; ALL ABOUT.</h1>
 
-		<div class="text story">
+		<div class="text story reveal" use:reveal>
 			<p class="facts">
 				<b>Established 1994</b> · <b>Roots India</b> · <b>Rugs, art, furniture &amp; objects</b>
 			</p>
@@ -114,29 +115,29 @@
 		</div>
 
 		<section class="contacts" id="contacts">
-			<h2><strong>.Con</strong>tacts.</h2>
+			<h2 class="reveal" use:reveal><strong>.Con</strong>tacts.</h2>
 			<div class="grid">
-				<div>
+				<div class="reveal" use:reveal>
 					<span>General enquiries:</span>
 					<a href="mailto:info@studiodroptail.com"><b>info@</b>studiodroptail.com</a>
 				</div>
-				<div>
+				<div class="reveal" use:reveal>
 					<span>Press:</span>
 					<a href="mailto:press@studiodroptail.com"><b>press@</b>studiodroptail.com</a>
 				</div>
-				<div>
+				<div class="reveal" use:reveal>
 					<span>Sales:</span>
 					<a href="mailto:info@studiodroptail.com"><b>info@</b>studiodroptail.com</a>
 				</div>
-				<div>
+				<div class="reveal" use:reveal>
 					<span>Telephone:</span>
 					<a href="tel:+393206991646"><b>+ 39 3206991646</b></a>
 				</div>
-				<div>
+				<div class="reveal" use:reveal>
 					<span>Office:</span>
 					<a href="https://www.google.com/maps/search/?api=1&amp;query=Punavuorenkatu+16%2C+00150+Helsinki" target="_blank" rel="noopener noreferrer"><b>Punavuorenkatu 16,<br />Helsinki 00150</b></a>
 				</div>
-				<div>
+				<div class="reveal" use:reveal>
 					<span>Social:</span>
 					<a href="https://www.instagram.com/studiodroptail/" target="_blank" rel="noopener noreferrer"><b>Instagram</b></a>
 				</div>
