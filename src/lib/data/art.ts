@@ -5,6 +5,7 @@ export const art: Product[] = [
 	{
 		number: '001',
 		name: '#001 Lal Toro',
+		technicalSheet: '/tech-sheets/Studio-Droptail-art-001-lal-toro-tech-sheet.pdf',
 		designer: 'SDT Editions',
 		// Grid card: three-quarter view (001-1) trimmed of its white border, then the material close-up on hover
 		image: '/products/art/001-thumb.webp',
