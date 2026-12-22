@@ -17,5 +17,14 @@ export const load: PageLoad = ({ params }) => {
 	const others = Array.from({ length: n - 1 }, (_, i) => category.products[(index + 1 + i) % n]);
 	const sameCollection = others.filter((p) => product.collection && p.collection === product.collection);
 	const related = [...new Set([...sameCollection, ...others])].slice(0, 4);
-	return { category, product, related };
+	const relatedLinks = related.map((p) => ({ product: p, href: `/${category.slug}/${productSlug(p)}` }));
+	// A small category fills the row with the rugs picked for this piece
+	const rugCategory = getCategory('artisanal-rugs');
+	if (rugCategory && category !== rugCategory) {
+		for (const number of product.pairsWith ?? []) {
+			const rug = rugCategory.products.find((p) => p.number === number);
+			if (rug && relatedLinks.length < 4) relatedLinks.push({ product: rug, href: `/${rugCategory.slug}/${productSlug(rug)}` });
+		}
+	}
+	return { category, product, related: relatedLinks };
 };

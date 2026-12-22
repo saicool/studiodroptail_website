@@ -1,12 +1,11 @@
 <script lang="ts">
 	import Gallery from '$lib/components/Gallery.svelte';
 	import ProductCard from '$lib/components/ProductCard.svelte';
-	import { productSlug } from '$lib/data/catalogue';
 	import { crafts } from '$lib/data/crafts';
 
 	let { data } = $props();
 	const { category, product, related } = $derived(data);
-	const story = $derived((product.artForm && crafts[product.artForm]) || category.story);
+	const story = $derived(product.story || (product.artForm && crafts[product.artForm]) || category.story);
 	const gallery = $derived(
 		product.gallery ?? ([product.image, product.hoverImage].filter(Boolean) as string[])
 	);
@@ -49,11 +48,15 @@
 			<dt>Material:</dt>
 			<dd>{product.material}</dd>
 		{/if}
+		{#if product.colour}
+			<dt>Colour:</dt>
+			<dd>{product.colour}</dd>
+		{/if}
 		<dt>Price:</dt>
 		<dd>Upon request, please contact <a href="mailto:info@studiodroptail.com?subject={encodeURIComponent(product.name)}">info@studiodroptail.com</a></dd>
 		<dt>Technical sheet:</dt>
 		<dd>
-			{#if product.technicalSheet}<a href={product.technicalSheet} target="_blank" rel="noopener">Download</a>{:else}<a href="mailto:info@studiodroptail.com?subject={encodeURIComponent('Technical sheet: ' + product.name)}">Download</a>{/if}
+			{#if product.technicalSheet}<a href={product.technicalSheet} target="_blank" rel="noopener">Download</a>{:else}<a href="mailto:info@studiodroptail.com?subject={encodeURIComponent('Technical sheet: ' + product.name)}">Upon request</a>{/if}
 		</dd>
 	</dl>
 </section>
@@ -73,12 +76,23 @@
 	</section>
 {/if}
 
+{#if product.press}
+	<section class="press">
+		<h2>As seen in <strong>{product.press.name}</strong></h2>
+		<div class="press-row">
+			{#each product.press.images as src, i}
+				<img {src} alt="{product.name} in {product.press.name}, photo {i + 1}" loading="lazy" />
+			{/each}
+		</div>
+	</section>
+{/if}
+
 {#if related.length}
 	<section class="related">
 		<h2>Related products</h2>
 		<div class="grid">
-			{#each related as p}
-				<ProductCard product={p} href="/{category.slug}/{productSlug(p)}" />
+			{#each related as r}
+				<ProductCard product={r.product} href={r.href} />
 			{/each}
 		</div>
 	</section>
@@ -127,7 +141,7 @@
 
 	.story {
 		display: grid;
-		grid-template-columns: calc(807 * var(--u)) calc(831 * var(--u));
+		grid-template-columns: minmax(0, calc(807 * var(--u))) minmax(0, calc(831 * var(--u)));
 		column-gap: calc(89 * var(--u));
 		/* Text is centred vertically against the photo (the caption hangs below it) */
 		align-items: center;
@@ -159,6 +173,20 @@
 	}
 	.story p {
 		font: 400 calc(38.2 * var(--u)) / calc(47.97 * var(--u)) 'Inter', sans-serif;
+	}
+
+	.press {
+		padding: calc(120 * var(--u)) var(--pad) 0;
+	}
+	.press-row {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: calc(12.5 * var(--u));
+	}
+	.press-row img {
+		display: block;
+		width: 100%;
+		height: auto;
 	}
 
 	.related {
@@ -207,6 +235,23 @@
 		}
 		figcaption {
 			font-size: 13px;
+		}
+		.press {
+			padding-top: 48px;
+		}
+		/* Phones: swipe sideways through the photos, the next one peeking in */
+		.press-row {
+			display: flex;
+			gap: 8px;
+			margin-right: calc(-1 * var(--pad));
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+		}
+		.press-row img {
+			flex: none;
+			width: 78vw;
+			scroll-snap-align: start;
 		}
 		h2 {
 			font-size: 22px;

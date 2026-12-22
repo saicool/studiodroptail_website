@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import { afterNavigate } from '$app/navigation';
+	import { art } from '$lib/data/art';
 	import { rugs } from '$lib/data/rugs';
 
-	// Rug numbers come straight from the rug list, so they stay right when rugs are added.
-	// "Collections" = number of different designers; all rugs with no designer together count as one.
-	const rugCollections = new Set(rugs.map((r) => r.designer?.trim().toLowerCase() ?? '')).size;
+	// Counts come straight from the product lists, so they stay right when pieces are added.
+	// "Collections" = number of different designers; all pieces with no designer together count as one.
+	const collectionsIn = (list: { designer: string }[]) =>
+		new Set(list.map((p) => p.designer.trim().toLowerCase())).size;
 
 	// The site menu (category list). Opens from the homepage logo and from every Menu button.
 	let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -18,8 +20,8 @@
 	});
 
 	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: rugCollections, products: rugs.length, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
-		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: 0, products: 0, image: '/arts_and_sculptures_img.jpg', href: '/art-and-sculptures' },
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: collectionsIn(rugs), products: rugs.length, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: collectionsIn(art), products: art.length, image: '/arts_and_sculptures_img.jpg', href: '/art-and-sculptures' },
 		{ name: 'FINE ', bold: 'FURNITURE', collections: 0, products: 0, image: '/fine_furniture_category_2.jpg', href: '/fine-furniture' },
 		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/textiles_category.jpg', href: '/textiles' },
 		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/cultural_craft_category.jpeg', href: '/cultural-crafts' },

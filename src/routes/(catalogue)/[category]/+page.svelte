@@ -47,6 +47,7 @@
 </section>
 
 <section class="listing">
+	{#if category.products.length > 1}
 	<div class="filters">
 		<span class="filter-label">Filter:</span>
 		{#each filters as f}
@@ -75,11 +76,30 @@
 		{/each}
 	</div>
 
-	<div class="grid">
+	{/if}
+
+	{#if category.products.length === 1}
+		<!-- A category with a single piece shows it large: two views side by side -->
+		{@const piece = category.products[0]}
+		<a class="feature" href="/{category.slug}/{productSlug(piece)}">
+			<span class="views">
+				{#each [piece.image, piece.hoverImage].filter(Boolean) as src, i}
+					<img {src} alt={i ? '' : piece.name} />
+				{/each}
+			</span>
+			<span class="feature-caption">
+				<span class="feature-name">{piece.name}</span>
+				{#if piece.designer}<span>{piece.designer}</span>{/if}
+				{#if piece.artForm}<span class="kind">{piece.artForm}</span>{/if}
+			</span>
+		</a>
+	{:else}
+	<div class="grid" style:--columns={category.columns ?? 4}>
 		{#each shown as product (product.number)}
 			<ProductCard {product} href="/{category.slug}/{productSlug(product)}" />
 		{/each}
 	</div>
+	{/if}
 </section>
 
 <style>
@@ -167,11 +187,53 @@
 
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(var(--columns), 1fr);
 		column-gap: calc(12.5 * var(--u));
 	}
 
+	.feature {
+		display: block;
+		color: #000;
+		text-decoration: none;
+	}
+	/* Both photos share one height and are shown whole, the main one wider */
+	.views {
+		display: grid;
+		grid-template-columns: 1.48fr 1fr;
+		gap: calc(12.5 * var(--u));
+	}
+	.views img {
+		display: block;
+		width: 100%;
+		height: calc(942 * var(--u));
+		object-fit: contain;
+	}
+	.feature-caption {
+		display: flex;
+		flex-direction: column;
+		padding: calc(25.5 * var(--u)) 0 calc(26.5 * var(--u));
+		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
+	}
+	.kind {
+		color: rgba(0, 0, 0, 0.6);
+	}
+	.feature:hover .feature-name {
+		text-decoration: underline;
+	}
+
 	@media (max-width: 900px) {
+		.views {
+			grid-template-columns: 1fr;
+			gap: 10px;
+		}
+		.views img {
+			height: auto;
+		}
+		.feature-caption {
+			padding: 10px 0 18px;
+			font-size: 14px;
+			line-height: 19px;
+		}
 		h1 {
 			padding: 24px 0 8px;
 			font-size: 36px;
