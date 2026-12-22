@@ -8,7 +8,7 @@
 </svelte:head>
 
 <!-- Figma: "404 ERROR PAGE". Red page, white type, homepage footer at the bottom (from the root layout).
-     Used for every page that doesn't exist yet: privacy policy, the empty menu categories, mistyped links. -->
+     Used for every page that doesn't exist yet: the empty menu categories, mistyped links. -->
 <div class="error-page">
 	<SiteHeader />
 
