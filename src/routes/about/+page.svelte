@@ -189,7 +189,7 @@
 		.hero-logo {
 			align-items: flex-end;
 			justify-content: flex-start;
-			padding-bottom: var(--home-footer);
+			padding-bottom: 20px; /* same as the logo on the homepage */
 		}
 		.hero-logo img {
 			width: min(100vw, 110vh);

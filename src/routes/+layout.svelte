@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import PhoneDetails from '$lib/components/PhoneDetails.svelte';
 	let { children } = $props();
 	// Catalogue pages (rugs, art, products) bring their own footer from the new design
 	// The About page also brings its own (newsletter) footer
@@ -24,6 +25,7 @@
 	<div class="footer-right">
 		<span class="copyright">Three decades of craft, since 1994</span>
 	</div>
+	<PhoneDetails />
 </footer>
 {/if}
 
@@ -98,35 +100,26 @@
 		align-self: right;
 	}
 
-	/* Phones: the details on tidy left-aligned lines, nothing cut off at the edge */
+	/* Phones: the same small lines as on every other page */
 	@media (max-width: 900px) {
 		.footer {
 			display: block;
-			padding: 10px 16px 12px;
-			font-size: min(13px, 3.4vw); /* so the lines break the same way on the smallest phones */
-			line-height: 19px;
+			/* Sits on the bottom of the page and scrolls with it, so it can't cover the text on short screens */
+			position: relative;
+			height: 150px;
+			margin-top: -150px;
+			padding: 0 16px 20px;
+			letter-spacing: 0;
 		}
-		.footer-left {
-			flex-wrap: wrap;
-			gap: 0 min(20px, 5vw);
-		}
-		/* The address gets its own line */
-		.footer-left span:nth-of-type(2) {
-			flex-basis: 100%;
-		}
-		/* The open menu uses the whole screen */
-		:global(html:has(.category-overlay)) .footer {
+		.footer-left,
+		.footer-right {
 			display: none;
 		}
-		/* Homepage: photos glide by behind the big logo, so the small text gets a white strip.
-		   --home-footer is also used by the logo on the homepage and the About page. */
-		:global(html:has(.grid-scroll)) .footer {
-			z-index: 3;
-			min-height: var(--home-footer);
-			background: #fff;
-		}
-		:global(:root) {
-			--home-footer: 98px;
+		/* Like delvisunlimited.it: no footer on the homepage, only photos and the big logo.
+		   The details are at the bottom of the menu instead, so they are hidden behind it too. */
+		:global(html:has(.grid-scroll)) .footer,
+		:global(html:has(.category-overlay)) .footer {
+			display: none;
 		}
 	}
 </style>

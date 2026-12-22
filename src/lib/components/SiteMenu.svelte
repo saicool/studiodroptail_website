@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import PhoneDetails from './PhoneDetails.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { art } from '$lib/data/art';
 	import { rugs } from '$lib/data/rugs';
@@ -72,6 +73,7 @@
 					<a href="/about">About &amp; contacts</a>
 					<a href="https://www.instagram.com/studiodroptail/" target="_blank" rel="noopener noreferrer">Instagram</a>
 				</div>
+				<div class="menu-details"><PhoneDetails /></div>
 			</div>
 			<!-- Same logo, same place as the header on the product pages -->
 			<a class="menu-logo" href="/" aria-label="Studio Droptail home" onclick={() => (open = false)}>
@@ -231,9 +233,11 @@
 		}
 		/* Phones: one left-aligned list, each count under its name; scrolls if the screen is short */
 		.category-content {
+			display: flex;
+			flex-direction: column;
 			height: 100%;
 			max-width: none;
-			padding: 28px 16px 32px;
+			padding: 28px 16px 20px;
 			text-align: left;
 			overflow-y: auto;
 			overscroll-behavior: contain;
@@ -271,6 +275,10 @@
 			gap: 4px 28px;
 			margin-top: 24px;
 			font: 400 16px / 20px 'Inter', sans-serif;
+		}
+		.menu-details {
+			margin-top: auto; /* at the bottom of the screen when there is room */
+			padding-top: 32px;
 		}
 		.menu-links a {
 			padding: 12px 0;

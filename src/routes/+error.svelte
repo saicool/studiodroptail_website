@@ -86,7 +86,7 @@
 		}
 		main {
 			gap: 16px;
-			padding-bottom: 140px;
+			padding-bottom: 182px; /* room for the 150px footer */
 		}
 	}
 </style>

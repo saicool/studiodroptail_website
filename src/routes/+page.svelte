@@ -277,7 +277,7 @@
 	}
 
 	/* Phones, like delvisunlimited.it: photos a third of the screen wide, drifting from side to
-	   side, with the big logo at the bottom above the footer */
+	   side, with the big logo at the bottom and no footer */
 	@media (max-width: 900px) {
 		.page,
 		.grid-scroll {
@@ -287,7 +287,7 @@
 		.header {
 			align-items: flex-end;
 			justify-content: flex-start;
-			padding-bottom: var(--home-footer);
+			padding-bottom: 20px; /* same as the logo on the About page */
 		}
 		.header button img {
 			width: min(100vw, 110vh);

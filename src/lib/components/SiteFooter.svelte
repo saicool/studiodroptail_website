@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import PhoneDetails from './PhoneDetails.svelte';
 
 	let email = $state('');
 	let company = $state(''); // honeypot: people never see or fill this, bots do
@@ -75,6 +76,7 @@
 		</div>
 		<span>Three decades of craft, since 1994</span>
 	</div>
+	<div class="phone-details"><PhoneDetails /></div>
 </footer>
 
 <style>
@@ -227,14 +229,17 @@
 			padding-bottom: 20px;
 		}
 		.newsletter {
-			gap: 12px;
+			gap: 8px;
 		}
 		h2 {
-			font-size: 20px;
-			line-height: 25px;
+			font-size: 16px;
+			line-height: 20px;
 		}
 		form {
 			max-width: 480px;
+		}
+		input {
+			height: 52px;
 		}
 		input,
 		label {
@@ -249,22 +254,11 @@
 			margin-top: 0;
 		}
 		.bottom {
-			display: block;
+			display: none;
+		}
+		.phone-details {
 			margin-top: 40px;
 			padding: 0 var(--pad);
-			font-size: min(13px, 3.4vw); /* so the lines break the same way on the smallest phones */
-			line-height: 20px;
-		}
-		.bottom-left {
-			gap: 0 min(20px, 5vw);
-		}
-		/* The address gets its own line */
-		.bottom-left span:nth-of-type(2) {
-			flex-basis: 100%;
-		}
-		.bottom a {
-			padding: 4px 0;
-			margin: -4px 0;
 		}
 	}
 </style>
