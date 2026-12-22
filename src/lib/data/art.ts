@@ -5,7 +5,7 @@ export const art: Product[] = [
 	{
 		number: '001',
 		name: '#001 Madder',
-		designer: '',
+		designer: 'SDT Editions',
 		image: '/products/art/001-1.webp',
 		hoverImage: '/products/art/001-2.webp',
 		gallery: [
