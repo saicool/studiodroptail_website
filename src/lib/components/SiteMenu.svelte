@@ -117,7 +117,7 @@
 				<div class="menu-details"><PhoneDetails /></div>
 			</div>
 			<!-- Same logo, same place as the header on the product pages -->
-			<a class="menu-logo" href="/" aria-label="Studio Droptail home" onclick={() => (open = false)}>
+			<a class="menu-logo" href="/" aria-label="Studio Droptail home">
 				<picture>
 					<source media="(max-width: 900px)" srcset="/brand/logo-stacked.svg" />
 					<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />

@@ -1,7 +1,27 @@
 <script lang="ts">
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import PhoneDetails from '$lib/components/PhoneDetails.svelte';
+	import { leaveForHome } from '$lib/motion';
+	import { preloadHome } from '$lib/data/home';
+	import { onMount } from 'svelte';
 	let { children } = $props();
+
+	// Clicking the logo: a soft fade to the homepage instead of a hard cut. (Not for the browser's
+	// Back button or a phone's back swipe, which should answer at once.)
+	onNavigate((navigation) => {
+		if (navigation.to?.route.id !== '/' || navigation.from?.route.id === '/') return;
+		if (navigation.type === 'popstate') return;
+		return leaveForHome();
+	});
+
+	// Once a page has settled, fetch what the homepage opens with, so the logo works without a wait
+	onMount(() => {
+		if (page.route.id === '/') return;
+		const timer = setTimeout(preloadHome, 3000);
+		return () => clearTimeout(timer);
+	});
+
 	// Catalogue pages (rugs, art, products) bring their own footer from the new design
 	// The About page also brings its own (newsletter) footer
 	// Error pages (404 etc.) always use this homepage footer
@@ -88,6 +108,29 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		:global(.reveal) {
+			animation: none;
+		}
+	}
+
+	/* Going to the homepage: everything but the banner and the Menu button fades to white */
+	:global(html.going-home :is(.site > main, .site > .hero, .footer, .header-group .logo, .category-overlay > *, .error-page > main)) {
+		opacity: 0;
+		transition: opacity 0.35s ease;
+	}
+	:global(html.going-home .error-page) {
+		background: #fff;
+		transition: background 0.35s ease;
+	}
+	:global(html.going-home.keep-logo .site > .hero) {
+		opacity: 1;
+	}
+
+	/* The homepage's footer line fades in with the rest of the page */
+	:global(html:has(.grid-scroll)) .footer {
+		animation: reveal-fade 1s ease backwards;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(html:has(.grid-scroll)) .footer {
 			animation: none;
 		}
 	}
