@@ -100,28 +100,30 @@
 		};
 	});
 
-	// Each entry defines which column (0-3) the image appears in
+	// Each photo is saved twice in static/home: 1200px wide, and 600px ("-600") for small screens.
+	// "height" is its height at 1200px wide, so its space is reserved before it loads.
+	// "col" is the column (0-3) it appears in.
 	const images = [
-		{ src: '/gallery/delfino-sl-piercarloquecchia2507024654-modifica-2.webp', col: 2 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7119-modifica-2.webp', col: 0 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7039-modifica-2.webp', col: 2 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7298-modifica-2.webp', col: 0 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7027-modifica-2.webp', col: 3 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7356-modifica-2.webp', col: 0 },
-		{ src: '/gallery/delfino-sl-piercarloquecchia2507023546-modifica-2.webp', col: 1 },
-		{ src: '/piercarloquecchia_dsl__studio_DSC6303-Modifica.jpg.png', col: 3 },
-		{ src: '/gallery/delfino-sl-piercarloquecchia2507022339-modifica-2-2.webp', col: 1 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7456-modifica.webp', col: 0 },
-		{ src: '/gallery/delfino-sl-piercarloquecchia2507024654-modifica-2-2.webp', col: 2 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7119-modifica.webp', col: 0 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7039-modifica.webp', col: 2 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7298-modifica.webp', col: 0 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7027-modifica.webp', col: 3 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc7356-modifica.webp', col: 0 },
-		{ src: '/gallery/delfino-sl-piercarloquecchia2507023546-modifica.webp', col: 1 },
-		{ src: '/gallery/piercarloquecchia-dsl--studio-dsc6303-modifica.webp', col: 3 },
-		{ src: '/gallery/delfino-sl-piercarloquecchia2507022339-modifica-2.webp', col: 1 },
-		{ src: '/gallery/delfino-sl-piercarloquecchia2507024654-modifica-2.webp', col: 0 }
+		{ src: '/home/01', height: 1797, col: 2 },
+		{ src: '/home/02', height: 799, col: 0 },
+		{ src: '/home/03', height: 1797, col: 2 },
+		{ src: '/home/04', height: 1797, col: 0 },
+		{ src: '/home/05', height: 800, col: 3 },
+		{ src: '/home/06', height: 1763, col: 0 },
+		{ src: '/home/07', height: 1797, col: 1 },
+		{ src: '/home/08', height: 1797, col: 3 },
+		{ src: '/home/09', height: 1797, col: 1 },
+		{ src: '/home/10', height: 2020, col: 0 },
+		{ src: '/home/11', height: 1797, col: 2 },
+		{ src: '/home/12', height: 799, col: 0 },
+		{ src: '/home/13', height: 1797, col: 2 },
+		{ src: '/home/14', height: 1797, col: 0 },
+		{ src: '/home/15', height: 799, col: 3 },
+		{ src: '/home/16', height: 1797, col: 0 },
+		{ src: '/home/17', height: 1807, col: 1 },
+		{ src: '/home/18', height: 1797, col: 3 },
+		{ src: '/home/19', height: 1797, col: 1 },
+		{ src: '/home/20', height: 1797, col: 0 }
 	];
 </script>
 
@@ -134,16 +136,26 @@
 
 	<div class="header">
 		<button tabindex="0" onclick={openAbout} aria-label="About Studio Droptail">
-			<img src="Heading 1.svg" alt="Studio Droptail" loading="eager"/>
+			<img class="sdt-big-logo" src="/Heading 1.svg" width="1536" height="503" alt="Studio Droptail" loading="eager"/>
 		</button>
 	</div>
 
-	<div class="grid-scroll" bind:this={scrollContainer}>
+	<div class="grid-scroll sdt-rise" bind:this={scrollContainer}>
 		{#each [...images, ...images] as image, i}
 			<div class="grid-row" style="--col: {image.col}">
 				<div class="image-cell">
 					<div class="image-wrapper">
-						<img class="blend-image" src={image.src} alt="" loading="lazy"/>
+						<img
+							class="blend-image"
+							src="{image.src}.webp"
+							srcset="{image.src}-600.webp 600w, {image.src}.webp 1200w"
+							sizes="25vw"
+							width="1200"
+							height={image.height}
+							alt=""
+							loading="lazy"
+							decoding="async"
+						/>
 					</div>
 				</div>
 			</div>

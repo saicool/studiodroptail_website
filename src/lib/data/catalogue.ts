@@ -2,6 +2,7 @@
 // To add a product: copy an entry, change its number, text and photos,
 // and drop the photos into static/products/<category>/.
 
+import { art } from './art';
 import { rugs } from './rugs';
 
 export type Product = {
@@ -24,12 +25,17 @@ export type Product = {
 	/** One line per entry, e.g. metric then imperial */
 	size?: string[];
 	material?: string;
+	colour?: string;
 	/** Link to a downloadable PDF technical sheet */
 	technicalSheet?: string;
 	collection?: string;
 	/** Supplier's own product code, for internal reference */
 	code?: string;
+	/** Story block for this piece only (photo + caption + text). Replaces the craft story of its art form. */
+	story?: Story;
 };
+
+export type Story = { image?: string; caption: string; tagline?: string; text: string };
 
 export type Category = {
 	slug: string;
@@ -39,7 +45,7 @@ export type Category = {
 	/** Intro paragraphs. Wrap words in **double stars** to make them bold. */
 	intro: string[];
 	/** Story block on the product page (photo + caption + text) */
-	story?: { image?: string; caption: string; text: string };
+	story?: Story;
 	products: Product[];
 };
 
@@ -58,9 +64,17 @@ export const categories: Category[] = [
 		// The story block (loom photo + text) on product pages is hidden until its photo and text are ready:
 		// story: { image: '/products/rugs/story.webp', caption: 'HAND KNOTTED RUGS', text: '...' },
 		products: rugs
+	},
+	{
+		slug: 'art-and-sculptures',
+		titleLight: '.ART & ',
+		titleBold: 'SCULPTURES.',
+		intro: [
+			'**Collectible sculpture and art objects**, made to hold a room.',
+			'The collection gathers **limited editions and singular works** in which material leads and form follows.\nEach piece is shaped by hand, in small numbers, and chosen for its presence.'
+		],
+		products: art
 	}
-	// Art & Sculptures is on hold. To bring it back, add an entry here like the one above
-	// (slug: 'art-and-sculptures', titleLight: '.ART & ', titleBold: 'SCULPTURES.').
 ];
 
 export function getCategory(slug: string) {
