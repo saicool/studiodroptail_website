@@ -85,7 +85,7 @@
 							role="listitem"
 						>
 							{#if cat.image && hoveredCategory === i}
-								<div class="category-image-popup">
+								<div class="category-image-popup" style="--shape: {Math.min(1, 960 / cat.height)}">
 									<img src={cat.image} width="960" height={cat.height} alt="" onload={() => (loaded[cat.image!] = true)} />
 									{#if !loaded[cat.image]}
 										<div class="category-image-blur" out:fade={{ duration: 300 }}><img src={blurred[cat.image]} alt="" /></div>
@@ -202,7 +202,8 @@
 		transform: translate(-50%, -50%);
 		z-index: 1;
 		pointer-events: none;
-		width: clamp(280px, 35vw, 480px);
+		/* The longest side is the same for every photo, so upright ones don't tower over the menu */
+		width: calc(clamp(280px, 35vw, 480px) * var(--shape));
 		overflow: hidden;
 		border-radius: 4px;
 	}
