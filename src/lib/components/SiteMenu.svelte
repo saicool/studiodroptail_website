@@ -28,26 +28,27 @@
 		return () => (document.documentElement.style.overflow = '');
 	});
 
-	// Hover photos are 4:5 copies in static/menu, up to 960px wide (they show at a quarter of the screen width).
+	// Hover photos are 960px wide copies in static/menu, whole and never cropped (they show at 480px at most).
+	// "height" is the height at 960px wide, so the photo's space is right before it has loaded.
 	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: collectionsIn(rugs), products: rugs.length, image: '/menu/rugs.webp', href: '/artisanal-rugs' },
-		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: collectionsIn(art), products: art.length, image: '/menu/art.webp', href: '/art-and-sculptures' },
-		{ name: 'FINE ', bold: 'FURNITURE', collections: 0, products: 0, image: '/menu/furniture.webp', href: '/fine-furniture' },
-		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/menu/textiles.webp', href: '/textiles' },
-		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/menu/crafts.webp', href: '/cultural-crafts' },
-		{ name: '', bold: 'LIGHTS', collections: 0, products: 0, image: null, href: '/lights' }
-	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href: string }[];
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: collectionsIn(rugs), products: rugs.length, image: '/menu/rugs.webp', height: 540, href: '/artisanal-rugs' },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: collectionsIn(art), products: art.length, image: '/menu/art.webp', height: 1280, href: '/art-and-sculptures' },
+		{ name: 'FINE ', bold: 'FURNITURE', collections: 0, products: 0, image: '/menu/furniture.webp', height: 686, href: '/fine-furniture' },
+		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/menu/textiles.webp', height: 640, href: '/textiles' },
+		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/menu/crafts.webp', height: 1675, href: '/cultural-crafts' },
+		{ name: '', bold: 'LIGHTS', collections: 0, products: 0, image: null, height: 0, href: '/lights' }
+	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; height: number; href: string }[];
 
 	// Hover photos are for computers with a mouse only; phones never show or download them
 	const canHover = () => window.matchMedia('(hover: hover) and (min-width: 901px)').matches;
 
 	// A 16px version of each photo, shown blurred until the real one is there (as on cc-tapis.com)
 	const blurred: Record<string, string> = {
-		'/menu/rugs.webp': 'data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAADwAwCdASoQABQAPtFUo0uoJKMhsAgBABoJbACdAB6QT7ICRxFRBqIAAP7Tyw6XR3Z94/c6Sx1/E8k3KPbhejafEk1Fdmp9gyQogBGXeNpB1bYSfXMkENbiSxQA5HR3dlTAkycO9o32pV8Mv6/VhXN1ZVRj+xNwS09peP7l5T6gZi4ymbtooynHINDu35KhBHIymSLoDJ73G3Ub7yGH8odSAAA=',
-		'/menu/art.webp': 'data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABwBACdASoQABQAPtFUo0uoJKMhsAgBABoJZQC7AYuu4I30j3WHPnFbzX7cAAD+9hB5iGoY9MDkMxMlWdRl2G2mS38cM15cv0PE6HNGxp6u8l3hQqGPbcEQDrMIL/MzC5WV9NmfnaZ+jd5BPjqh/dMwsuW7gAAA',
-		'/menu/furniture.webp': 'data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoQABQAPtFWo0uoJKMhsAgBABoJaQAD5GoNyq8E7e6dYigAAP7eiGJJ6Uqldm0YsUovWlAxAFlyrXzh504PeOhK/g/vhkxv9Z2+9GKbyrVq8fCPxe6DVcaaNWOno9DD/7z/byk0LIyHgWvfipHU5AAA',
-		'/menu/textiles.webp': 'data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoQABQAPtFUo0uoJKMhsAgBABoJQBOmUABR1KTQvx75wnOtKgAA/d7pwRlvISMa4sWbOjcUDrOzxs+uAfpcg5SXyH/ssMF0m+DYDTAiqCGCNMYJeOGzJ2XJYYEtfL7ZH4k0bELmPSVM8Wx9M3UBsPSuU3eYfOMiqYFUwAAA',
-		'/menu/crafts.webp': 'data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAACwBACdASoQABQAPtFUo0uoJKMhsAgBABoJbACdL1yVhi5jPx+vSzmHKCBh/EAAAPKM1Ld4xCqxsAYNsKU1yIWUChwcRPyH9k3D79Tcq36dJFIfcCRZowslxa1UduC61PihJ6r7c6bnNKVteSq5z8XB4X6Gll9ujFHt/L51NCDrvlj7sVrZk1sJconSR3nyDpVOafSRXhOT5kt2pIo15AAA'
+		'/menu/rugs.webp': 'data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAQCdASoQAAkAAsBMJbACdADwSg+Jc4AA/u4orzSLluY5m8BZKX3gN494vXHU5Rf7hzaJB980VpG8s4fMfz/c73lKgDh9FRJK/+g8oO/rvuL1sU41pPOtJFMV3wccshY8uJAA',
+		'/menu/art.webp': 'data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoQABUAPtFUo0uoJKMhsAgBABoJZQC7ACHgC6O3wvqTjtTVwAD+9gL/mDCIG5KxfdK1jRwv2ZvVugqWsvKzfD1MrWkCMDusqIvEKrg3+oymyvE/QmsvXqaS9UMv5nwmcVjDjMzN53ppjuA2/AAAAA==',
+		'/menu/furniture.webp': 'data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACwAQCdASoQAAsAAsBMJaQAAudQGFAAAP7v0bDAdHVIgifbcKbmSJebIsxE0hu5jTpmYCV/4UoT8pezMGzyphR06QAAAA==',
+		'/menu/textiles.webp': 'data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoQAAsAAsBMJYgCdAEYBA+b95OQAP7GBmkfHnkCaYF8F2ERJUuONIWunmo7x9ET6MF/xdwW3X53Qpgsnyb0ecYTSXQmB6x8n7uAAA==',
+		'/menu/crafts.webp': 'data:image/webp;base64,UklGRuwAAABXRUJQVlA4IOAAAAAQBQCdASoQABwAPtFUo0uoJKMhsAgBABoJagCdBAgXQDraILWJ+UyqiWtXxJ5h//8AAP7Q5qhmMC8PgRzVvGlmVymy8qbwOr6mAh8mIJOWtPKy6hWye5sYVWfOoEeewLfNfstVLuDipm8lKS8Zd1cv/iJRdsPKxmGDyjj6NfR6q7Gbdy6KQ/5v0jCyIickTFSR2/d7+QN8YGu+pZJ+qVLZh00MqnWEUXwfbVpzqFN4UlAcj3SGuYIWMTNtztLXM3/MYd26rAkCWyPmg61FL4Sf/ZCp/W8L+MVYs4kKlLaAAA=='
 	};
 	let loaded = $state<Record<string, boolean>>({});
 
@@ -85,7 +86,7 @@
 						>
 							{#if cat.image && hoveredCategory === i}
 								<div class="category-image-popup">
-									<img src={cat.image} alt="" onload={() => (loaded[cat.image!] = true)} />
+									<img src={cat.image} width="960" height={cat.height} alt="" onload={() => (loaded[cat.image!] = true)} />
 									{#if !loaded[cat.image]}
 										<div class="category-image-blur" out:fade={{ duration: 300 }}><img src={blurred[cat.image]} alt="" /></div>
 									{/if}
@@ -180,7 +181,7 @@
 	}
 
 	/* Hover copied from the name list on cc-tapis.com/designers: at once, with no fade, the name turns
-	   blue and a 4:5 photo a quarter of the screen wide appears behind it, over the other names.
+	   blue and its photo (whole, in its own shape) appears behind it, over the other names.
 	   The counts keep their colour and don't react. */
 	.category-row.hovered .category-name {
 		color: #0005f5;
@@ -197,16 +198,15 @@
 		transform: translate(-50%, -50%);
 		z-index: 1;
 		pointer-events: none;
-		width: 25vw;
-		aspect-ratio: 4 / 5;
+		width: clamp(280px, 35vw, 480px);
 		overflow: hidden;
+		border-radius: 4px;
 	}
 
 	.category-image-popup img {
 		width: 100%;
-		height: 100%;
+		height: auto;
 		display: block;
-		object-fit: cover;
 	}
 
 	.category-image-blur {
@@ -214,6 +214,7 @@
 		inset: 0;
 	}
 	.category-image-blur img {
+		height: 100%;
 		filter: blur(12px);
 		transform: scale(1.2);
 	}
