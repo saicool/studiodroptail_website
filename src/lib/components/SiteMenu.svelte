@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import PhoneDetails from './PhoneDetails.svelte';
 	import { afterNavigate } from '$app/navigation';
@@ -27,14 +28,36 @@
 		return () => (document.documentElement.style.overflow = '');
 	});
 
+	// Hover photos are 960px wide copies in static/menu (they show at 480px at most).
 	const categories = [
-		{ name: 'ARTISANAL ', bold: 'RUGS', collections: collectionsIn(rugs), products: rugs.length, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
-		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: collectionsIn(art), products: art.length, image: '/arts_and_sculptures_img.jpg', href: '/art-and-sculptures' },
-		{ name: 'FINE ', bold: 'FURNITURE', collections: 0, products: 0, image: '/fine_furniture_category_2.jpg', href: '/fine-furniture' },
-		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/textiles_category.jpg', href: '/textiles' },
-		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/cultural_craft_category.jpeg', href: '/cultural-crafts' },
+		{ name: 'ARTISANAL ', bold: 'RUGS', collections: collectionsIn(rugs), products: rugs.length, image: '/menu/rugs.webp', href: '/artisanal-rugs' },
+		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: collectionsIn(art), products: art.length, image: '/menu/art.webp', href: '/art-and-sculptures' },
+		{ name: 'FINE ', bold: 'FURNITURE', collections: 0, products: 0, image: '/menu/furniture.webp', href: '/fine-furniture' },
+		{ name: '', bold: 'TEXT', suffix: 'ILES', collections: 0, products: 0, image: '/menu/textiles.webp', href: '/textiles' },
+		{ name: '', bold: 'CULTUR', suffix: 'AL CRAFTS', collections: 0, products: 0, image: '/menu/crafts.webp', href: '/cultural-crafts' },
 		{ name: '', bold: 'LIGHTS', collections: 0, products: 0, image: null, href: '/lights' }
 	] as { name: string; bold: string; suffix?: string; collections: number; products: number; image: string | null; href?: string }[];
+
+	// Hover photos are for computers with a mouse only; phones never show or download them
+	const canHover = () => window.matchMedia('(hover: hover) and (min-width: 901px)').matches;
+
+	// Fetch them once the page itself has finished loading, so each one shows the moment you point at it
+	let preloaded: HTMLImageElement[] = [];
+	onMount(() => {
+		if (!canHover()) return;
+		const preload = () => {
+			preloaded = categories.flatMap(({ image }) => {
+				if (!image) return [];
+				const img = new Image();
+				img.src = image;
+				img.decode().catch(() => {});
+				return [img];
+			});
+		};
+		if (document.readyState === 'complete') return preload();
+		window.addEventListener('load', preload, { once: true });
+		return () => window.removeEventListener('load', preload);
+	});
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
@@ -48,7 +71,7 @@
 						<div
 							class="category-row"
 							class:hovered={hoveredCategory === i}
-							onpointerenter={(e) => { if (e.pointerType === 'mouse') hoveredCategory = i; }}
+							onpointerenter={(e) => { if (e.pointerType === 'mouse' && canHover()) hoveredCategory = i; }}
 							onpointerleave={() => (hoveredCategory = null)}
 							role="listitem"
 						>
