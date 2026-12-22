@@ -29,7 +29,8 @@
 			<div>
 				<p>
 					Studio Droptail, Punavuorenkatu 16, 00150 Helsinki, Finland, is the controller of the personal information
-					described on this page. Questions and requests can be sent to <a href="mailto:info@studiodroptail.com">info@studiodroptail.com</a>.
+					described on this page. We process it in accordance with the EU General Data Protection Regulation
+					(GDPR) and Finnish data protection law. Questions and requests can be sent to <a href="mailto:info@studiodroptail.com">info@studiodroptail.com</a>.
 				</p>
 			</div>
 		</section>
@@ -67,14 +68,12 @@
 				<p>
 					We share personal information only with the providers that support our website and communications, or where
 					the law requires it. <strong>Netlify</strong> hosts the website and stores newsletter subscriptions.
-					<strong>Google Fonts</strong> supplies the typefaces and receives your IP address and browser information
-					when a page loads. Our <strong>email provider</strong> processes our correspondence and a copy of each
+					Our <strong>email provider</strong> processes our correspondence and a copy of each
 					newsletter subscription.
 				</p>
 				<p>
 					Some of this information may be processed outside the European Union, including in the United States.
-					Netlify and Google participate in the EU–US Data Privacy Framework, which the European Commission
-					recognises as providing adequate protection.
+					Netlify participates in the EU–US Data Privacy Framework, which the European Commission recognises as providing adequate protection.
 				</p>
 			</div>
 		</section>
@@ -89,8 +88,8 @@
 				</p>
 				<p>
 					You also have the right to lodge a complaint with the
-					<a href="https://tietosuoja.fi/en/contact-information" target="_blank" rel="noopener noreferrer">Finnish Data Protection Ombudsman</a>
-					or with the data protection authority in your country of residence.
+					<a href="https://tietosuoja.fi/en/contact-information" target="_blank" rel="noopener noreferrer">Office of the Data Protection Ombudsman</a>
+					in Finland, or with the data protection authority in your country of residence.
 				</p>
 			</div>
 		</section>
