@@ -6,7 +6,7 @@ export const art: Product[] = [
 		number: '001',
 		name: '#001 Lal Toro',
 		designer: 'SDT Editions',
-		// Grid card: side view trimmed of its white border, then the material close-up on hover
+		// Grid card: three-quarter view (001-1) trimmed of its white border, then the material close-up on hover
 		image: '/products/art/001-thumb.webp',
 		hoverImage: '/products/art/001-4.webp',
 		gallery: [
