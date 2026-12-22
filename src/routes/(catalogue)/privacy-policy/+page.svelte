@@ -17,61 +17,64 @@
 
 	<div class="intro reveal" use:reveal>
 		<p>
-			We collect very little: your email address if you join our newsletter, and what you tell us if you write
-			or call. We don't sell your data, and we don't use advertising or analytics.
+			Studio Droptail respects your privacy. This page explains what personal information we collect, how we
+			use it and the rights you have. We do not sell personal information.
 		</p>
 		<p class="date">Last updated {updated}</p>
 	</div>
 
 	<div class="sections">
 		<section class="reveal" use:reveal>
-			<h2>Who we are</h2>
+			<h2>Data controller</h2>
 			<div>
 				<p>
-					Studio Droptail runs this website and is responsible for your personal data. Our address is
-					Punavuorenkatu 16, 00150 Helsinki, Finland. For anything about your data, write to
-					<a href="mailto:info@studiodroptail.com">info@studiodroptail.com</a>.
+					Studio Droptail, Punavuorenkatu 16, 00150 Helsinki, Finland, is the controller of the personal information
+					described on this page. Questions and requests can be sent to <a href="mailto:info@studiodroptail.com">info@studiodroptail.com</a>.
 				</p>
 			</div>
 		</section>
 
 		<section class="reveal" use:reveal>
-			<h2>What we collect, and why</h2>
+			<h2>Information we collect</h2>
 			<div>
 				<p>
-					<strong>Newsletter.</strong> Your email address, the page you signed up on, the time, and technical
-					details sent with the form (IP address and browser type). We use your email address to send you
-					occasional news, because you agreed to it. We keep these details until you unsubscribe. You can do
-					that at any time by writing to us.
+					<strong>Newsletter.</strong> When you subscribe, we collect your email address, the page and time of your
+					subscription, and technical information such as your IP address and browser type. We use your email
+					address to send you news from the studio, on the basis of your consent. We retain this information until
+					you unsubscribe, which you may do at any time by writing to us.
 				</p>
 				<p>
-					<strong>Enquiries.</strong> Your name, contact details and message when you email or call us. We use
-					them to answer you and to prepare or handle an order, which is our legitimate interest or a step
-					towards a contract with you. We keep them for up to two years after we were last in touch, or longer
-					if the law requires it, for example for accounting.
+					<strong>Enquiries.</strong> When you contact us, we collect your name, contact details and the content of your
+					message. We use this information to respond to you and to prepare or fulfil an order, on the basis of our
+					legitimate interest or of steps taken towards a contract. We retain it for up to two years after our last
+					contact, or longer where the law requires it, for example for accounting.
 				</p>
 				<p>
-					<strong>Visiting the site.</strong> Our hosting provider records technical details of each visit, such
-					as IP address, browser and page requested. This is our legitimate interest in keeping the site working
-					and secure. These records are kept for up to 13 months.
+					<strong>Technical records.</strong> Our hosting provider records information about each visit, such as IP
+					address, browser type and pages requested, on the basis of our legitimate interest in the security and
+					operation of the website. These records are retained for up to 13 months.
 				</p>
-				<p>You are free not to give us any details. You can see the whole site without signing up.</p>
+				<p>
+					Providing personal information is voluntary. The website can be viewed in full without subscribing or
+					contacting us.
+				</p>
 			</div>
 		</section>
 
 		<section class="reveal" use:reveal>
-			<h2>Who else handles it</h2>
+			<h2>Service providers</h2>
 			<div>
 				<p>
-					<strong>Netlify</strong> (USA) hosts this website and stores the newsletter sign-ups.
-					<strong>Google Fonts</strong> (Google) delivers the site's lettering, so your browser sends Google your
-					IP address and browser details when a page loads. Our <strong>email provider</strong> handles the
-					messages you send us and a copy of each newsletter sign-up.
+					We share personal information only with the providers that support our website and communications, or where
+					the law requires it. <strong>Netlify</strong> hosts the website and stores newsletter subscriptions.
+					<strong>Google Fonts</strong> supplies the typefaces and receives your IP address and browser information
+					when a page loads. Our <strong>email provider</strong> processes our correspondence and a copy of each
+					newsletter subscription.
 				</p>
 				<p>
-					Some of this data may be processed outside the EU, including in the United States. Netlify and Google
-					take part in the EU–US Data Privacy Framework, which the European Commission accepts as adequate
-					protection. We share your data with no one else unless the law requires it.
+					Some of this information may be processed outside the European Union, including in the United States.
+					Netlify and Google participate in the EU–US Data Privacy Framework, which the European Commission
+					recognises as providing adequate protection.
 				</p>
 			</div>
 		</section>
@@ -80,14 +83,14 @@
 			<h2>Your rights</h2>
 			<div>
 				<p>
-					You can ask us for a copy of your data, or ask us to correct it, delete it, limit how we use it or
-					pass it on to another service. You can object to our use of it, and withdraw your consent to the
-					newsletter at any time. Write to us and we will answer within one month.
+					You may request access to your personal information, its correction, deletion or transfer, or a
+					restriction of its use. You may also object to its use and withdraw your consent at any time. We respond
+					to requests within one month.
 				</p>
 				<p>
-					If you are unhappy with our answer, you can complain to the
+					You also have the right to lodge a complaint with the
 					<a href="https://tietosuoja.fi/en/contact-information" target="_blank" rel="noopener noreferrer">Finnish Data Protection Ombudsman</a>
-					or to the data protection authority where you live.
+					or with the data protection authority in your country of residence.
 				</p>
 			</div>
 		</section>
@@ -96,12 +99,20 @@
 			<h2>Cookies</h2>
 			<div>
 				<p>
-					We use one cookie, called <strong>sdt_intro</strong>. It remembers for 24 hours that you have seen our
-					opening logo animation, so it doesn't play on every page. It doesn't identify you or follow you, and
-					it isn't shared with anyone. You can delete it in your browser at any time.
+					This website uses a single cookie, <strong>sdt_intro</strong>, which records that the opening animation has
+					been shown and expires after 24 hours. It contains no personal information and is not shared with third
+					parties. We do not use advertising or analytics cookies. You may delete or block cookies in your browser
+					settings.
 				</p>
+			</div>
+		</section>
+
+		<section class="reveal" use:reveal>
+			<h2>Third-party websites</h2>
+			<div>
 				<p>
-					Links to Instagram and Google Maps open those websites, where their own privacy and cookie rules apply.
+					Our website contains links to external websites, including Instagram and Google Maps. We are not
+					responsible for their content or privacy practices, and we recommend reading their own policies.
 				</p>
 			</div>
 		</section>
@@ -118,12 +129,12 @@
 					<a href="tel:+393206991646">+39 3206991646</a>
 				</p>
 				<p>
-					The texts, photographs, designs and logos on this website belong to Studio Droptail or to the designers,
-					makers and partners we work with. Please ask us before you use them.
+					All texts, photographs, designs and logos on this website are the property of Studio Droptail or of the
+					designers, makers and partners with whom we work. They may not be used without prior permission.
 				</p>
 				<p>
-					This website presents our work and is not an online shop. Our pieces are made by hand, so colours and
-					sizes can differ slightly from what you see on screen. Prices and availability are confirmed on request.
+					This website is a presentation of our work and not an online shop. As each piece is made by hand, colours
+					and dimensions may vary slightly from those shown. Prices and availability are confirmed on request.
 				</p>
 			</div>
 		</section>
