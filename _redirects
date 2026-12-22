@@ -40,3 +40,6 @@
 /artisanal-rugs/039-carpet  /artisanal-rugs/039-jean  301
 /artisanal-rugs/040-carpet  /artisanal-rugs/040-nomadic-threads  301
 /artisanal-rugs/041-carpet  /artisanal-rugs/041-nomadic-threads  301
+
+# The old contact page (from the first version of the site) goes to the contacts on the About page
+/contact  /about#contacts  301

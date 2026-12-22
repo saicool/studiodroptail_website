@@ -6,6 +6,9 @@
 	let aboutEl: HTMLElement;
 
 	onMount(() => {
+		// Links straight to a section (/about#contacts) stay there: no opening glide
+		if (location.hash) return;
+
 		// The page opens with the big logo exactly where it sits on the homepage,
 		// then glides up (Studio Twentyseven easing) so the visitor starts reading at ".ABOUT & ALL ABOUT."
 		// Scrolling back to the top shows the logo again.
@@ -110,7 +113,7 @@
 			<p><b>Galleries and collecting are the next chapter. For now, the work speaks first.</b></p>
 		</div>
 
-		<section class="contacts">
+		<section class="contacts" id="contacts">
 			<h2><strong>.Con</strong>tacts.</h2>
 			<div class="grid">
 				<div>
@@ -229,6 +232,8 @@
 
 
 	.contacts {
+		/* Below the fixed header when linked to directly */
+		scroll-margin-top: calc(20px + 141 * var(--u) + 40 * var(--u));
 		/* Spacing follows delvisunlimited.it/pages/about (measured, in Figma pixels) */
 		margin: calc(240 * var(--u)) 0 calc(274 * var(--u));
 		text-align: center;
@@ -295,6 +300,7 @@
 		}
 
 		.contacts {
+			scroll-margin-top: 132px;
 			margin: 112px 0;
 		}
 		.contacts h2 {
