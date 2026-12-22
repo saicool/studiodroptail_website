@@ -16,6 +16,7 @@
 	let next: HTMLButtonElement;
 	let modal: HTMLDivElement | undefined = $state();
 	let openAt: number | null = $state(null);
+	let current = $state(1); // shown as "1 / 6" on phones, where there are no arrows
 
 	// Clicking a photo opens a full-screen view (as on the reference site):
 	// all photos stacked on white, scrolled to the one clicked, each shown whole.
@@ -45,13 +46,19 @@
 			mousewheel: { forceToAxis: true },
 			navigation: { prevEl: prev, nextEl: next },
 			on: {
-				click(s) {
-					const i = Number((s.clickedSlide as HTMLElement | undefined)?.dataset.index);
-					if (!Number.isNaN(i)) openModal(i);
-				}
+				realIndexChange: (s) => void (current = s.realIndex + 1)
 			}
 		});
+		// The browser's own click, not Swiper's: on phones Swiper reports the tap a moment before the
+		// browser does, so the browser's click then landed on the opened photo and closed it again.
+		// (Swiper already blocks the click that follows a swipe.)
+		const onClick = (e: MouseEvent) => {
+			const slide = (e.target as HTMLElement).closest<HTMLElement>('.swiper-slide');
+			if (slide) openModal(Number(slide.dataset.index));
+		};
+		container.addEventListener('click', onClick);
 		return () => {
+			container.removeEventListener('click', onClick);
 			swiper.destroy();
 			closeModal();
 		};
@@ -72,6 +79,7 @@
 			{/each}
 		</div>
 	</div>
+	{#if images.length > 1}<p class="count" aria-hidden="true">{current} / {images.length}</p>{/if}
 	<button class="nav prev" bind:this={prev} aria-label="Previous photo"><span>←</span></button>
 	<button class="nav next" bind:this={next} aria-label="Next photo"><span>→</span></button>
 </section>
@@ -115,6 +123,9 @@
 		height: 100%;
 		width: auto;
 		user-select: none;
+	}
+	.count {
+		display: none;
 	}
 	.nav {
 		position: absolute;
@@ -207,11 +218,26 @@
 			top: 12px;
 			right: 12px;
 		}
+		/* Phones: one large photo at a time with the next one peeking in, never cropped */
 		.gallery {
-			height: 66vw;
+			height: auto;
+		}
+		.swiper {
+			height: min(104vw, 70vh);
 		}
 		.swiper-slide {
 			padding-left: 8px;
+		}
+		.swiper-slide img,
+		.swiper-slide video {
+			max-width: calc(100vw - 48px);
+			object-fit: contain;
+		}
+		.count {
+			display: block;
+			padding: 10px 16px 0;
+			font: 400 13px / 16px 'Inter', sans-serif;
+			font-variant-numeric: tabular-nums;
 		}
 		.nav {
 			display: none;

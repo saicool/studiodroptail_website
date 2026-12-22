@@ -149,7 +149,7 @@
 							class="blend-image"
 							src="{image.src}.webp"
 							srcset="{image.src}-600.webp 600w, {image.src}.webp 1200w"
-							sizes="25vw"
+							sizes="(max-width: 900px) 34vw, 25vw"
 							width="1200"
 							height={image.height}
 							alt=""
@@ -276,13 +276,32 @@
 		display: block;
 	}
 
-
-
-
-
-
-
-
-
-
+	/* Phones, like delvisunlimited.it: photos a third of the screen wide, drifting from side to
+	   side, with the big logo at the bottom and no footer */
+	@media (max-width: 900px) {
+		.page,
+		.grid-scroll {
+			height: 100vh;
+			height: 100dvh; /* the part of the screen the browser bars leave free */
+		}
+		.header {
+			align-items: flex-end;
+			justify-content: flex-start;
+			padding-bottom: 20px; /* same as the logo on the About page */
+		}
+		.header button img {
+			width: min(100vw, 110vh);
+		}
+		.grid-scroll {
+			padding: 0;
+		}
+		.grid-row {
+			display: block;
+			margin-bottom: 32px;
+		}
+		.image-cell {
+			width: 34vw;
+			margin-left: calc(8vw + var(--col) * 16.6vw);
+		}
+	}
 </style>

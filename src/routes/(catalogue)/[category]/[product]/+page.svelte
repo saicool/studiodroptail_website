@@ -182,47 +182,73 @@
 		column-gap: calc(12.5 * var(--u));
 	}
 
+	/* Phones: text sizes and rhythm follow the product pages of delvisunlimited.it */
 	@media (max-width: 900px) {
+		.info {
+			padding: 24px var(--pad) 72px;
+		}
 		h1,
 		.designer {
-			font-size: 30px;
-			line-height: 34px;
+			font-size: 24px;
+			line-height: 29px;
 		}
-		.description,
-		.story .tagline {
-		margin-bottom: calc(30 * var(--u));
-		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
-	}
-	.story p {
-			font-size: 17px;
-			line-height: 24px;
-			padding-top: 16px;
+		.description {
+			max-width: 640px;
+			padding-top: 24px;
+			font-size: 16px;
+			line-height: 22px;
+		}
+		.specs {
+			grid-template-columns: 36% 1fr;
+			margin-top: 40px;
+			font-size: 14px;
+			line-height: 18px;
+		}
+		dt,
+		dd {
+			padding: 5px 0;
+		}
+		dt.tall {
+			padding-bottom: 5px;
 		}
 		dd {
 			white-space: normal;
 		}
-		.specs {
-			grid-template-columns: 120px 1fr;
-			font-size: 13px;
-			line-height: 17px;
-		}
 		.story {
 			grid-template-columns: 1fr;
-			padding: 32px var(--pad) 0;
+			row-gap: 28px;
+			padding: 0 var(--pad) 72px;
+		}
+		.story.last {
+			margin-bottom: 0;
 		}
 		figcaption {
 			position: static;
-		}
-		figcaption {
+			padding-top: 12px;
 			font-size: 13px;
+			line-height: 16px;
+		}
+		.story .tagline {
+			margin-bottom: 12px;
+			font-size: 20px;
+			line-height: 25px;
+		}
+		.story p {
+			max-width: 640px;
+			font-size: 16px;
+			line-height: 22px;
+		}
+		.related {
+			padding: 0 var(--pad) 36px;
 		}
 		h2 {
-			font-size: 22px;
-			line-height: 28px;
+			margin-bottom: 20px;
+			font-size: 20px;
+			line-height: 25px;
 		}
 		.grid {
 			grid-template-columns: repeat(2, 1fr);
-			column-gap: 10px;
+			column-gap: 8px;
 		}
 	}
 </style>

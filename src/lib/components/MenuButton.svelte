@@ -69,10 +69,11 @@
 		text-transform: uppercase;
 	}
 
-	/* Phones: header row is 72px tall under the banner; button sits in its middle */
+	/* Phones: header row is 64px tall under the banner; button sits in its middle */
 	@media (max-width: 900px) {
 		.menu-toggle {
-			top: calc(20px + 36px);
+			top: calc(20px + 32px);
+			min-height: 40px;
 			right: 16px;
 			padding: 0.5rem 0.75rem;
 			font-size: 0.8rem;
@@ -80,12 +81,6 @@
 		}
 		.hamburger {
 			width: 16px;
-		}
-	}
-	/* Very narrow phones: icon only, so it never touches the centred logo */
-	@media (max-width: 379px) {
-		.menu-label {
-			display: none;
 		}
 	}
 </style>

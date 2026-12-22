@@ -12,7 +12,10 @@
 
 	<header class="sticky">
 		<a class="logo" href="/" aria-label="Studio Droptail home">
-			<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
+			<picture>
+				<source media="(max-width: 900px)" srcset="/brand/logo-stacked.svg" />
+				<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
+			</picture>
 		</a>
 
 	</header>
@@ -51,15 +54,17 @@
 
 	@media (max-width: 900px) {
 		.sticky {
-			height: 72px;
+			height: 64px;
 		}
-		/* On phones the logo stays centred, a bit smaller, in the middle of the 72px row */
+		/* Phones: the two-line logo on the left, the Menu button on the right */
 		.logo {
-			top: 36px;
-			transform: translate(-50%, -50%);
+			left: 16px;
+			top: 32px;
+			transform: translateY(-50%);
 		}
 		.logo img {
-			width: 140px;
+			width: 134px;
+			height: 37px;
 		}
 	}
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import PhoneDetails from '$lib/components/PhoneDetails.svelte';
 	let { children } = $props();
 	// Catalogue pages (rugs, art, products) bring their own footer from the new design
 	// The About page also brings its own (newsletter) footer
@@ -24,6 +25,7 @@
 	<div class="footer-right">
 		<span class="copyright">Three decades of craft, since 1994</span>
 	</div>
+	<PhoneDetails />
 </footer>
 {/if}
 
@@ -96,5 +98,28 @@
 
 	.footer .copyright {
 		align-self: right;
+	}
+
+	/* Phones: the same small lines as on every other page */
+	@media (max-width: 900px) {
+		.footer {
+			display: block;
+			/* Sits on the bottom of the page and scrolls with it, so it can't cover the text on short screens */
+			position: relative;
+			height: 150px;
+			margin-top: -150px;
+			padding: 0 16px 20px;
+			letter-spacing: 0;
+		}
+		.footer-left,
+		.footer-right {
+			display: none;
+		}
+		/* Like delvisunlimited.it: no footer on the homepage, only photos and the big logo.
+		   The details are at the bottom of the menu instead, so they are hidden behind it too. */
+		:global(html:has(.grid-scroll)) .footer,
+		:global(html:has(.category-overlay)) .footer {
+			display: none;
+		}
 	}
 </style>

@@ -14,7 +14,7 @@
 
 	<main>
 		{#if page.status === 404}
-			<h1>404 :<span class="light">(</span> Curiosity found.<br />This page, not yet.</h1>
+			<h1>404 :<span class="light">(</span> <br class="phone" />Curiosity found.<br />This page, not yet.</h1>
 			<p>This corner of the studio is still on the workbench.</p>
 			<p>Good things take time when they're made by hand.<br />Come back soon, it will be worth the wait.</p>
 		{:else}
@@ -60,6 +60,9 @@
 	.light {
 		font-weight: 400;
 	}
+	.phone {
+		display: none;
+	}
 	p {
 		font: 300 max(12px, calc(18.75 * var(--u))) / 1.6 'Inter', sans-serif;
 		letter-spacing: 0.02em;
@@ -69,15 +72,21 @@
 			--u: 1px;
 			--pad: 16px;
 		}
+		.phone {
+			display: inline;
+		}
 		h1 {
-			font-size: 30px;
+			font-size: clamp(24px, 7.4vw, 44px);
+			text-wrap: balance;
 		}
 		p {
 			font-size: 14px;
+			max-width: 34em;
+			text-wrap: balance;
 		}
 		main {
 			gap: 16px;
-			padding-bottom: 140px;
+			padding-bottom: 182px; /* room for the 150px footer */
 		}
 	}
 </style>

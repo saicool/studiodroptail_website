@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import PhoneDetails from './PhoneDetails.svelte';
 
 	let email = $state('');
 	let company = $state(''); // honeypot: people never see or fill this, bots do
@@ -75,6 +76,7 @@
 		</div>
 		<span>Three decades of craft, since 1994</span>
 	</div>
+	<div class="phone-details"><PhoneDetails /></div>
 </footer>
 
 <style>
@@ -221,9 +223,42 @@
 	.bottom a:hover {
 		opacity: 0.7;
 	}
+	/* Phones: calmer sizes (as on delvisunlimited.it), and the details on tidy left-aligned lines */
 	@media (max-width: 900px) {
+		.footer {
+			padding-bottom: 20px;
+		}
+		.newsletter {
+			gap: 8px;
+		}
+		h2 {
+			font-size: 16px;
+			line-height: 20px;
+		}
+		form {
+			max-width: 480px;
+		}
+		input {
+			height: 52px;
+		}
+		input,
+		label {
+			font-size: 16px; /* smaller makes iPhones zoom in when you tap the field */
+		}
+		input:focus + label,
+		input:not(:placeholder-shown) + label {
+			top: 9px;
+		}
+		.note {
+			max-width: 480px;
+			margin-top: 0;
+		}
 		.bottom {
-			padding: 0.8rem var(--pad) 0;
+			display: none;
+		}
+		.phone-details {
+			margin-top: 40px;
+			padding: 0 var(--pad);
 		}
 	}
 </style>
