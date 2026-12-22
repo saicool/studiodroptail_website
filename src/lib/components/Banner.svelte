@@ -1,11 +1,27 @@
+<script lang="ts" module>
+	// When the text started moving. Every page has its own banner, and they share this so the text
+	// runs on from page to page instead of jumping back to its start.
+	let started: CSSNumberish | null = null;
+</script>
+
 <script lang="ts">
+	import { onMount } from 'svelte';
+
+	let track: HTMLDivElement;
+	onMount(() => {
+		const [moving] = track.getAnimations?.() ?? [];
+		if (!moving) return;
+		if (started !== null) moving.startTime = started;
+		return () => (started = moving.startTime);
+	});
+
 	// Top banner strip (Figma): scrolling blue text bar, always shown on every page.
 	const banner = 'Rugs, art & objects made by hand\u00a0\u00a0·\u00a0\u00a0Designed around the world\u00a0\u00a0·\u00a0\u00a0';
 </script>
 
 <div class="banner">
 	<div class="marquee" aria-hidden="true">
-		<div class="track">
+		<div class="track" bind:this={track}>
 			<span>{banner.repeat(6)}</span><span>{banner.repeat(6)}</span>
 		</div>
 	</div>

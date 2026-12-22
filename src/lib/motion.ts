@@ -1,6 +1,7 @@
 // How things move on the site. Timings and curves were measured on delvisunlimited.it.
 import { cubicInOut, cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
+import { preloadHome } from '$lib/data/home';
 
 const matches = (query: string) => window.matchMedia(query).matches;
 
@@ -51,6 +52,26 @@ export function reveal(node: HTMLElement) {
 			observer?.unobserve(node);
 		}
 	};
+}
+
+/**
+ * Going to the homepage: the page fades out while the homepage's first photos are fetched, then
+ * the homepage fades in (routes/+page.svelte). Styled in routes/+layout.svelte.
+ * Returns what to run once the homepage is up.
+ */
+export async function leaveForHome(): Promise<() => void> {
+	const html = document.documentElement;
+	const photos = preloadHome();
+	// At the top of the About page the big logo is already where the homepage has it
+	const logo = document.querySelector('.hero-logo') && window.scrollY < 2;
+	html.classList.toggle('keep-logo', !!logo);
+	const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+	if (!calm()) {
+		html.classList.add('going-home');
+		await wait(350);
+	}
+	await Promise.race([photos, wait(500)]);
+	return () => html.classList.remove('going-home');
 }
 
 /** A panel fading in and out over the page */

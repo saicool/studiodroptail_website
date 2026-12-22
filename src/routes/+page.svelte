@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
+	import { homeLogo, homePhotos, homeSizes, homeSrcset } from '$lib/data/home';
 	import Banner from '$lib/components/Banner.svelte';
 	import MenuButton from '$lib/components/MenuButton.svelte';
 
@@ -133,32 +134,6 @@
 			window.removeEventListener('touchcancel', onTouchEnd);
 		};
 	});
-
-	// Each photo is saved twice in static/home: 1200px wide, and 600px ("-600") for small screens.
-	// "height" is its height at 1200px wide, so its space is reserved before it loads.
-	// "col" is the column (0-3) it appears in.
-	const images = [
-		{ src: '/home/01', height: 1797, col: 2 },
-		{ src: '/home/02', height: 799, col: 0 },
-		{ src: '/home/03', height: 1797, col: 2 },
-		{ src: '/home/04', height: 1797, col: 0 },
-		{ src: '/home/05', height: 800, col: 3 },
-		{ src: '/home/06', height: 1763, col: 0 },
-		{ src: '/home/07', height: 1797, col: 1 },
-		{ src: '/home/08', height: 1797, col: 3 },
-		{ src: '/home/09', height: 1797, col: 1 },
-		{ src: '/home/10', height: 2020, col: 0 },
-		{ src: '/home/11', height: 1797, col: 2 },
-		{ src: '/home/12', height: 799, col: 0 },
-		{ src: '/home/13', height: 1797, col: 2 },
-		{ src: '/home/14', height: 1797, col: 0 },
-		{ src: '/home/15', height: 799, col: 3 },
-		{ src: '/home/16', height: 1797, col: 0 },
-		{ src: '/home/17', height: 1807, col: 1 },
-		{ src: '/home/18', height: 1797, col: 3 },
-		{ src: '/home/19', height: 1797, col: 1 },
-		{ src: '/home/20', height: 1797, col: 0 }
-	];
 </script>
 
 <svelte:head>
@@ -170,20 +145,20 @@
 
 	<div class="header">
 		<button tabindex="0" onclick={openAbout} aria-label="About Studio Droptail">
-			<img class="sdt-big-logo" src="/Heading 1.svg" width="1536" height="503" alt="Studio Droptail" loading="eager"/>
+			<img class="sdt-big-logo" src={homeLogo} width="1536" height="503" alt="Studio Droptail" loading="eager"/>
 		</button>
 	</div>
 
 	<div class="grid-scroll sdt-rise" bind:this={scrollContainer}>
-		{#each [...images, ...images] as image, i}
+		{#each [...homePhotos, ...homePhotos] as image, i}
 			<div class="grid-row" style="--col: {image.col}">
 				<div class="image-cell">
 					<div class="image-wrapper">
 						<img
 							class="blend-image"
 							src="{image.src}.webp"
-							srcset="{image.src}-600.webp 600w, {image.src}.webp 1200w"
-							sizes="(max-width: 900px) 34vw, 25vw"
+							srcset={homeSrcset(image.src)}
+							sizes={homeSizes}
 							width="1200"
 							height={image.height}
 							alt=""
@@ -251,6 +226,27 @@
 		left: 0;
 		right: 0;
 		z-index: 4; /* above the images and logo, under the open menu */
+	}
+
+	/* The page fades in over one second, as on delvisunlimited.it. The banner and Menu button are on
+	   every page, so they stay put. Coming from the top of the About page the logo is already there. */
+	.header,
+	.grid-scroll {
+		animation: home-in 1s ease backwards;
+	}
+	:global(html.keep-logo) .header {
+		animation: none;
+	}
+	@keyframes home-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.header,
+		.grid-scroll {
+			animation: none;
+		}
 	}
 
 	/* Fade the images (and the small footer) out when leaving for the About page */
