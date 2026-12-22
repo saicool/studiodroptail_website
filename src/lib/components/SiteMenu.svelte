@@ -19,6 +19,13 @@
 		hoveredCategory = null;
 	});
 
+	// Phones: the page behind the open menu stays still
+	$effect(() => {
+		if (!open || !window.matchMedia('(max-width: 900px)').matches) return;
+		document.documentElement.style.overflow = 'hidden';
+		return () => (document.documentElement.style.overflow = '');
+	});
+
 	const categories = [
 		{ name: 'ARTISANAL ', bold: 'RUGS', collections: collectionsIn(rugs), products: rugs.length, image: '/rug_category_hover.jpg', href: '/artisanal-rugs' },
 		{ name: '', bold: 'ART', suffix: ' & SCULPTURES', collections: collectionsIn(art), products: art.length, image: '/arts_and_sculptures_img.jpg', href: '/art-and-sculptures' },
@@ -40,8 +47,8 @@
 						<div
 							class="category-row"
 							class:hovered={hoveredCategory === i}
-							onmouseenter={(e) => { e.stopPropagation(); hoveredCategory = i; }}
-							onmouseleave={(e) => { e.stopPropagation(); hoveredCategory = null; }}
+							onpointerenter={(e) => { if (e.pointerType === 'mouse') hoveredCategory = i; }}
+							onpointerleave={() => (hoveredCategory = null)}
 							role="listitem"
 						>
 							{#if cat.image && hoveredCategory === i}
@@ -54,16 +61,24 @@
 									{#if cat.name}{cat.name}{/if}<span class="category-bold">{cat.bold}</span>{#if cat.suffix}{cat.suffix}{/if}
 								</span>
 								<span class="category-meta">
-									({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
+									({cat.collections} {cat.collections === 1 ? 'COLLECTION' : 'COLLECTIONS'},<br/>{' '}{cat.products} {cat.products === 1 ? 'PRODUCT' : 'PRODUCTS'})
 								</span>
 							</svelte:element>
 						</div>
 					{/each}
 				</div>
+				<!-- Phones only: on a computer the About page opens from the homepage logo -->
+				<div class="menu-links">
+					<a href="/about">About &amp; contacts</a>
+					<a href="https://www.instagram.com/studiodroptail/" target="_blank" rel="noopener noreferrer">Instagram</a>
+				</div>
 			</div>
 			<!-- Same logo, same place as the header on the product pages -->
 			<a class="menu-logo" href="/" aria-label="Studio Droptail home" onclick={() => (open = false)}>
-				<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
+				<picture>
+					<source media="(max-width: 900px)" srcset="/brand/logo-stacked.svg" />
+					<img src="/brand/logo-inline.svg" alt="Studio Droptail" width="310" height="27" />
+				</picture>
 			</a>
 		</div>
 	{/if}
@@ -191,6 +206,10 @@
 		transition: color 0.2s;
 	}
 
+	.menu-links {
+		display: none;
+	}
+
 	.menu-logo {
 		position: absolute;
 		left: 50%;
@@ -207,14 +226,65 @@
 	@media (max-width: 900px) {
 		.category-overlay {
 			--u: 1px;
-			padding-top: 72px;
+			display: block;
+			padding: 64px 0 0;
+		}
+		/* Phones: one left-aligned list, each count under its name; scrolls if the screen is short */
+		.category-content {
+			height: 100%;
+			max-width: none;
+			padding: 28px 16px 32px;
+			text-align: left;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+		.category-top-label {
+			margin-bottom: 24px;
+			font-size: 11px;
+		}
+		.category-list {
+			align-items: stretch;
+			gap: 0;
+		}
+		.category-row {
+			justify-content: flex-start;
+		}
+		.category-name-wrapper {
+			display: block;
+			width: 100%;
+			padding: 9px 0;
+			font-size: clamp(28px, 9.2vw, 52px);
+			line-height: 1.05;
+		}
+		.category-meta {
+			position: static;
+			display: block;
+			margin: 5px 0 0;
+			font-size: 11px;
+		}
+		.category-meta br {
+			display: none;
+		}
+		.menu-links {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 4px 28px;
+			margin-top: 24px;
+			font: 400 16px / 20px 'Inter', sans-serif;
+		}
+		.menu-links a {
+			padding: 12px 0;
+			color: #000;
+			text-underline-offset: 0.2em;
 		}
 		.menu-logo {
-			top: 36px;
-			transform: translate(-50%, -50%);
+			left: 16px;
+			top: 32px;
+			transform: translateY(-50%);
 		}
 		.menu-logo img {
-			width: 140px;
+			width: 134px;
+			height: 37px;
 		}
 	}
 </style>

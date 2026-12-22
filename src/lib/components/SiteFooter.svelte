@@ -221,9 +221,50 @@
 	.bottom a:hover {
 		opacity: 0.7;
 	}
+	/* Phones: calmer sizes (as on delvisunlimited.it), and the details on tidy left-aligned lines */
 	@media (max-width: 900px) {
+		.footer {
+			padding-bottom: 20px;
+		}
+		.newsletter {
+			gap: 12px;
+		}
+		h2 {
+			font-size: 20px;
+			line-height: 25px;
+		}
+		form {
+			max-width: 480px;
+		}
+		input,
+		label {
+			font-size: 16px; /* smaller makes iPhones zoom in when you tap the field */
+		}
+		input:focus + label,
+		input:not(:placeholder-shown) + label {
+			top: 9px;
+		}
+		.note {
+			max-width: 480px;
+			margin-top: 0;
+		}
 		.bottom {
-			padding: 0.8rem var(--pad) 0;
+			display: block;
+			margin-top: 40px;
+			padding: 0 var(--pad);
+			font-size: min(13px, 3.4vw); /* so the lines break the same way on the smallest phones */
+			line-height: 20px;
+		}
+		.bottom-left {
+			gap: 0 min(20px, 5vw);
+		}
+		/* The address gets its own line */
+		.bottom-left span:nth-of-type(2) {
+			flex-basis: 100%;
+		}
+		.bottom a {
+			padding: 4px 0;
+			margin: -4px 0;
 		}
 	}
 </style>

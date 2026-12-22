@@ -55,8 +55,11 @@
 		background: #fff;
 		opacity: 0;
 	}
-	.card:hover .hover {
-		opacity: 1;
+	/* Only with a real mouse: on phones a tap should open the product, not get stuck on the hover photo */
+	@media (hover: hover) {
+		.card:hover .hover {
+			opacity: 1;
+		}
 	}
 	.caption {
 		display: flex;
@@ -65,10 +68,13 @@
 		font: 400 calc(23.4 * var(--u)) / calc(30.42 * var(--u)) 'Inter', sans-serif;
 	}
 	@media (max-width: 900px) {
+		.media .main {
+			padding: 3%;
+		}
 		.caption {
-			padding: 10px 0 18px;
-			font-size: 14px;
-			line-height: 19px;
+			padding: 12px 0 36px;
+			font-size: 15px;
+			line-height: 20px;
 		}
 	}
 </style>

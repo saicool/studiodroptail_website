@@ -22,7 +22,7 @@
 			const start = window.scrollY;
 			// Stop just under the fixed header (banner + logo bar)
 			const u = window.innerWidth > 900 ? Math.min(1, Math.max(0.62, window.innerWidth / 1920)) : 1;
-			const offset = window.innerWidth > 900 ? 20 + 141 * u + 20 * u : 20 + 72 + 16;
+			const offset = window.innerWidth > 900 ? 20 + 141 * u + 20 * u : 20 + 64 + 28;
 			const target = aboutEl.getBoundingClientRect().top + window.scrollY - offset;
 			const dist = target - start;
 			if (dist <= 0) return;
@@ -161,7 +161,8 @@
 	}
 	@media (max-width: 900px) {
 		.hero {
-			height: calc(100vh - 20px - 72px);
+			height: calc(100vh - 20px - 64px);
+			height: calc(100svh - 20px - 64px);
 		}
 	}
 	.hero-logo {
@@ -181,6 +182,17 @@
 		.hero-logo {
 			align-items: flex-end;
 			padding-bottom: 46px;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.hero-logo {
+			align-items: flex-end;
+			justify-content: flex-start;
+			padding-bottom: var(--home-footer);
+		}
+		.hero-logo img {
+			width: min(100vw, 110vh);
 		}
 	}
 
@@ -264,29 +276,35 @@
 			--pad: 16px;
 		}
 		.title {
-			font-size: 30px;
-			line-height: 34px;
-			margin-bottom: 32px;
+			font-size: clamp(24px, 7.6vw, 52px);
+			line-height: 1.05;
+			margin-bottom: 40px;
 		}
 		.text {
-			font-size: 17px;
-			line-height: 24px;
+			max-width: 640px;
+			font-size: 16px;
+			line-height: 22px;
+			text-wrap: pretty;
+		}
+		.story .facts {
+			font-size: 13px;
+			line-height: 19px;
 		}
 		.text p + p {
-			margin-top: 20px;
+			margin-top: 18px;
 		}
 
 		.contacts {
-			margin-top: 96px;
+			margin: 112px 0;
 		}
 		.contacts h2 {
-			font-size: 52px;
-			margin-bottom: 40px;
+			font-size: 48px;
+			margin-bottom: 48px;
 		}
 		.grid {
 			grid-template-columns: 1fr;
-			row-gap: 28px;
-			font-size: 17px;
+			row-gap: 32px;
+			font-size: 16px;
 			line-height: 24px;
 		}
 	}

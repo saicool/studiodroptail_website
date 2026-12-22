@@ -97,4 +97,36 @@
 	.footer .copyright {
 		align-self: right;
 	}
+
+	/* Phones: the details on tidy left-aligned lines, nothing cut off at the edge */
+	@media (max-width: 900px) {
+		.footer {
+			display: block;
+			padding: 10px 16px 12px;
+			font-size: min(13px, 3.4vw); /* so the lines break the same way on the smallest phones */
+			line-height: 19px;
+		}
+		.footer-left {
+			flex-wrap: wrap;
+			gap: 0 min(20px, 5vw);
+		}
+		/* The address gets its own line */
+		.footer-left span:nth-of-type(2) {
+			flex-basis: 100%;
+		}
+		/* The open menu uses the whole screen */
+		:global(html:has(.category-overlay)) .footer {
+			display: none;
+		}
+		/* Homepage: photos glide by behind the big logo, so the small text gets a white strip.
+		   --home-footer is also used by the logo on the homepage and the About page. */
+		:global(html:has(.grid-scroll)) .footer {
+			z-index: 3;
+			min-height: var(--home-footer);
+			background: #fff;
+		}
+		:global(:root) {
+			--home-footer: 98px;
+		}
+	}
 </style>
