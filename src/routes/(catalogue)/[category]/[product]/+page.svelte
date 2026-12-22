@@ -6,7 +6,7 @@
 
 	let { data } = $props();
 	const { category, product, related } = $derived(data);
-	const story = $derived((product.artForm && crafts[product.artForm]) || category.story);
+	const story = $derived(product.story || (product.artForm && crafts[product.artForm]) || category.story);
 	const gallery = $derived(
 		product.gallery ?? ([product.image, product.hoverImage].filter(Boolean) as string[])
 	);
@@ -49,17 +49,21 @@
 			<dt>Material:</dt>
 			<dd>{product.material}</dd>
 		{/if}
+		{#if product.colour}
+			<dt>Colour:</dt>
+			<dd>{product.colour}</dd>
+		{/if}
 		<dt>Price:</dt>
 		<dd>Upon request, please contact <a href="mailto:info@studiodroptail.com?subject={encodeURIComponent(product.name)}">info@studiodroptail.com</a></dd>
 		<dt>Technical sheet:</dt>
 		<dd>
-			{#if product.technicalSheet}<a href={product.technicalSheet} target="_blank" rel="noopener">Download</a>{:else}<a href="mailto:info@studiodroptail.com?subject={encodeURIComponent('Technical sheet: ' + product.name)}">Download</a>{/if}
+			{#if product.technicalSheet}<a href={product.technicalSheet} target="_blank" rel="noopener">Download</a>{:else}<a href="mailto:info@studiodroptail.com?subject={encodeURIComponent('Technical sheet: ' + product.name)}">Upon request</a>{/if}
 		</dd>
 	</dl>
 </section>
 
 {#if story}
-	<section class="story">
+	<section class="story" class:last={!related.length}>
 		<figure>
 			<div class="story-media">
 				{#if story.image}<img src={story.image} alt={story.caption} loading="lazy" />{/if}
@@ -127,11 +131,15 @@
 
 	.story {
 		display: grid;
-		grid-template-columns: calc(807 * var(--u)) calc(831 * var(--u));
+		grid-template-columns: minmax(0, calc(807 * var(--u))) minmax(0, calc(831 * var(--u)));
 		column-gap: calc(89 * var(--u));
 		/* Text is centred vertically against the photo (the caption hangs below it) */
 		align-items: center;
 		padding: calc(30 * var(--u)) var(--pad) calc(56.5 * var(--u)) calc(92 * var(--u));
+	}
+	/* No related products below: leave room for the photo caption before the newsletter */
+	.story.last {
+		margin-bottom: calc(110 * var(--u));
 	}
 	figure {
 		position: relative;

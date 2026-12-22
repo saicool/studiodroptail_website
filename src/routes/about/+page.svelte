@@ -78,7 +78,7 @@
 	<!-- First screen: the logo, in exactly the same place as on the homepage -->
 	<section class="hero">
 		<div class="hero-logo">
-			<img src="/Heading 1.svg" alt="Studio Droptail" />
+			<img class="sdt-big-logo" src="/Heading 1.svg" width="1536" height="503" alt="Studio Droptail" />
 		</div>
 	</section>
 
