@@ -46,8 +46,6 @@ export type Category = {
 	intro: string[];
 	/** Story block on the product page (photo + caption + text) */
 	story?: Story;
-	/** Products per row on wide screens (4 when left out) */
-	columns?: number;
 	products: Product[];
 };
 
@@ -75,7 +73,6 @@ export const categories: Category[] = [
 			'**Collectible sculpture and art objects**, made to hold a room.',
 			'The collection gathers **limited editions and singular works** in which material leads and form follows.\nEach piece is shaped by hand, in small numbers, and chosen for its presence.'
 		],
-		columns: 2,
 		products: art
 	}
 ];
