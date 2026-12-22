@@ -180,11 +180,15 @@
 		cursor: pointer;
 	}
 
-	/* Hover copied from the name list on cc-tapis.com/designers: at once, with no fade, the name turns
-	   blue and its photo (whole, in its own shape) appears behind it, over the other names.
-	   The counts keep their colour and don't react. */
+	/* Hover works like the name list on cc-tapis.com/designers: at once, with no fade, the name changes
+	   colour and its photo (whole, in its own shape) appears behind it, over the other names. */
 	.category-row.hovered .category-name {
-		color: #0005f5;
+		-webkit-text-stroke: 1.5px #001f5b;
+		color: #001f5b;
+	}
+
+	.category-row.hovered .category-meta {
+		color: #001f5b;
 	}
 
 	.category-row.hovered .category-name-wrapper {
