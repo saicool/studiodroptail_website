@@ -61,7 +61,7 @@
 			{:else if status === 'error'}
 				Something went wrong. Please try again, or write to <a href="mailto:info@studiodroptail.com">info@studiodroptail.com</a>.
 			{:else}
-				By subscribing you agree to receive occasional emails from Studio Droptail. Unsubscribe at any time.
+				By subscribing you agree to receive occasional emails from Studio Droptail. Unsubscribe at any time. See our <a href="/privacy-policy">privacy policy</a>.
 			{/if}
 		</p>
 	</div>
