@@ -12,7 +12,7 @@
 <div class="error-page">
 	<SiteHeader />
 
-	<main>
+	<main class="reveal">
 		{#if page.status === 404}
 			<h1>404 :<span class="light">(</span> <br class="phone" />Curiosity found.<br />This page, not yet.</h1>
 			<p>This corner of the studio is still on the workbench.</p>

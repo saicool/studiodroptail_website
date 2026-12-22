@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import PhoneDetails from './PhoneDetails.svelte';
+	import { reveal } from '$lib/motion';
 
 	let email = $state('');
 	let company = $state(''); // honeypot: people never see or fill this, bots do
@@ -32,7 +33,7 @@
 </script>
 
 <footer class="footer">
-	<div class="newsletter">
+	<div class="newsletter reveal" use:reveal>
 		<h2>Join our <strong>newsletter</strong> for exclusive previews:</h2>
 		<form onsubmit={subscribe}>
 			<div class="field">

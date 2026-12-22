@@ -2,6 +2,7 @@
 	import ProductCard from '$lib/components/ProductCard.svelte';
 	import Rich from '$lib/components/Rich.svelte';
 	import { tick } from 'svelte';
+	import { dropdown, panel, reveal } from '$lib/motion';
 	import { productSlug } from '$lib/data/catalogue';
 
 	let { data } = $props();
@@ -48,7 +49,7 @@
 		await tick();
 		sheetButton.focus({ preventScroll: true });
 		// A shorter list can leave you far below it, so go back to its start
-		if (sheetButton.getBoundingClientRect().top < 84) sheetButton.scrollIntoView();
+		if (sheetButton.getBoundingClientRect().top < 84) sheetButton.scrollIntoView({ behavior: 'smooth' });
 	}
 	$effect(() => {
 		if (!sheetOpen) return;
@@ -66,7 +67,7 @@
 	<title>STUDIO DROPTAIL • {(category.titleLight + category.titleBold).replace(/\./g, '').trim()}</title>
 </svelte:head>
 
-<section class="hero">
+<section class="hero reveal reveal-fade" use:reveal>
 	<h1>{category.titleLight}<strong>{category.titleBold}</strong></h1>
 	<div class="intro">
 		{#each category.intro as paragraph}
@@ -76,7 +77,7 @@
 </section>
 
 <section class="listing">
-	<div class="filters">
+	<div class="filters reveal reveal-fade" use:reveal>
 		<span class="filter-label">Filter:</span>
 		{#each filters as f}
 			<div class="filter-wrap">
@@ -93,7 +94,7 @@
 				<svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M14.58 1.01a.78.78 0 0 0-1.1 0L7.8 6.69 2.1 1a.78.78 0 1 0-1.1 1.1l6.23 6.24a.78.78 0 0 0 1.1 0l6.24-6.24a.78.78 0 0 0 0-1.1Z" fill="#000" fill-opacity=".75" /></svg>
 			</button>
 			{#if open === f.key}
-				<ul class="dropdown">
+				<ul class="dropdown" transition:dropdown>
 					<li><button type="button" class:active={!selected[f.key]} onclick={() => choose(f.key, undefined)}>All</button></li>
 					{#each options(f.key) as o}
 						<li><button type="button" class:active={selected[f.key] === o} onclick={() => choose(f.key, o)}>{o}</button></li>
@@ -104,20 +105,23 @@
 		{/each}
 	</div>
 
-	<div class="filter-bar">
+	<div class="filter-bar reveal reveal-fade" use:reveal>
 		<button type="button" aria-haspopup="dialog" onclick={openSheet} bind:this={sheetButton}>Filter{active ? ` (${active})` : ''}</button>
 		<span>{pieces}</span>
 	</div>
 
 	<div class="grid">
-		{#each shown as product (product.number)}
-			<ProductCard {product} href="/{category.slug}/{productSlug(product)}" />
-		{/each}
+		<!-- A new choice of filter lets the whole grid glide in again -->
+		{#key selected}
+			{#each shown as product, i (product.number)}
+				<ProductCard {product} href="/{category.slug}/{productSlug(product)}" order={Math.min(i, 7)} />
+			{/each}
+		{/key}
 	</div>
 </section>
 
 {#if sheetOpen}
-	<div class="sheet" role="dialog" aria-modal="true" aria-label="Filter" tabindex="-1" bind:this={sheet}>
+	<div class="sheet" role="dialog" aria-modal="true" aria-label="Filter" tabindex="-1" bind:this={sheet} transition:panel>
 		<div class="sheet-top">
 			<h2>Filter</h2>
 			<button type="button" onclick={closeSheet}>Close</button>

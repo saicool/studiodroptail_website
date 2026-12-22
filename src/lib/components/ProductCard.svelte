@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { Product } from '$lib/data/catalogue';
-	let { product, href }: { product: Product; href: string } = $props();
+	import { reveal } from '$lib/motion';
+	// "order": its place in the row of cards that glide in when the page opens
+	let { product, href, order = 0 }: { product: Product; href: string; order?: number } = $props();
 </script>
 
-<a class="card" {href}>
+<a class="card reveal" style="--order: {order}" {href} use:reveal>
 	<div class="media">
 		{#if product.image}
 			<img class="main" src={product.image} alt={product.name} loading="lazy" />

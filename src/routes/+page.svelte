@@ -21,33 +21,46 @@
 
 
 	onMount(() => {
-		// Like delvisunlimited.it: the image column scrolls itself 1px every frame, never pauses,
-		// and loops forever. The visitor can scroll on top of it from anywhere on the page.
+		// Like delvisunlimited.it: the image column scrolls itself, 60px a second on every
+		// screen (counting frames made it race on fast 120Hz screens), and loops forever.
+		// The visitor can scroll on top of it from anywhere on the page.
 		//
 		// The mouse wheel is handled here instead of by the browser. A mouse wheel asks the
-		// browser for a smooth, animated scroll, and our 1px-per-frame movement cancelled that
+		// browser for a smooth, animated scroll, and our own movement cancelled that
 		// animation every frame, so on many computers an external mouse did nothing (trackpads
 		// were fine). Handling it ourselves also lets the wheel work over the big logo.
 		let animationId: number;
 		let pos = scrollContainer.scrollTop; // exact position (scrollTop gets rounded on scaled screens)
 		let applied = scrollContainer.scrollTop;
 		let pending = 0; // wheel distance still to travel, eased in over a few frames
-		let userUntil = 0; // pause the auto-scroll while a finger is scrolling natively
+		let holding = false; // a finger is on the photos: they stay under it
+		let userUntil = 0; // and after letting go, its own momentum runs out first
+		let fling = 0; // speed (px per ms) left from a swipe on the big logo
+		let drift = 1; // the auto-scroll starts again gently: 0 is still, 1 is full speed
+		let last = performance.now();
 
 		const half = () => scrollContainer.scrollHeight / 2;
 
 		function loop(now: number) {
+			const dt = Math.min(100, Math.max(0, now - last));
+			last = now;
 			const actual = scrollContainer.scrollTop;
 			if (Math.abs(actual - applied) > 1.5) {
 				// Moved by touch / keyboard: follow it and let it finish its own momentum
 				pos = actual;
 				userUntil = now + 150;
 			}
-			if (now >= userUntil) {
-				const step = pending * 0.15;
+			if (holding || now < userUntil) {
+				pos = actual;
+				drift = 0;
+			} else {
+				drift = Math.min(1, drift + dt / 800);
+				const step = pending * (1 - Math.exp(-dt / 100));
 				pending -= step;
 				if (Math.abs(pending) < 0.5) pending = 0;
-				pos += 1 + step;
+				pos += 0.06 * dt * drift + step + fling * dt;
+				fling *= Math.exp(-dt / 325);
+				if (Math.abs(fling) < 0.01) fling = 0;
 				const h = half();
 				if (pos >= h) pos -= h;
 				else if (pos < 0) pos += h;
@@ -67,16 +80,33 @@
 		}
 
 		// A swipe that starts on the big logo (not on the images) still scrolls the images
+		// and glides on after the finger lets go, just like a swipe on the images.
 		let lastY: number | null = null;
+		let lastTime = 0;
+		let speed = 0;
 		function onTouchStart(e: TouchEvent) {
-			lastY = scrollContainer.contains(e.target as Node) ? null : e.touches[0].clientY;
+			holding = scrollContainer.contains(e.target as Node);
+			lastY = holding ? null : e.touches[0].clientY;
+			lastTime = e.timeStamp;
+			speed = 0;
+			fling = 0;
 		}
 		function onTouchMove(e: TouchEvent) {
 			if (lastY === null || menuOpen) return;
 			e.preventDefault();
 			const y = e.touches[0].clientY;
 			pending += lastY - y;
+			speed = 0.6 * ((lastY - y) / Math.max(1, e.timeStamp - lastTime)) + 0.4 * speed;
 			lastY = y;
+			lastTime = e.timeStamp;
+		}
+		function onTouchEnd(e: TouchEvent) {
+			if (e.touches.length) return;
+			// No glide if the finger had come to rest before it let go
+			if (lastY !== null && e.timeStamp - lastTime < 60) fling = Math.max(-4, Math.min(4, speed));
+			if (holding) userUntil = performance.now() + 150;
+			holding = false;
+			lastY = null;
 		}
 
 		function onScroll() {
@@ -89,6 +119,8 @@
 		window.addEventListener('wheel', onWheel, { passive: false });
 		window.addEventListener('touchstart', onTouchStart, { passive: true });
 		window.addEventListener('touchmove', onTouchMove, { passive: false });
+		window.addEventListener('touchend', onTouchEnd);
+		window.addEventListener('touchcancel', onTouchEnd);
 		animationId = requestAnimationFrame(loop);
 
 		return () => {
@@ -97,6 +129,8 @@
 			window.removeEventListener('wheel', onWheel);
 			window.removeEventListener('touchstart', onTouchStart);
 			window.removeEventListener('touchmove', onTouchMove);
+			window.removeEventListener('touchend', onTouchEnd);
+			window.removeEventListener('touchcancel', onTouchEnd);
 		};
 	});
 

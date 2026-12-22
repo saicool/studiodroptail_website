@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
+	import { menu } from '$lib/motion';
 	import PhoneDetails from './PhoneDetails.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { art } from '$lib/data/art';
@@ -74,7 +75,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
 	{#if open}
-		<div class="category-overlay" transition:fade>
+		<div class="category-overlay" transition:menu>
 			<div class="category-content">
 				<p class="category-top-label">₹$ MONEY MAKING PAGE $£</p>
 				<div class="category-list">

@@ -63,6 +63,50 @@
 		display: none;
 	}
 
+	/* Content glides in as pages open and as you scroll (see src/lib/motion.ts) */
+	:global(.reveal) {
+		animation: reveal-rise 0.6s cubic-bezier(0, 0, 0.3, 1) backwards;
+		animation-delay: calc(var(--order, 0) * 75ms);
+	}
+	:global(.reveal-fade) {
+		animation-name: reveal-fade;
+	}
+	:global(.reveal-wait) {
+		animation: none;
+		opacity: 0.01;
+	}
+	@keyframes -global-reveal-rise {
+		from {
+			opacity: 0.01;
+			transform: translateY(20px);
+		}
+	}
+	@keyframes -global-reveal-fade {
+		from {
+			opacity: 0.01;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.reveal) {
+			animation: none;
+		}
+	}
+
+	/* Taps: a gentle dim under the finger instead of the browser's grey flash, and no double-tap delay */
+	:global(a, button) {
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+	@media (hover: none) {
+		:global(a, button) {
+			transition: opacity 0.2s ease;
+		}
+		:global(a:active, button:active) {
+			opacity: 0.6;
+			transition-duration: 0s;
+		}
+	}
+
 	.footer {
 		position: fixed;
 		bottom: 0;
