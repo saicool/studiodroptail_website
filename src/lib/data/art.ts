@@ -13,7 +13,8 @@ export const art: Product[] = [
 			'/products/art/001-1.webp',
 			'/products/art/001-2.webp',
 			'/products/art/001-3.webp',
-			'/products/art/001-4.webp'
+			'/products/art/001-4.webp',
+			'/products/art/001-5.webp'
 		],
 		description:
 			'Head low, horns high, entirely at ease. This life-size presence is dressed from shoulder to hoof in deep red fringe, layered with strips of worn textile and finished with small wooden beads. The face is a patchwork of ochre and rose, the horns are wrapped in pale yarn, and a golden ring hangs from the nose. Part sculpture, part textile, it changes with every step you take around it.',
