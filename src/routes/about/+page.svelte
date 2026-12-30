@@ -122,16 +122,18 @@
 					<a href="mailto:info@studiodroptail.com"><b>info@</b>studiodroptail.com</a>
 				</div>
 				<div class="reveal" use:reveal>
-					<span>Press:</span>
-					<a href="mailto:press@studiodroptail.com"><b>press@</b>studiodroptail.com</a>
-				</div>
-				<div class="reveal" use:reveal>
 					<span>Sales:</span>
 					<a href="mailto:info@studiodroptail.com"><b>info@</b>studiodroptail.com</a>
 				</div>
 				<div class="reveal" use:reveal>
 					<span>Telephone:</span>
 					<a href="tel:+393206991646"><b>+ 39 3206991646</b></a>
+				</div>
+				<!-- Temporary (Dec 2026): Head office takes the place of Press. To go back, delete the Head office block and put this after General enquiries:
+					<span>Press:</span> <a href="mailto:press@studiodroptail.com"><b>press@</b>studiodroptail.com</a> -->
+				<div class="reveal" use:reveal>
+					<span>Head office:</span>
+					<a href="https://www.google.com/maps/search/?api=1&amp;query=C.B.M+Compound%2C+Visakhapatnam+530003%2C+India" target="_blank" rel="noopener noreferrer"><b>C.B.M Compound,<br />Visakhapatnam 530003,<br />India</b></a>
 				</div>
 				<div class="reveal" use:reveal>
 					<span>Office:</span>
