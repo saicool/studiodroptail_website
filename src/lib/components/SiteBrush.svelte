@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { createBrush } from '$lib/home/brush';
 	import { MASK, createSurroundings, readAhead } from '$lib/home/surroundings';
 
 	let canvas: HTMLCanvasElement;
@@ -34,20 +35,19 @@
 	}
 
 	onMount(() => {
-		let brush: ReturnType<typeof import('$lib/home/brush').createBrush> | undefined;
+		let brush: ReturnType<typeof createBrush> | undefined;
 		let gone = false;
 		const around = createSurroundings();
 
 		// Everything is made ready while the browser has nothing else to do
 		const idle = (run: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 300));
-		const start = async () => {
-			const { createBrush } = await import('$lib/home/brush');
+		const start = () => {
 			if (!gone && brush === undefined) brush = createBrush(canvas);
 		};
 		const prepare = () => {
 			if (!gone && brush && !busy() && readAhead()) idle(prepare);
 		};
-		const early = setTimeout(() => idle(() => start().then(prepare)), 1200);
+		const early = setTimeout(() => idle(() => (start(), prepare())), 1200);
 		let still: ReturnType<typeof setTimeout>;
 		const onScroll = () => {
 			clearTimeout(still);
