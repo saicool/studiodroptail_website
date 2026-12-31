@@ -42,10 +42,10 @@ export const homeCards = [
 	{
 		src: '/home/cards/04.webp',
 		shape: 1,
-		label: 'Ardha Intero',
+		label: 'Ardhanarishvara',
 		beside: { left: 4, right: 2 },
 		match: { card: [0.3296, 0.0843, 0.6694, 0.9185], photo: [0.255, 0.063, 0.745, 0.937] },
-		href: '/art-and-sculptures/002-ardha-intero',
+		href: '/art-and-sculptures/002-ardhanarishvara',
 		thread: '#6b5a43',
 		colours: ['#6b5a43', '#8a7657', '#4a4033', '#5d7064']
 	},
