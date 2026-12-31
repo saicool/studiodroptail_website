@@ -7,8 +7,8 @@
 // stays wet. A finger adds paint and drags what is already there, so colours smear into each other.
 // It all runs on the graphics card, at one paint pixel per CSS pixel, which also keeps it soft.
 
-type Rgb = [number, number, number];
-type Colours = Rgb[];
+export type Rgb = [number, number, number];
+export type Colours = Rgb[];
 type Finger = {
 	x: number;
 	y: number;
@@ -145,8 +145,14 @@ const dry = `${head}
 layout(location = 0) out vec4 newPaint;
 layout(location = 1) out vec4 newWet;
 uniform float seconds;
+uniform int up; // px the paint moves up, along with a page that was scrolled
 void main() {
-	ivec2 here = ivec2(gl_FragCoord.xy);
+	ivec2 here = ivec2(gl_FragCoord.xy) - ivec2(0, up);
+	if (here.y < 0 || here.y >= int(screen.y)) {
+		newPaint = vec4(0.);
+		newWet = vec4(-9., 0., 0., 1.);
+		return;
+	}
 	vec4 p = texelFetch(paint, here, 0);
 	float w = texelFetch(wet, here, 0).r - seconds;
 	if (w < 0. && p.a > 0.) {
@@ -159,6 +165,7 @@ void main() {
 
 const light = `${head}
 uniform sampler2D cards;
+uniform float level; // how small the copy of the photos is that says where they are
 out vec4 colour;
 float relief(ivec2 p) {
 	float h = texelFetch(paint, clamp(p, ivec2(0), ivec2(screen) - 1), 0).a;
@@ -180,7 +187,7 @@ void main() {
 	float cover = smoothstep(.06, .36, h);
 	// Over the photos the same paint is dark, like clay: only dark paint gives a clear negative.
 	// Read from a small, blurred copy, so that the colour changes gradually at the edge of a card
-	float onPhoto = smoothstep(.35, .95, textureLod(cards, gl_FragCoord.xy / screen, 5.).a);
+	float onPhoto = smoothstep(.35, .95, textureLod(cards, gl_FragCoord.xy / screen, level).a);
 	c = mix(c, .16 + .14 * c / max(.2, max(c.r, max(c.g, c.b))), onPhoto);
 	// Thin paint is paler, thick paint is deeper
 	vec3 thin = mix(c, vec3(1.), .2), thick = c * .9;
@@ -302,6 +309,17 @@ export function createBrush(canvas: HTMLCanvasElement) {
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 	for (const way of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, way, gl.CLAMP_TO_EDGE);
 
+	/** Everything dries by so many seconds, and moves up by so many px */
+	function pass(seconds: number, up = 0) {
+		gl!.viewport(0, 0, w, h);
+		use(drying!, layers[0]);
+		gl!.uniform1f(drying!.at('seconds'), seconds);
+		gl!.uniform1i(drying!.at('up'), up);
+		gl!.bindFramebuffer(gl!.FRAMEBUFFER, layers[1].frame);
+		gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+		layers.reverse();
+	}
+
 	const print = (f: Finger, wetness = WET) => dab(0, f, Math.cos(f.angle), Math.sin(f.angle), f.wide, f.long, Math.floor(between(0, 3)), wetness);
 
 	let held: { finger: Finger; tx: number; ty: number; dragging: boolean } | null = null;
@@ -337,15 +355,31 @@ export function createBrush(canvas: HTMLCanvasElement) {
 			if (held?.dragging && held.finger.load > 0.6) print({ ...held.finger, load: held.finger.load * 0.6, angle: held.finger.angle + between(-0.3, 0.3) });
 			held = null;
 		},
-		/** Draws one frame. cards: the canvas with the photos */
-		draw(now: number, ms: number, width: number, height: number, cards: HTMLCanvasElement, coloursAt: (x: number, y: number) => Colours) {
+		/** Moves all paint up, when the canvas has moved down over the page by as much */
+		slide(up: number) {
+			if (!layers.length) return;
+			pass(0, up);
+			if (held) held.finger.y -= up;
+		},
+		/** Wipes everything clean */
+		clear() {
+			held = null;
+			until = 0;
+			if (layers.length) pass(0, h);
+			if (layers.length) pass(0, h);
+		},
+		/**
+		 * Draws one frame. cards: a canvas with the photos; level: how blurred it is read, in halvings.
+		 * Returns false when there is no paint left.
+		 */
+		draw(now: number, ms: number, width: number, height: number, cards: HTMLCanvasElement, coloursAt: (x: number, y: number) => Colours, level = 5) {
 			if (now > until && !held) {
 				if (shown) {
 					gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 					gl.clear(gl.COLOR_BUFFER_BIT);
 					shown = false;
 				}
-				return;
+				return false;
 			}
 			resize(width, height);
 
@@ -370,12 +404,7 @@ export function createBrush(canvas: HTMLCanvasElement) {
 			}
 
 			// 2. Everything dries a little
-			gl.viewport(0, 0, w, h);
-			use(drying, layers[0]);
-			gl.uniform1f(drying.at('seconds'), ms / 1000);
-			gl.bindFramebuffer(gl.FRAMEBUFFER, layers[1].frame);
-			gl.drawArrays(gl.TRIANGLES, 0, 3);
-			layers.reverse();
+			pass(ms / 1000);
 
 			// 3. Show it, lit from the top left
 			use(lighting, layers[0]);
@@ -385,10 +414,12 @@ export function createBrush(canvas: HTMLCanvasElement) {
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cards);
 			gl.generateMipmap(gl.TEXTURE_2D);
 			gl.uniform1i(lighting.at('cards'), 2);
+			gl.uniform1f(lighting.at('level'), level);
 			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 			shown = true;
+			return true;
 		},
 		destroy() {
 			gl.getExtension('WEBGL_lose_context')?.loseContext();

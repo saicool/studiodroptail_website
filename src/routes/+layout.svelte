@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import SiteBrush from '$lib/components/SiteBrush.svelte';
 	import PhoneDetails from '$lib/components/PhoneDetails.svelte';
 	import { leaveForHome } from '$lib/motion';
 	import { preloadHome } from '$lib/data/home';
@@ -34,6 +35,7 @@
 </script>
 
 {@render children()}
+<SiteBrush />
 
 {#if !isCatalogue && !isHome}
 <footer class="footer">
@@ -66,6 +68,10 @@
 		box-sizing: border-box;
 	}
 
+	/* White also under the brush, which turns what is below it into its negative */
+	:global(html) {
+		background: #fff;
+	}
 	:global(html, body) {
 		width: 100%;
 		height: 100%;
