@@ -26,10 +26,27 @@
 
 	// Logo click: the pieces fade away, the logo stays exactly where it is, and the About page
 	// takes over with the same logo in the same place (it then glides up to the About text).
-	function openAbout() {
-		if (leaving) return;
+	// Only the letters are the link, because the white around them is for painting.
+	function openAbout(e: MouseEvent) {
+		if (leaving || (e.detail && !onLetters(e))) return;
 		leaving = true;
 		setTimeout(() => goto('/about'), 650);
+	}
+
+	let letters: CanvasRenderingContext2D | null = null;
+	function onLetters(e: MouseEvent) {
+		if (!letters) {
+			const copy = document.createElement('canvas');
+			copy.width = 768;
+			copy.height = 252;
+			letters = copy.getContext('2d', { willReadFrequently: true });
+			letters?.drawImage(logo, 0, 0, 768, 252);
+		}
+		const box = logo.getBoundingClientRect();
+		const k = 768 / box.width;
+		// Anything drawn within a few pixels counts, so thin letters are easy to hit
+		const near = letters?.getImageData((e.clientX - box.left) * k - 5, (e.clientY - box.top) * k - 5, 10, 10).data;
+		return !near || near.some((v, i) => i % 4 === 3 && v > 40);
 	}
 
 	// The sound is added at the very end: put its file name in lib/data/home.ts
@@ -137,7 +154,7 @@
 				if (words.length < 2) words.push(new DOMRect());
 				words[1] = new DOMRect(0, from + (top - from) * up, stage.width, 16);
 			}
-			brush.draw(now, ms, stage.width, stage.height, coloursAt);
+			brush?.draw(now, ms, stage.width, stage.height, coloursAt);
 		}
 
 		// The page has nothing to scroll in the browser's sense. The wheel, a finger or the keys move
@@ -167,15 +184,12 @@
 			speed = 0.6 * ((lastY - y) / Math.max(1, e.timeStamp - lastTime)) + 0.4 * speed;
 			lastY = y;
 			lastTime = e.timeStamp;
-			if (atRow) return;
-			brush.move(e.touches[0].clientX, y);
 		}
 		function onTouchEnd(e: TouchEvent) {
 			if (e.touches.length) return;
 			// Glide on after a swipe, but not if the finger had come to rest first
 			if (lastY !== null && !menuOpen && e.timeStamp - lastTime < 60) goal += Math.max(-4, Math.min(4, speed)) * 420;
 			lastY = null;
-			brush.lift();
 		}
 		function onKey(e: KeyboardEvent) {
 			if (menuOpen || e.target instanceof HTMLInputElement) return;
@@ -184,11 +198,32 @@
 			e.preventDefault();
 			goal += step * stage.height;
 		}
-		function onPointer(e: PointerEvent) {
-			if (e.pointerType === 'touch' || menuOpen || calm) return;
-			brush.move(e.clientX, e.clientY);
+		// Press and drag to smear, click to leave a print
+		let pressed: { x: number; y: number } | null = null;
+		let smeared = false;
+		function onDown(e: PointerEvent) {
+			if (e.button || !e.isPrimary || menuOpen) return;
+			smeared = false;
+			pressed = { x: e.clientX, y: e.clientY };
+			brush?.press(e.clientX, e.clientY, stage.width, coloursAt);
 		}
-		const onLeave = () => brush.lift();
+		function onMove(e: PointerEvent) {
+			if (!pressed || !e.isPrimary) return;
+			if (!e.buttons) return onUp();
+			if (Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 6) smeared = true;
+			if (smeared) brush?.move(e.clientX, e.clientY);
+		}
+		function onUp() {
+			pressed = null;
+			brush?.lift();
+		}
+		// A smear that happens to end on a link is not a click on it
+		function onClick(e: MouseEvent) {
+			if (!smeared || !e.detail) return;
+			smeared = false;
+			e.preventDefault();
+			e.stopPropagation();
+		}
 
 		measure();
 		logo.addEventListener('load', measure);
@@ -199,13 +234,17 @@
 		window.addEventListener('touchend', onTouchEnd);
 		window.addEventListener('touchcancel', onTouchEnd);
 		window.addEventListener('keydown', onKey);
-		window.addEventListener('pointermove', onPointer);
-		document.documentElement.addEventListener('pointerleave', onLeave);
+		window.addEventListener('pointerdown', onDown);
+		window.addEventListener('pointermove', onMove);
+		window.addEventListener('pointerup', onUp);
+		window.addEventListener('pointercancel', onUp);
+		window.addEventListener('click', onClick, true);
 		frame = requestAnimationFrame(loop);
 
 		return () => {
 			cancelAnimationFrame(frame);
 			cards?.destroy();
+			brush?.destroy();
 			window.removeEventListener('resize', measure);
 			window.removeEventListener('wheel', onWheel);
 			window.removeEventListener('touchstart', onTouchStart);
@@ -213,8 +252,11 @@
 			window.removeEventListener('touchend', onTouchEnd);
 			window.removeEventListener('touchcancel', onTouchEnd);
 			window.removeEventListener('keydown', onKey);
-			window.removeEventListener('pointermove', onPointer);
-			document.documentElement.removeEventListener('pointerleave', onLeave);
+			window.removeEventListener('pointerdown', onDown);
+			window.removeEventListener('pointermove', onMove);
+			window.removeEventListener('pointerup', onUp);
+			window.removeEventListener('pointercancel', onUp);
+			window.removeEventListener('click', onClick, true);
 		};
 	});
 </script>
@@ -227,9 +269,9 @@
 	<h1 class="unseen">Studio Droptail</h1>
 
 	<div class="pieces sdt-rise">
-		<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
 		<div class="line" bind:this={line}></div>
 		<canvas class="cards" bind:this={cardCanvas} aria-hidden="true"></canvas>
+		<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
 		<div class="links" class:at-row={atRow} class:plain={noGl}>
 			{#each homeCards as card, i}
 				<a
@@ -247,8 +289,8 @@
 	</div>
 
 	<div class="header">
-		<button tabindex="0" onclick={openAbout} aria-label="About Studio Droptail">
-			<img class="sdt-big-logo" bind:this={logo} src={homeLogo} width="1536" height="503" alt="Studio Droptail" loading="eager" />
+		<button tabindex="0" onclick={openAbout} onpointermove={(e) => (e.currentTarget.style.cursor = onLetters(e) ? 'pointer' : 'default')} aria-label="About Studio Droptail">
+			<img class="sdt-big-logo" bind:this={logo} src={homeLogo} width="1536" height="503" alt="Studio Droptail" loading="eager" draggable="false" />
 		</button>
 	</div>
 
@@ -282,6 +324,8 @@
 		background: #fff;
 		overflow: hidden;
 		touch-action: none;
+		user-select: none; /* pressing and dragging paints */
+		-webkit-user-select: none;
 		font-family: 'Inter', sans-serif;
 	}
 	.unseen {

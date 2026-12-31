@@ -2,7 +2,7 @@
 // Photos are in static/home/cards, all with room around the piece so nothing is cropped. Where the
 // backdrop was white it is see-through, and the card's grey is drawn behind it.
 // "shape" is height / width of the card. "colours" are the piece's own colours, most common first:
-// the brush paints with them when the mouse is near.
+// the brush paints with them when it is near.
 export const homeCards = [
 	{
 		src: '/home/cards/01.webp',
