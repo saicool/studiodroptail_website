@@ -10,7 +10,7 @@
 	import PiecePopup, { loadPiece } from '$lib/home/PiecePopup.svelte';
 	import { boxOf, createCards } from '$lib/home/cards';
 	import { createBrush, toRgb } from '$lib/home/brush';
-	import { SCREENS, cardsAt, frontCard, navAt, openCard, pagesAt, rowMetrics, type Stage } from '$lib/home/path';
+	import { SCREENS, cardsAt, frontCard, navAt, openCard, pagesAt, rowMetrics, type Company, type Stage } from '$lib/home/path';
 
 	let menuOpen = $state(false);
 	let leaving = $state(false);
@@ -42,7 +42,9 @@
 	});
 	let popupCarries = $state(false); // the popup draws the piece now, on its way to the gallery
 	let popupBusy = $state(false); // the popup still has photos to put away before the piece goes back
-	const inRow = (i: number) => photoRow && homeCards[i].href.split('/').length > 2; // products, not collections
+	// Collections have no photos of their own to show
+	const companyOf = (i: number): Company =>
+		!photoRow || homeCards[i].href.split('/').length < 3 ? 'alone' : homeCards[i].beside ? 'three' : 'row';
 	function openPiece(e: MouseEvent, i: number) {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab
 		e.preventDefault();
@@ -223,7 +225,7 @@
 				atRow = p < 0.03 || p > 0.997;
 				let list = cardsAt(p, stage, shapes);
 				if (opened && popup >= 0) {
-					const front = frontCard(stage, shapes[popup], inRow(popup));
+					const front = frontCard(stage, shapes[popup], companyOf(popup));
 					list = openCard(list, popup, opened, carried ? { ...front, opacity: 0 } : front);
 				}
 				list.forEach((c, i) => {
@@ -426,7 +428,7 @@
 				label={card.label}
 				href={card.href}
 				piece={card}
-				inRow={inRow(popup)}
+				company={companyOf(popup)}
 				hasPage={!card.soon}
 				thread={card.thread}
 				open={piece >= 0}

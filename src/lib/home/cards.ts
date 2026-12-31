@@ -28,7 +28,7 @@ const fragment = `
 precision mediump float;
 varying vec2 uv;
 uniform sampler2D photo;
-uniform float light, card, opacity, slit;
+uniform float light, card, opacity, slit, tint;
 uniform vec4 part; // the part of the picture that shows: left, top, width, height
 uniform vec3 paper;
 void main() {
@@ -36,6 +36,7 @@ void main() {
 	vec4 t = texture2D(photo, uv * part.zw + part.xy); // colours already multiplied by alpha
 	float a = max(t.a, card) * opacity;
 	if (a < .01) discard;
+	t.rgb *= mix(vec3(1.), paper, tint);
 	vec3 c = t.rgb + paper * (1. - t.a) * card;
 	gl_FragColor = vec4(c * light * opacity, a);
 }`;
@@ -47,6 +48,8 @@ export type Drawn = Card & {
 	photo?: number;
 	/** How far it has opened from its middle line, 0 to 1 */
 	slit?: number;
+	/** 1 gives a photo with a white backdrop the same grey as the cards */
+	tint?: number;
 	/** The part of the picture that shows: left, top, width, height, from 0 to 1. Beyond the edges it is empty. */
 	part?: [number, number, number, number];
 };
@@ -73,7 +76,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 	const at = {
 		place: u('place'), size: u('size'), screen: u('screen'), bend: u('bend'), near: u('near'), zoom: u('zoom'),
 		light: u('light'), card: u('card'), opacity: u('opacity'), paper: u('paper'),
-		slit: u('slit'), part: u('part')
+		slit: u('slit'), part: u('part'), tint: u('tint')
 	};
 
 	const strip: number[] = [];
@@ -149,6 +152,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 				gl.uniform1f(at.light, c.light);
 				gl.uniform1f(at.card, c.card);
 				gl.uniform1f(at.slit, c.slit ?? 1);
+				gl.uniform1f(at.tint, c.tint ?? 0);
 				gl.uniform4fv(at.part, c.part ?? [0, 0, 1, 1]);
 				gl.uniform1f(at.opacity, c.opacity * photo.shown);
 				gl.drawArrays(gl.TRIANGLE_STRIP, 0, strip.length / 2);

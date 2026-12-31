@@ -130,12 +130,22 @@ export function cardsAt(p: number, s: Stage, shapes: number[]): Card[] {
 	});
 }
 
-/** An opened piece, standing in the middle. inRow: with its photos around it, so a little smaller. */
-export function frontCard(s: Stage, shape: number, inRow: boolean): Card {
-	const height = inRow
+/** What an opened piece stands with: nothing, a curved row of all its photos, or one photo on each side */
+export type Company = 'alone' | 'row' | 'three';
+
+/** An opened piece, standing in the middle; with company it is a little smaller */
+export function frontCard(s: Stage, shape: number, company: Company): Card {
+	const inRow = company !== 'alone';
+	// Phones: the piece above, its two photos side by side below it, all of them whole
+	const stacked = company === 'three' && s.phone;
+	const height = stacked
+		? Math.min(s.height * 0.3, s.width * 0.66)
+		: company === 'three'
+		? Math.min(s.height * 0.6, s.width * 0.27 * shape, s.width * 0.36)
+		: inRow
 		? Math.min(s.height * (s.phone ? 0.5 : 0.56), s.width * (s.phone ? 0.62 : 0.27) * shape)
 		: Math.min(s.height * (s.phone ? 0.56 : 0.68), s.width * (s.phone ? 0.78 : 0.42) * shape);
-	const y = s.height * (s.phone ? 0.49 : inRow ? 0.5 : 0.51);
+	const y = s.height * (stacked ? 0.31 : s.phone ? 0.49 : inRow ? 0.5 : 0.51);
 	return { x: s.width / 2, y, z: 0, width: height / shape, height, turn: 0, bend: 0, light: 1, card: 1, opacity: 1 };
 }
 

@@ -13,7 +13,7 @@ const smooth = (a: number, b: number, v: number) => {
 };
 
 type Box = number[]; // left, top, right, bottom
-export type Piece = { src: string; shape: number; match?: { card: Box; photo: Box } };
+export type Piece = { src: string; shape: number; beside?: { left: number; right: number }; match?: { card: Box; photo: Box } };
 
 /** Places to the left (-) and right (+) of the piece, in the order in which they open */
 const PLACES = [1, -1, 2, -2];
@@ -26,8 +26,13 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 	});
 	const n = photos.length;
 	// The gallery goes round, so the last photos stand on the left. With fewer than four, each shows once.
-	const places = PLACES.slice(0, n >= 4 ? 4 : n - 1);
-	const photoAt = (place: number) => ((place % n) + n) % n;
+	const three = !!piece.beside;
+	// Where each photo has to go in the gallery, counted from its first photo
+	const slotOf = (place: number) =>
+		!piece.beside || !place ? place : place > 0 ? piece.beside.right - 1 : piece.beside.left - 1 - n;
+	const places = three ? [-1, 1] : PLACES.slice(0, n >= 4 ? 4 : n - 1);
+	const photoIn = (slot: number) => ((slot % n) + n) % n;
+	const photoAt = (place: number) => photoIn(slotOf(place));
 
 	const cards = createCards(canvas, [piece.src, ...photos.map((p) => p.src)], () => {}, true);
 	if (!cards) return null;
@@ -46,24 +51,27 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 			.map((el) => ({ el, x: el.getBoundingClientRect().left }))
 			.sort((a, b) => a.x - b.x);
 		const first = all.findIndex(({ el, x }) => (el as HTMLElement).dataset.index === '0' && x > -20);
+		// Photos that don't stand in the row simply come up with the page
+		const flying = [0, ...places].map(slotOf);
+		all.forEach(({ el }, i) => el.toggleAttribute('data-at-home', !flying.includes(i - first)));
 		return new Map(all.map(({ el }, i) => [i - first, el.querySelector('img, video') ?? el]));
 	}
 
 	/** Where a photo has to go. Those before the first one are not always there yet: they go off to its left. */
-	function slotAt(place: number) {
-		const real = slots?.get(place)?.getBoundingClientRect();
+	function slotAt(slot: number) {
+		const real = slots?.get(slot)?.getBoundingClientRect();
 		if (real) {
 			// On phones a wide photo is shown whole within its space, with white above and below
-			const { shape } = photos[photoAt(place)];
+			const { shape } = photos[photoIn(slot)];
 			const width = Math.min(real.width, real.height / shape), height = width * shape;
 			return { x: real.left + (real.width - width) / 2, y: real.top + (real.height - height) / 2, width, height };
 		}
-		if (place > 0) return null;
+		if (slot > 0) return null;
 		const first = slots!.get(0)!.getBoundingClientRect();
 		let x = first.left;
 		let width = 0;
-		for (let p = -1; p >= place; p--) {
-			width = first.height / photos[photoAt(p)].shape;
+		for (let p = -1; p >= slot; p--) {
+			width = first.height / photos[photoIn(p)].shape;
 			x -= width + 8;
 		}
 		return { x, y: first.top, width, height: first.height };
@@ -79,10 +87,22 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 
 	/** Where the photos stand around the piece */
 	function standing(stage: Stage): Map<number, Card> {
-		const front = frontCard(stage, piece.shape, true);
+		const front = frontCard(stage, piece.shape, three ? 'three' : 'row');
 		const base = stage.phone ? stage.width * 1.3 : Math.min(stage.height, stage.width * 0.58);
 		const gap = stage.phone ? 14 : stage.width * 0.0135;
 		const row = new Map<number, Card>([[0, front]]);
+		if (three) {
+			// A calm set of three: all whole, level, equally tall and hardly turned
+			for (const side of [-1, 1]) {
+				const { height } = front;
+				const width = height / photos[photoAt(side)].shape;
+				const turn = stage.phone ? 0 : 0.16;
+				const x = stage.phone ? (width + gap) / 2 : (front.width + width * Math.cos(turn)) / 2 + gap * 1.4;
+				const y = stage.phone ? front.y + height + gap : front.y;
+				row.set(side, { ...front, x: stage.width / 2 + side * x, y, width, turn: side * turn, bend: stage.phone ? 0 : 0.3 / base });
+			}
+			return row;
+		}
 		for (const side of [-1, 1]) {
 			let edge = front.width / 2 + gap;
 			for (const step of [1, 2]) {
@@ -134,7 +154,7 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 				const wait = Math.abs(place) * 0.07;
 				const t = flying ? smooth(0.03 + wait, 0.82 + wait, flight) : 0;
 				const from = row.get(place)!;
-				const to = t ? slotAt(place) : null;
+				const to = t ? slotAt(slotOf(place)) : null;
 				if (!to) return { card: from, t: 0 };
 				const shape = mix(from.height / from.width, to.height / to.width, clamp(t / 0.45));
 				const height = mix(from.height, to.height, t);
@@ -151,6 +171,9 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 				return { card, t };
 			};
 
+			// The white around a rug turns into the grey of the cards, so each photo is a clean, whole card
+			const tint = (t: number) => (three ? 1 : 0) * (1 - smooth(0.5, 0.95, t));
+
 			places.forEach((place, i) => {
 				const photo = photoAt(place) + 1;
 				if (!cards.ready(photo)) return;
@@ -159,7 +182,7 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 				if (!open) opened[i] = Math.max(0, opened[i] - (calm ? 1 : ms / 300));
 				if (!opened[i]) return;
 				const { card, t } = travel(place);
-				list.push({ ...card, z: -Math.abs(place), photo, slit: Math.max(smooth(0, 1, opened[i]), open ? t : 0) });
+				list.push({ ...card, z: -Math.abs(place), photo, tint: tint(t), slit: Math.max(smooth(0, 1, opened[i]), open ? t : 0) });
 			});
 
 			const carrying = flying && cards.ready(0) && cards.ready(1);
@@ -167,7 +190,7 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 			if (carrying || carried) {
 				const { card, t } = travel(0);
 				// The piece on its card becomes the first photo of the gallery
-				list.push({ ...card, photo: 0, z: 0, part: partOf(smooth(0, 0.45, t)) }, { ...card, photo: 1, z: 0.01, opacity: smooth(0.38, 0.7, t) });
+				list.push({ ...card, photo: 0, z: 0, part: partOf(smooth(0, 0.45, t)) }, { ...card, photo: 1, z: 0.01, tint: tint(t), opacity: smooth(0.38, 0.7, t) });
 			}
 			carried = carrying;
 

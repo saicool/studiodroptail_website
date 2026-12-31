@@ -6,6 +6,8 @@
 // when the piece is opened. "soon" is a piece whose page isn't made yet.
 // "match" says where the piece is on its card and on the first photo of its page (left, top, right, bottom,
 // from 0 to 1), so that the one can turn into the other without a jump.
+// "beside" picks the photos of its page (counted from 1) that stand left and right of the opened piece, as
+// a calm set of three. Without it, all its photos stand around it in a curved row.
 export const homeCards = [
 	{
 		src: '/home/cards/01.webp',
@@ -20,6 +22,7 @@ export const homeCards = [
 		src: '/home/cards/02.webp',
 		shape: 1,
 		label: 'Nomadic Threads',
+		beside: { left: 4, right: 2 },
 		match: { card: [0.24, 0.101, 0.76, 0.899], photo: [0.044, 0.054, 0.95, 0.979] },
 		href: '/artisanal-rugs/040-nomadic-threads',
 		thread: '#8f6a43',
@@ -29,6 +32,7 @@ export const homeCards = [
 		src: '/home/cards/03.webp',
 		shape: 1.25,
 		label: 'Afterglow',
+		beside: { left: 4, right: 3 },
 		match: { card: [0.18, 0.185, 0.82, 0.814], photo: [0, 0, 1, 1] },
 		href: '/artisanal-rugs/016-afterglow',
 		thread: '#c4795a',

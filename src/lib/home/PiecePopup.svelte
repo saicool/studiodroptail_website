@@ -70,6 +70,7 @@
 <script lang="ts">
 	import { flushSync, onMount } from 'svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
+	import type { Company } from './path';
 	import { createPhotoRow, type Piece } from './photoRow';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
@@ -77,8 +78,8 @@
 		label: string;
 		href: string;
 		piece: Piece;
-		/** Its photos stand in a row around it */
-		inRow: boolean;
+		/** The photos that stand around it */
+		company: Company;
 		/** False when the piece has no page yet */
 		hasPage: boolean;
 		/** Colour of the thread */
@@ -96,7 +97,9 @@
 		/** Closing, but not yet ready for the piece to go back */
 		busy?: boolean;
 	};
-	let { label, href, piece: card, inRow, hasPage, thread, open, start, onclose, scroller = $bindable(), landed = $bindable(false), carries = $bindable(false), busy = $bindable(false) }: Props = $props();
+	let { label, href, piece: card, company, hasPage, thread, open, start, onclose, scroller = $bindable(), landed = $bindable(false), carries = $bindable(false), busy = $bindable(false) }: Props = $props();
+
+	const inRow = $derived(company !== 'alone');
 
 	/** How far to scroll, in screens, before the visitor counts as staying */
 	const STAY = 0.38;
@@ -369,7 +372,7 @@
 		animation: none !important;
 		opacity: 1 !important;
 	}
-	.in-row:not(.placed) :global(.gallery .swiper-slide) {
+	.in-row:not(.placed) :global(.gallery .swiper-slide:not([data-at-home])) {
 		opacity: 0;
 	}
 	h2 {
