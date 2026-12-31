@@ -322,10 +322,10 @@
 		<span class="what">Rugs, art &amp; objects made by hand</span>
 		<span class="pages">
 			<a href="/about">About</a>
-			<a href="/artisanal-rugs">Rugs</a>
 			<button onclick={() => (menuOpen = true)}>Menu</button>
+			<!-- Not made yet: opens the "not yet" (404) page -->
+			<a href="/order">Order</a>
 		</span>
-		<a class="contact" href="/about#contacts">Contact <span aria-hidden="true">↗</span></a>
 	</nav>
 
 	{#if homeSound}<audio bind:this={audio} src={homeSound} loop preload="none"></audio>{/if}
@@ -344,6 +344,9 @@
 		width: 100vw;
 		height: 100vh;
 		height: 100dvh; /* the part of a phone's screen the browser bars leave free */
+		/* Dirty Hands sets this line at 18px, less on windows under 1400px. Its letters are smaller and a
+		   little heavier than Inter's, so 16.8px in weight 450 is the same size to the eye. */
+		--text: min(16.8px, 1.2vw);
 		background: #fff;
 		overflow: hidden;
 		touch-action: none;
@@ -435,9 +438,10 @@
 		top: 100%;
 		left: 0;
 		padding-top: 10px;
-		font-size: clamp(13px, 1.2vw, 18px);
+		font-size: var(--text);
+		font-weight: 450;
 		line-height: 1.1;
-		letter-spacing: -0.015em;
+		letter-spacing: 0.01em;
 		white-space: nowrap;
 		opacity: 0;
 		transition: opacity 0.3s ease;
@@ -492,9 +496,10 @@
 		z-index: 3;
 		height: 0;
 		color: #fff;
-		font-size: clamp(13px, 1.2vw, 18px);
+		font-size: var(--text);
+		font-weight: 450;
 		line-height: 1.1;
-		letter-spacing: -0.015em;
+		letter-spacing: 0.01em;
 		mix-blend-mode: difference;
 	}
 	.bar > * {
@@ -545,15 +550,12 @@
 	.what {
 		left: 43.9vw;
 	}
-	/* As the line reaches the top, the pages move right and Contact appears at the edge */
+	/* As the line reaches the top, the pages move to the right edge */
 	.pages {
 		display: flex;
-		gap: 14px;
-		left: calc(67.2vw + var(--up, 0) * 13vw);
-	}
-	.contact {
-		right: 1.42vw;
-		opacity: calc((var(--up, 0) - 0.7) * 3.4);
+		gap: 0.857vw;
+		left: calc(67.2vw + var(--up, 0) * 31.38vw);
+		transform: translateX(calc(var(--up, 0) * -100%));
 	}
 
 	.menu-tools {
@@ -573,6 +575,9 @@
 
 	/* Phones: two or three photos side by side, the big logo at the bottom, and the usual banner and Menu button */
 	@media (max-width: 900px) {
+		.page {
+			--text: 14px;
+		}
 		.header {
 			--logo: min(100vw, 110vh);
 			padding: 0 0 20px; /* same as the logo on the About page */
@@ -592,8 +597,7 @@
 			right: 16px;
 			opacity: calc(1 - var(--up, 0) * 3); /* makes way for the Menu button */
 		}
-		.pages,
-		.contact {
+		.pages {
 			display: none;
 		}
 	}
