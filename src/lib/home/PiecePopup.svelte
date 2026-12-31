@@ -1,0 +1,499 @@
+<!-- A homepage piece, opened. First only the piece itself, with "Close ×" for a mouse: a click anywhere
+     closes it again. The × is made of thread. Scrolling pulls that thread out into the top edge of the
+     piece's real page, which rises from below; from then on the mouse is a normal mouse.
+     The piece's photo is not in here: it is the card itself, which the homepage draws larger. -->
+<script lang="ts" module>
+	import { preloadData } from '$app/navigation';
+	import type { Component } from 'svelte';
+
+	type Loaded = { Page: Component<any>; data: any; meta: string };
+	const loads = new Map<string, Promise<Loaded | null>>();
+
+	/** Fetches a piece's page ahead of time. null: that page doesn't exist yet. */
+	export function loadPiece(href: string) {
+		let load = loads.get(href);
+		if (!load) {
+			const isProduct = href.split('/').length > 2;
+			load = Promise.all([
+				preloadData(href),
+				isProduct
+					? import('../../routes/(catalogue)/[category]/[product]/+page.svelte')
+					: import('../../routes/(catalogue)/[category]/+page.svelte')
+			]).then(([result, module]) => {
+				if (result.type !== 'loaded' || result.status !== 200) return null;
+				const product = result.data.product;
+				return {
+					Page: module.default as Component<any>,
+					data: result.data,
+					meta: product ? [product.designer, product.artForm].filter(Boolean).join(', ') : ''
+				};
+			});
+			loads.set(href, load);
+			load.catch(() => loads.delete(href)); // e.g. no connection: try again next time
+		}
+		return load;
+	}
+</script>
+
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import SiteFooter from '$lib/components/SiteFooter.svelte';
+
+	type Props = {
+		label: string;
+		href: string;
+		/** False when the piece has no page yet */
+		hasPage: boolean;
+		/** Colour of the thread */
+		thread: string;
+		/** False while it is closing */
+		open: boolean;
+		/** Where the mouse was when the piece was clicked */
+		start: { x: number; y: number };
+		onclose: () => void;
+		scroller?: HTMLElement;
+	};
+	let { label, href, hasPage, thread, open, start, onclose, scroller = $bindable() }: Props = $props();
+
+	/** How far to scroll, in screens, before the visitor counts as staying */
+	const STAY = 0.38;
+
+	let piece: Loaded | null = $state(null);
+	let failed = $state(false);
+	let staying = $state(false);
+	let mouse = $state(false); // a real mouse, which gets the "Close ×"; a finger gets it in the corner
+
+	let more: HTMLElement | undefined = $state();
+	let art: SVGSVGElement;
+	let word: SVGGElement, cross1: SVGPathElement, cross2: SVGPathElement;
+	let tails: SVGPathElement[] = $state([]);
+	let edges: SVGPathElement[] = $state([]);
+
+	// What was scrolled to is kept when the visitor comes back from another page (see +page.svelte)
+	const load = () =>
+		loadPiece(href).then(
+			(p) => ((piece = p), (failed = !p)),
+			() => (failed = true)
+		);
+
+	function onScroll() {
+		staying = !!scroller && scroller.scrollTop > scroller.clientHeight * STAY;
+	}
+
+	// While "Close ×" shows, a click anywhere closes, whatever is under it
+	function onClick(e: MouseEvent) {
+		if (staying && open) return;
+		e.preventDefault();
+		e.stopPropagation();
+		if (open) onclose();
+	}
+	function onKey(e: KeyboardEvent) {
+		// A photo or the filters opened inside the page close first
+		if (e.key === 'Escape' && open && !scroller?.querySelector('[aria-modal="true"]')) onclose();
+	}
+
+	onMount(() => {
+		if (hasPage) load();
+		const before = document.activeElement as HTMLElement | null;
+		scroller?.focus({ preventScroll: true });
+		mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		// The mouse, the thread hanging behind it, and where the thread meets the page's edge
+		const at = { ...start };
+		const hand = { ...start };
+		let sway = start.x, foot = start.x;
+		let pulled = 0, shown = 0;
+		let last = performance.now(), frame = 0;
+		const part = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)));
+		const move = (e: PointerEvent) => {
+			if (e.pointerType !== 'mouse') return;
+			at.x = e.clientX;
+			at.y = e.clientY;
+		};
+		window.addEventListener('pointermove', move);
+
+		function draw(now: number) {
+			frame = requestAnimationFrame(draw);
+			const ms = Math.min(50, now - last);
+			last = now;
+			const after = (time: number) => (calm ? 1 : 1 - Math.exp(-ms / time));
+			const width = window.innerWidth;
+			const height = scroller?.clientHeight ?? 1;
+			const scrolled = scroller?.scrollTop ?? 0;
+
+			hand.x += (at.x - hand.x) * after(45);
+			hand.y += (at.y - hand.y) * after(45);
+			sway += (hand.x - sway) * after(170);
+			foot += ((mouse ? hand.x : width / 2) - foot) * after(420);
+			pulled += (Math.min(1, scrolled / (height * STAY)) - pulled) * after(70);
+			if (pulled > 0.995) pulled = 1;
+			if (pulled < 0.002) pulled = 0;
+			shown += ((open ? 1 : 0) - shown) * after(open ? 130 : 60);
+
+			more?.style.setProperty('--gone', String(part(pulled, 0, 0.3)));
+			art.style.opacity = open ? '1' : String(shown);
+			const x = hand.x, y = hand.y;
+			word.setAttribute('transform', `translate(${x} ${y})`);
+			[...word.querySelectorAll('tspan')].forEach((letter, i) => {
+				letter.style.opacity = String(part(shown, 0.1 + i * 0.12, 0.4 + i * 0.12) * (1 - part(pulled, i * 0.09, 0.18 + i * 0.09)));
+			});
+			// The two strokes of the × leave one after the other, towards the end where the thread hangs
+			const left1 = part(shown, 0.3, 0.7) * (1 - part(pulled, 0.05, 0.5));
+			const left2 = part(shown, 0.55, 0.95) * (1 - part(pulled, 0.45, 0.92));
+			for (const [stroke, left] of [[cross1, left1], [cross2, left2]] as const) {
+				for (const p of stroke.parentElement!.querySelectorAll<SVGPathElement>(`[data-part="${stroke.dataset.part}"]`)) {
+					p.style.strokeDashoffset = String(left - 1);
+					p.style.visibility = left > 0.01 ? 'visible' : 'hidden';
+				}
+			}
+
+			// From the ×, the thread runs down to the page's edge and spreads along it both ways
+			const edge = height - scrolled;
+			const x0 = x - 7, y0 = y + 7;
+			const reach = part(pulled, 0, 0.3);
+			const loose = part(pulled, 0.86, 1);
+			const top = y0 + (edge - y0) * loose;
+			const from = `M${x0} ${top}`;
+			const idle = `${from}q${(sway - x) * 0.3 - 2} 9 ${(sway - x) * 0.55 + 3} ${15 * shown}`; // a short loose end
+			const drop = edge - top;
+			const full = `${from}C${x0 + (sway - x) * 0.4} ${top + drop * 0.4} ${sway + (sway - x) * 1.2} ${top + drop * 0.75} ${foot} ${edge}`;
+			const spread = part(pulled, 0.28, 0.96);
+			const eased = spread * spread * (3 - 2 * spread);
+			for (const tail of tails) {
+				tail.setAttribute('d', pulled ? full : idle);
+				tail.style.visibility = mouse && loose < 1 ? 'visible' : 'hidden';
+				tail.style.strokeDasharray = pulled ? `${0.02 + reach} 2` : 'none';
+			}
+			for (const line of edges) {
+				line.setAttribute('d', `M${foot * (1 - eased)} ${edge}H${foot + (width - foot) * eased}`);
+				line.style.visibility = spread > 0 && edge > -4 ? 'visible' : 'hidden';
+			}
+		}
+		frame = requestAnimationFrame(draw);
+
+		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener('pointermove', move);
+			before?.focus?.({ preventScroll: true });
+		};
+	});
+</script>
+
+<svelte:window onkeydowncapture={onKey} />
+
+<svelte:head>
+	{#if !piece}<title>STUDIO DROPTAIL • {label.toUpperCase()}</title>{/if}
+</svelte:head>
+
+<!-- White + "difference", like the homepage's logo: black on white, and readable over the piece -->
+<div class="glance" class:open>
+	<h2 aria-label={label}>{#each label.split(' ') as w, i}<span class="mask"><span style:--i={i}>{w}</span></span>{' '}{/each}</h2>
+	{#if piece?.meta}<p>{piece.meta}</p>{/if}
+	{#if !hasPage || failed}<p>Still on the workbench. This page, not yet.</p>{/if}
+</div>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+<div
+	class="popup"
+	class:open
+	class:staying
+	class:mouse
+	role="dialog"
+	aria-modal="true"
+	aria-label={label}
+	tabindex="-1"
+	style:--thread={thread}
+	bind:this={scroller}
+	onscroll={onScroll}
+	onclickcapture={onClick}
+>
+	<div class="first">
+		<button class="corner" onclick={onclose}>Close <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg></button>
+		{#if piece}<span class="more" aria-hidden="true" bind:this={more}>Scroll to stay<i></i></span>{/if}
+	</div>
+	{#if piece}
+		<div class="sheet">
+			<div class="top">
+				<span>{label}</span>
+				<button onclick={onclose}>Close <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg></button>
+			</div>
+			<piece.Page data={piece.data} />
+			<SiteFooter />
+		</div>
+	{/if}
+</div>
+
+<svg class="art" bind:this={art} style:--thread={thread} aria-hidden="true">
+	<!-- Each thread is drawn three times: a white rim that keeps it visible on any photo, the thread, its twist -->
+	{#each ['rim', 'yarn', 'twist'] as look, i}
+		<path class={look} bind:this={edges[i]} />
+		{#if look !== 'twist'}<path class={look} pathLength="1" bind:this={tails[i]} />{/if}
+	{/each}
+	<g bind:this={word} class:gone={!mouse}>
+		<text x="-62" y="5">{#each 'Close' as letter}<tspan>{letter}</tspan>{/each}</text>
+		<path class="rim" data-part="1" pathLength="1" d="M-7.5 -7C-3 -3.5 3 2 7 7.5" />
+		<path class="rim" data-part="2" pathLength="1" d="M7.5 -7.5C3 -2 -2.5 2.5 -7 7" />
+		<path class="yarn" data-part="1" pathLength="1" bind:this={cross1} d="M-7.5 -7C-3 -3.5 3 2 7 7.5" />
+		<path class="yarn" data-part="2" pathLength="1" bind:this={cross2} d="M7.5 -7.5C3 -2 -2.5 2.5 -7 7" />
+	</g>
+</svg>
+
+<style>
+	.glance {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		color: #fff;
+		mix-blend-mode: difference;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.25s;
+	}
+	.glance.open {
+		opacity: 1;
+	}
+	h2 {
+		position: absolute;
+		top: 1.1vw;
+		left: 1.3vw;
+		font-size: min(6.4vw, 15vh);
+		font-weight: 500;
+		line-height: 1.12;
+		letter-spacing: -0.045em;
+	}
+	/* The words rise into view one after the other */
+	.mask {
+		display: inline-block;
+		overflow: hidden;
+		padding: 0 0.05em 0.08em 0;
+	}
+	.mask > span {
+		display: inline-block;
+		animation: word-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.3s + var(--i) * 90ms) backwards;
+	}
+	@keyframes word-up {
+		from {
+			transform: translateY(110%);
+		}
+	}
+	.glance p {
+		position: absolute;
+		left: 1.42vw;
+		bottom: 1.42vw;
+		font-size: var(--text);
+		font-weight: 450;
+		line-height: 1.2;
+		animation: come 0.6s ease 0.6s backwards;
+	}
+	@keyframes come {
+		from {
+			opacity: 0;
+		}
+	}
+
+	.popup {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+		touch-action: pan-y pinch-zoom;
+		outline: none;
+	}
+	.popup::-webkit-scrollbar {
+		display: none;
+	}
+	.popup:not(.open) {
+		pointer-events: none;
+	}
+	.popup.mouse:not(.staying),
+	.popup.mouse:not(.staying) :global(*) {
+		cursor: none !important;
+	}
+	.first {
+		position: relative;
+		height: 100%;
+		transition: opacity 0.2s;
+	}
+	.popup:not(.open) .first {
+		opacity: 0;
+	}
+
+	/* A little thread that keeps running down to what is below */
+	.more {
+		position: absolute;
+		left: 50%;
+		bottom: 0;
+		padding-bottom: 46px;
+		transform: translateX(-50%);
+		font-size: var(--text);
+		font-weight: 450;
+		line-height: 1.2;
+		white-space: nowrap;
+		opacity: calc(1 - var(--gone, 0));
+		animation: come 0.6s ease 0.9s backwards;
+	}
+	.more i {
+		position: absolute;
+		left: 50%;
+		bottom: 0;
+		width: 2px;
+		height: 38px;
+		margin-left: -1px;
+		background: var(--thread);
+		animation: run-down 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+	}
+	@keyframes run-down {
+		0% {
+			clip-path: inset(0 0 100%);
+		}
+		45%,
+		55% {
+			clip-path: inset(0);
+		}
+		100% {
+			clip-path: inset(100% 0 0);
+		}
+	}
+
+	/* The piece's own page. Same units as routes/(catalogue)/+layout.svelte. */
+	.sheet {
+		--u: clamp(0.62px, calc(100vw / 1920), 1px);
+		--pad: calc(25 * var(--u));
+		position: relative;
+		min-height: 100%;
+		background: #fff;
+		color: #000;
+		user-select: text;
+		-webkit-user-select: text;
+		transition:
+			opacity 0.3s ease,
+			transform 0.45s cubic-bezier(0.5, 0, 0.8, 0.4);
+	}
+	.sheet :global(strong) {
+		font-weight: 600;
+	}
+	.popup:not(.open) .sheet {
+		opacity: 0;
+		transform: translateY(14vh);
+	}
+	.top {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		height: 58px;
+		padding: 0 1.42vw;
+		border-top: 2px solid transparent;
+		background: #fff;
+		font-size: var(--text);
+		font-weight: 450;
+	}
+	.staying .top {
+		border-color: var(--thread); /* where the pulled-out thread came to lie */
+	}
+	button {
+		padding: 10px 0 10px 20px;
+		background: none;
+		border: 0;
+		color: inherit;
+		font: inherit;
+		font-size: var(--text);
+		font-weight: 450;
+		cursor: pointer;
+	}
+	button svg {
+		width: 0.72em;
+		height: 0.72em;
+		margin-left: 0.2em;
+		fill: none;
+		stroke: var(--thread);
+		stroke-width: 1.9;
+		stroke-linecap: round;
+		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	button:hover svg {
+		transform: rotate(90deg);
+	}
+	.corner {
+		position: absolute;
+		top: 8px;
+		right: 1.42vw;
+	}
+	/* A mouse carries its own "Close ×"; this one is then only for the keyboard */
+	.mouse .corner:not(:focus-visible) {
+		opacity: 0;
+	}
+
+	.art {
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		fill: none;
+		stroke-linecap: round;
+	}
+	.rim {
+		stroke: #fff;
+		stroke-width: 5;
+	}
+	.yarn {
+		stroke: var(--thread);
+		stroke-width: 2.2;
+	}
+	.twist {
+		stroke: rgba(255, 255, 255, 0.45);
+		stroke-width: 1;
+		stroke-dasharray: 2 4;
+	}
+	[data-part] {
+		stroke-dasharray: 1 2;
+	}
+	text {
+		fill: #000;
+		stroke: #fff;
+		stroke-width: 4;
+		paint-order: stroke;
+		font-size: 16.8px;
+		font-weight: 450;
+	}
+	.gone {
+		display: none;
+	}
+
+	@media (max-width: 900px) {
+		h2 {
+			top: 56px;
+			left: 14px;
+			font-size: 11.4vw;
+		}
+		.glance p {
+			left: 16px;
+			bottom: 86px;
+		}
+		.sheet {
+			--u: 1px;
+			--pad: 16px;
+		}
+		.top {
+			padding: 0 16px;
+		}
+		.corner {
+			right: 16px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.mask > span,
+		.glance p,
+		.more,
+		.more i {
+			animation: none;
+		}
+	}
+</style>

@@ -129,3 +129,25 @@ export function cardsAt(p: number, s: Stage, shapes: number[]): Card[] {
 		};
 	});
 }
+
+/** Opens one piece: it comes to the middle, flat and large, while the others fade. open: 0 to 1. */
+export function openCard(cards: Card[], which: number, open: number, s: Stage, shape: number): Card[] {
+	const t = smooth(0, 1, open);
+	const height = Math.min(s.height * (s.phone ? 0.56 : 0.68), s.width * (s.phone ? 0.78 : 0.42) * shape);
+	return cards.map((c, i) => {
+		if (i !== which) return { ...c, opacity: c.opacity * clamp(1 - open * 2.4) };
+		return {
+			...c,
+			x: mix(c.x, s.width / 2, t),
+			y: mix(c.y, s.height * (s.phone ? 0.49 : 0.51), t),
+			z: mix(c.z, 0, t),
+			width: mix(c.width, height / shape, t),
+			height: mix(c.height, height, t),
+			turn: mix(c.turn, 0, t),
+			// It curves on the way, like a sheet that is picked up
+			bend: mix(c.bend, 0, t) + (Math.sin(t * Math.PI) * 0.9) / height,
+			light: mix(c.light, 1, t),
+			card: mix(c.card, 1, t)
+		};
+	});
+}

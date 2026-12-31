@@ -1,13 +1,16 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { onMount, tick } from 'svelte';
+	import type { Snapshot } from './$types';
+	import { goto, pushState } from '$app/navigation';
+	import { page } from '$app/state';
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
 	import MenuButton from '$lib/components/MenuButton.svelte';
 	import { homeCards, homeLogo, homeSound } from '$lib/data/home';
+	import PiecePopup, { loadPiece } from '$lib/home/PiecePopup.svelte';
 	import { boxOf, createCards } from '$lib/home/cards';
 	import { createBrush, toRgb } from '$lib/home/brush';
-	import { SCREENS, cardsAt, navAt, pagesAt, rowMetrics, type Stage } from '$lib/home/path';
+	import { SCREENS, cardsAt, navAt, openCard, pagesAt, rowMetrics, type Stage } from '$lib/home/path';
 
 	let menuOpen = $state(false);
 	let leaving = $state(false);
@@ -26,6 +29,39 @@
 	let audio: HTMLAudioElement | undefined = $state();
 	const links: HTMLAnchorElement[] = $state([]);
 	let hovered = -1;
+
+	// A clicked piece opens over the homepage, with its own address, so that the Back button closes it
+	// and the address can be shared. Which one is open is kept in the browser's history (page.state).
+	const piece = $derived(page.state.piece ?? -1);
+	let popup = $state(-1); // the piece on show; it stays a moment longer than "piece", to close
+	let popupStart = $state.raw({ x: 0, y: 0 });
+	let popupScroller: HTMLElement | undefined = $state();
+	$effect(() => {
+		if (piece >= 0) popup = piece;
+	});
+	function openPiece(e: MouseEvent, i: number) {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab
+		e.preventDefault();
+		if (popup >= 0 || leaving) return;
+		popupStart = e.detail ? { x: e.clientX, y: e.clientY } : { x: window.innerWidth / 2, y: window.innerHeight * 0.8 };
+		hovered = -1;
+		pushState(homeCards[i].soon ? '' : homeCards[i].href, { piece: i });
+	}
+	const closePiece = () => piece >= 0 && history.back();
+
+	// Coming back from another page: the same moment of the homepage, and the same place in an open piece
+	let place = { get: () => 0, set: (_: number) => {} };
+	export const snapshot: Snapshot<{ pos: number; scrolled: number }> = {
+		capture: () => ({ pos: place.get(), scrolled: popupScroller?.scrollTop ?? 0 }),
+		restore: async ({ pos, scrolled }) => {
+			place.set(pos);
+			if (piece < 0 || !scrolled || homeCards[piece].soon) return;
+			await loadPiece(homeCards[piece].href).catch(() => {});
+			await tick();
+			await tick();
+			popupScroller?.scrollTo(0, scrolled);
+		}
+	};
 
 	// Logo click: the pieces fade away, the logo stays exactly where it is, and the About page
 	// takes over with the same logo in the same place (it then glides up to the About text).
@@ -94,9 +130,17 @@
 		let goal = 0; // where the visitor has scrolled to, in px; it never ends, the page loops
 		let pos = 0; // what is on the screen, gliding after it
 		let changed = true;
+		let opened = 0; // how far the clicked piece has come forward, 0 to 1
 		let frame = 0;
 		let last = performance.now();
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		place = {
+			get: () => pos,
+			set: (v) => {
+				goal = pos = v;
+				changed = true;
+			}
+		};
 
 		const cards = createCards(cardCanvas, homeCards.map((c) => c.src), () => (changed = true));
 		noGl = !cards;
@@ -138,6 +182,14 @@
 			last = now;
 			if (menuOpen) return;
 
+			const wanted = piece >= 0 ? 1 : 0;
+			if (opened !== wanted) {
+				const step = calm ? 1 : ms / (wanted ? 1000 : 750);
+				opened = wanted ? Math.min(1, opened + step) : Math.max(0, opened - step);
+				if (!opened) popup = -1;
+				changed = true;
+			}
+
 			const gap = goal - pos;
 			if (Math.abs(gap) > 0.2) {
 				pos += gap * (calm ? 1 : 1 - Math.exp(-ms / 130));
@@ -155,7 +207,8 @@
 				const total = stage.height * SCREENS;
 				const p = (((pos / total) % 1) + 1) % 1;
 				atRow = p < 0.03 || p > 0.997;
-				const list = cardsAt(p, stage, shapes);
+				let list = cardsAt(p, stage, shapes);
+				if (opened && popup >= 0) list = openCard(list, popup, opened, stage, shapes[popup]);
 				list.forEach((c, i) => {
 					c.bend += (curve[i] * 1.1) / c.width;
 					const box = (boxes[i] = boxOf(c, stage));
@@ -190,7 +243,7 @@
 		// The page has nothing to scroll in the browser's sense. The wheel, a finger or the keys move
 		// "goal", so it can go on forever in both directions.
 		function onWheel(e: WheelEvent) {
-			if (menuOpen || e.ctrlKey) return;
+			if (menuOpen || popup >= 0 || e.ctrlKey) return;
 			e.preventDefault();
 			let d = e.deltaY;
 			if (e.deltaMode === 1) d *= 16; // lines
@@ -201,13 +254,14 @@
 		let lastTime = 0;
 		let speed = 0;
 		function onTouchStart(e: TouchEvent) {
+			if (popup >= 0) return;
 			lastY = e.touches[0].clientY;
 			lastTime = e.timeStamp;
 			speed = 0;
 			goal = pos;
 		}
 		function onTouchMove(e: TouchEvent) {
-			if (lastY === null || menuOpen) return;
+			if (lastY === null || menuOpen || popup >= 0) return;
 			e.preventDefault();
 			const y = e.touches[0].clientY;
 			goal += (lastY - y) * 2;
@@ -216,13 +270,13 @@
 			lastTime = e.timeStamp;
 		}
 		function onTouchEnd(e: TouchEvent) {
-			if (e.touches.length) return;
+			if (e.touches.length || popup >= 0) return void (lastY = null);
 			// Glide on after a swipe, but not if the finger had come to rest first
 			if (lastY !== null && !menuOpen && e.timeStamp - lastTime < 60) goal += Math.max(-4, Math.min(4, speed)) * 420;
 			lastY = null;
 		}
 		function onKey(e: KeyboardEvent) {
-			if (menuOpen || e.target instanceof HTMLInputElement) return;
+			if (menuOpen || popup >= 0 || e.target instanceof HTMLInputElement) return;
 			const step = { ArrowDown: 0.25, ArrowUp: -0.25, PageDown: 0.9, PageUp: -0.9 }[e.key];
 			if (!step) return;
 			e.preventDefault();
@@ -234,6 +288,11 @@
 		function onDown(e: PointerEvent) {
 			if (e.button || !e.isPrimary || menuOpen) return;
 			smeared = false;
+			if (popup >= 0) {
+				// Only a print, and only while the piece is alone on the screen
+				if (opened === 1 && (popupScroller?.scrollTop ?? 0) < 8) brush?.press(e.clientX, e.clientY, stage.width, stage.height, true, coloursAt);
+				return;
+			}
 			pressed = { x: e.clientX, y: e.clientY };
 			brush?.press(e.clientX, e.clientY, stage.width, stage.height, !!(e.target as Element).closest?.('.links a, .bar a, .bar button'), coloursAt);
 		}
@@ -293,13 +352,13 @@
 </script>
 
 <svelte:head>
-	<title>STUDIO DROPTAIL</title>
+	{#if popup < 0}<title>STUDIO DROPTAIL</title>{/if}
 </svelte:head>
 
-<div class="page home-scene" class:leaving class:menu-open={menuOpen}>
+<div class="page home-scene" class:leaving class:menu-open={menuOpen} class:piece-open={piece >= 0}>
 	<h1 class="unseen">Studio Droptail</h1>
 
-	<div class="pieces sdt-rise">
+	<div class="pieces sdt-rise" inert={popup >= 0}>
 		<div class="line" bind:this={line}></div>
 		<canvas class="cards" bind:this={cardCanvas} aria-hidden="true"></canvas>
 		<div class="links" class:at-row={atRow} class:plain={noGl}>
@@ -308,7 +367,12 @@
 					href={card.href}
 					bind:this={links[i]}
 					draggable="false"
-					onpointerenter={(e) => e.pointerType === 'mouse' && (hovered = i)}
+					data-sveltekit-preload-data={card.soon ? 'off' : undefined}
+					onclick={(e) => openPiece(e, i)}
+					onpointerenter={(e) => {
+						if (e.pointerType === 'mouse') hovered = i;
+						if (!card.soon) loadPiece(card.href).catch(() => {});
+					}}
 					onpointerleave={() => (hovered = -1)}
 				>
 					{#if noGl}<img src={card.src} alt="" />{/if}
@@ -318,13 +382,13 @@
 		</div>
 	</div>
 
-	<div class="header">
+	<div class="header" inert={popup >= 0}>
 		<button tabindex="0" onclick={openAbout} onpointermove={(e) => (e.currentTarget.style.cursor = onLetters(e) ? 'pointer' : 'default')} aria-label="About Studio Droptail">
 			<img class="sdt-big-logo" bind:this={logo} src={homeLogo} width="1536" height="503" alt="Studio Droptail" loading="eager" draggable="false" />
 		</button>
 	</div>
 
-	<nav class="bar" bind:this={nav} aria-label="Main">
+	<nav class="bar" bind:this={nav} aria-label="Main" inert={popup >= 0}>
 		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg>Sound</button>
 		<span class="what">Collectible Craft &amp; Design</span>
 		<span class="pages" bind:this={pages}>
@@ -337,6 +401,22 @@
 	</nav>
 
 	<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
+
+	{#if popup >= 0}
+		{#key popup}
+			{@const card = homeCards[popup]}
+			<PiecePopup
+				label={card.label}
+				href={card.href}
+				hasPage={!card.soon}
+				thread={card.thread}
+				open={piece >= 0}
+				start={popupStart}
+				onclose={closePiece}
+				bind:scroller={popupScroller}
+			/>
+		{/key}
+	{/if}
 
 	{#if homeSound}<audio bind:this={audio} src={homeSound} loop preload="none"></audio>{/if}
 
@@ -402,6 +482,18 @@
 	}
 	.leaving :is(.pieces, .bar) {
 		opacity: 0;
+	}
+
+	/* So does everything around a piece that opens */
+	.header,
+	.line {
+		transition: opacity 0.4s ease;
+	}
+	.piece-open :is(.header, .bar, .line, .name) {
+		opacity: 0;
+	}
+	.piece-open .menu-tools {
+		display: none;
 	}
 
 	.pieces {
