@@ -7,7 +7,7 @@
 	import { homeCards, homeLogo, homeSound } from '$lib/data/home';
 	import { boxOf, createCards } from '$lib/home/cards';
 	import { createBrush, toRgb } from '$lib/home/brush';
-	import { SCREENS, cardsAt, navAt, rowMetrics, type Stage } from '$lib/home/path';
+	import { SCREENS, cardsAt, navAt, pagesAt, rowMetrics, type Stage } from '$lib/home/path';
 
 	let menuOpen = $state(false);
 	let leaving = $state(false);
@@ -19,6 +19,9 @@
 	let cardCanvas: HTMLCanvasElement;
 	let logo: HTMLImageElement;
 	let nav: HTMLElement;
+	let pages: HTMLElement;
+	let contact: HTMLElement;
+	let atTop = $state(false); // the text line has arrived at the top, which is when Contact joins it
 	let line: HTMLElement;
 	let audio: HTMLAudioElement | undefined = $state();
 	const links: HTMLAnchorElement[] = $state([]);
@@ -173,8 +176,13 @@
 				const top = stage.phone ? 44 : 14;
 				nav.style.setProperty('--up', String(up));
 				nav.style.transform = `translateY(${from + (top - from) * up}px)`;
+				atTop = up > 0.985;
+				if (!stage.phone) {
+					const room = contact.offsetLeft - stage.width / 35 - pages.offsetLeft - pages.offsetWidth;
+					pages.style.transform = `translateX(${Math.max(0, room) * pagesAt(p)}px)`;
+				}
 				line.style.transform = `translateY(${from - 14 + (stage.logoTop * 0.53 - from + 14) * up}px)`;
-				words = [words[0], ...[...nav.children].map((e) => e.getBoundingClientRect())];
+				words = [words[0], ...[...nav.children].filter((e) => atTop || e !== contact).map((e) => e.getBoundingClientRect())];
 			}
 			brush?.draw(now, ms, stage.width, stage.height, cardCanvas, coloursAt);
 		}
@@ -319,12 +327,13 @@
 	<nav class="bar" bind:this={nav} aria-label="Main">
 		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg>Sound</button>
 		<span class="what">Collectible Craft &amp; Design</span>
-		<span class="pages">
+		<span class="pages" bind:this={pages}>
 			<a href="/about">About</a>
 			<button onclick={() => (menuOpen = true)}>Menu</button>
 			<!-- Not made yet: opens the "not yet" (404) page -->
 			<a href="/order">Order</a>
 		</span>
+		<a class="contact" class:on={atTop} bind:this={contact} href="mailto:info@studiodroptail.com">Contact<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.3 8.7 8.7 1.3M2.8 1.3h5.9v5.9" /></svg></a>
 	</nav>
 
 	<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
@@ -521,14 +530,73 @@
 		background: none;
 		border: none;
 		cursor: pointer;
-		transition: opacity 0.2s;
 	}
-	.bar :is(a, button):hover {
-		opacity: 0.55;
+	/* Pointed at: a line draws in under the word from left to right, and back out again, as on Dirty Hands */
+	.pages :is(a, button) {
+		position: relative;
+	}
+	.pages :is(a, button)::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 -0.12em;
+		height: 1px;
+		background: currentColor;
+		transform: scaleX(0);
+		transform-origin: 0 50%;
+		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.pages :is(a, button):is(:hover, :focus-visible)::after {
+		transform: none;
+	}
+	/* Contact rises into the right corner once the line is at the top */
+	.bar .contact {
+		right: 1.42vw;
+		opacity: 0;
+		visibility: hidden;
+		translate: 0 0.6em;
+		transition:
+			opacity 0.2s ease-out,
+			visibility 0.2s,
+			translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.bar .contact.on {
+		opacity: 1;
+		visibility: visible;
+		translate: 0 0;
+	}
+	.contact svg {
+		width: 0.56em;
+		height: 0.56em;
+		margin-left: 0.25em;
+		vertical-align: 0.14em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.2;
+		overflow: visible;
+	}
+	/* Its arrow flies off to the top right, and a new one follows from the bottom left */
+	.contact:hover svg {
+		animation: arrow-off 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+	@keyframes arrow-off {
+		42% {
+			transform: translate(120%, -120%);
+			opacity: 0;
+		}
+		43% {
+			transform: translate(-120%, 120%);
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.contact:hover svg {
+			animation: none;
+		}
 	}
 	.sound {
 		left: 1.42vw;
 		opacity: 0.5;
+		transition: opacity 0.2s;
 	}
 	.sound.on {
 		opacity: 1;
@@ -556,12 +624,10 @@
 	.what {
 		left: 43.9vw;
 	}
-	/* As the line reaches the top, the pages move to the right edge */
 	.pages {
 		display: flex;
 		gap: 0.857vw;
-		left: calc(67.2vw + var(--up, 0) * 31.38vw);
-		transform: translateX(calc(var(--up, 0) * -100%));
+		left: 67.2vw;
 	}
 
 	.menu-tools {
@@ -603,7 +669,8 @@
 			right: 16px;
 			opacity: calc(1 - var(--up, 0) * 3); /* makes way for the Menu button */
 		}
-		.pages {
+		.pages,
+		.contact {
 			display: none;
 		}
 	}

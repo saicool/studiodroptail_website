@@ -48,6 +48,11 @@ export function navAt(p: number) {
 	return smooth(0.01, 0.18, p) * (1 - smooth(0.926, 0.998, p));
 }
 
+/** Once the text line is at the top, the pages move along it towards Contact (0 to 1) */
+export function pagesAt(p: number) {
+	return smooth(0.18, 0.27, p) * (1 - smooth(0.85, 0.926, p));
+}
+
 export function rowMetrics(s: Stage) {
 	const edge = s.phone ? 16 : Math.max(16, s.width * 0.0142);
 	const top = s.phone ? 92 : edge; // under the Menu button
