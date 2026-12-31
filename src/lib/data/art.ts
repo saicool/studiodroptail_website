@@ -36,8 +36,8 @@ export const art: Product[] = [
 	{
 		// Folder "002 Ethereal Ardhanarishvara Bronze Casting Idol _ Swadesh"
 		number: '002',
-		name: '#002 Ardha Intero',
-		technicalSheet: '/tech-sheets/Studio-Droptail-art-002-ardha-intero-tech-sheet.pdf',
+		name: '#002 Ardhanarishvara',
+		technicalSheet: '/tech-sheets/Studio-Droptail-art-002-ardhanarishvara-tech-sheet.pdf',
 		designer: '',
 		// Grid card: front view trimmed close, then the face on hover
 		image: '/products/art/002-thumb.webp',
@@ -50,7 +50,7 @@ export const art: Product[] = [
 			'/products/art/002-5.webp'
 		],
 		description:
-			'One figure, two natures. Ardhanarishvara, the form in which Shiva and Parvati share a single body, stands a metre tall in bronze. On one side, a broad shoulder and a raised axe. On the other, a curved hip, a fuller line and a hand lifted as if mid-gesture. The weight rests on one leg, the body sways, and the two halves meet without a seam. Ardha is Sanskrit for half, intero Italian for whole.',
+			'One figure, two natures. Ardhanarishvara, the form in which Shiva and Parvati share a single body, stands a metre tall in bronze. On one side, a broad shoulder and a raised axe. On the other, a curved hip, a fuller line and a hand lifted as if mid-gesture. The weight rests on one leg, the body sways, and the two halves meet without a seam. The name means the lord who is half woman.',
 		artForm: 'Sculpture',
 		size: ['L: 44 x W: 36.5 x H: 100 cm', 'L: 17.3 x W: 14.4 x H: 39.4’’'],
 		material: 'Cast bronze',
