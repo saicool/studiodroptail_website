@@ -95,6 +95,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 	const crisp = gl.getExtension('EXT_texture_filter_anisotropic');
 	const photos = sources.map((src) => {
 		const photo = { texture: gl.createTexture()!, shown: atOnce ? 1 : 0, ready: false };
+		if (!src) return photo; // to be filled by film()
 		const img = new Image();
 		img.src = src;
 		img.decode().then(() => {
@@ -119,8 +120,26 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 		return photo;
 	});
 
+	let still: HTMLCanvasElement | undefined;
 	return {
 		ready: (i: number) => photos[i].ready,
+		/** Puts the current picture of a video in place i */
+		film(i: number, video: HTMLVideoElement) {
+			if (!still) {
+				still = document.createElement('canvas');
+				still.width = 512;
+				still.height = 1024;
+			}
+			still.getContext('2d')!.drawImage(video, 0, 0, 512, 1024);
+			gl.bindTexture(gl.TEXTURE_2D, photos[i].texture);
+			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, still);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			photos[i].ready = true;
+		},
 		/** Draws one frame. Returns true while a photo is still fading in. */
 		draw(cards: Drawn[], stage: Stage, ms: number) {
 			const ratio = Math.min(2, window.devicePixelRatio || 1);

@@ -19,7 +19,7 @@ export type Piece = { src: string; shape: number; beside?: { left: number; right
 const PLACES = [1, -1, 2, -2];
 
 export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery: string[]) {
-	// A video shows its still picture
+	// A video has its first picture as a still
 	const photos = gallery.map((src) => {
 		const [w, h] = photoSizes[src] ?? [720, 1280];
 		return { src: src.replace(/\.mp4$/, '.webp'), shape: h / w };
@@ -34,7 +34,18 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 	const photoIn = (slot: number) => ((slot % n) + n) % n;
 	const photoAt = (place: number) => photoIn(slotOf(place));
 
-	const cards = createCards(canvas, [piece.src, ...photos.map((p) => p.src)], () => {}, true);
+	// In a set of three a video plays, silently, over its still
+	const films = places
+		.filter((place) => three && gallery[photoAt(place)].endsWith('.mp4'))
+		.map((place, i) => {
+			const video = document.createElement('video');
+			video.muted = video.loop = video.playsInline = true;
+			video.preload = 'auto';
+			video.src = gallery[photoAt(place)];
+			return { place, video, photo: 1 + n + i, shows: -1 };
+		});
+
+	const cards = createCards(canvas, [piece.src, ...photos.map((p) => p.src), ...films.map(() => '')], () => {}, true);
 	if (!cards) return null;
 
 	const opened = places.map(() => 0);
@@ -182,7 +193,25 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 				if (!open) opened[i] = Math.max(0, opened[i] - (calm ? 1 : ms / 300));
 				if (!opened[i]) return;
 				const { card, t } = travel(place);
-				list.push({ ...card, z: -Math.abs(place), photo, tint: tint(t), slit: Math.max(smooth(0, 1, opened[i]), open ? t : 0) });
+				const drawn: Drawn = { ...card, z: -Math.abs(place), photo, tint: tint(t), slit: Math.max(smooth(0, 1, opened[i]), open ? t : 0) };
+				list.push(drawn);
+
+				const film = films.find((f) => f.place === place);
+				if (!film || calm) return;
+				const { video } = film;
+				if (video.paused) video.play().catch(() => {}); // where the browser won't play it, the still stays
+				if (video.readyState >= 2 && !video.seeking && video.currentTime !== film.shows) {
+					film.shows = video.currentTime;
+					cards.film(film.photo, video);
+				}
+				if (!cards.ready(film.photo)) return;
+				// Its last moments melt into its first picture, so that it starts again without a jump
+				const left = video.duration - film.shows;
+				list.push({ ...drawn, z: drawn.z + 0.01, photo: film.photo, tint: 0, opacity: card.opacity * mix(smooth(0, 0.8, left), 1, t) });
+				// The video in the gallery runs along, so that nothing jumps when it takes over
+				const real = flying && slots?.get(slotOf(place));
+				if (real instanceof HTMLVideoElement && real.readyState && !real.seeking && Math.abs(real.currentTime - video.currentTime) > 0.15)
+					real.currentTime = video.currentTime;
 			});
 
 			const carrying = flying && cards.ready(0) && cards.ready(1);
@@ -198,6 +227,17 @@ export function createPhotoRow(canvas: HTMLCanvasElement, piece: Piece, gallery:
 			blank = !list.length;
 			return { carrying, busy: !open && (flying || opened.some((v) => v > 0.35)) };
 		},
-		destroy: cards.destroy
+		/** While the real gallery is there, the videos here don't need to run */
+		rest() {
+			for (const { video } of films) if (!video.paused) video.pause();
+		},
+		destroy() {
+			for (const { video } of films) {
+				video.pause();
+				video.removeAttribute('src');
+				video.load();
+			}
+			cards.destroy();
+		}
 	};
 }

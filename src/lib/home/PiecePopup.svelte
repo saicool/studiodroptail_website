@@ -197,6 +197,7 @@
 			last = now;
 			art.style.display = landed ? 'none' : '';
 			if (landed) {
+				row?.rest();
 				if (carries) carries = false;
 				if (busy) busy = false;
 				return;

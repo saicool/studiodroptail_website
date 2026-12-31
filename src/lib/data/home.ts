@@ -7,7 +7,7 @@
 // "match" says where the piece is on its card and on the first photo of its page (left, top, right, bottom,
 // from 0 to 1), so that the one can turn into the other without a jump.
 // "beside" picks the photos of its page (counted from 1) that stand left and right of the opened piece, as
-// a calm set of three. Without it, all its photos stand around it in a curved row.
+// a calm set of three; a video among them plays silently. Without it, all its photos stand around it in a curved row.
 export const homeCards = [
 	{
 		src: '/home/cards/01.webp',
