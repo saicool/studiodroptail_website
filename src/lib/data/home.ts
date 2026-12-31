@@ -4,11 +4,14 @@
 // "shape" is height / width of the card. "colours" are the piece's own colours, the first two
 // the most common: the brush paints with them when it is near. "thread" is the colour of the thread
 // when the piece is opened. "soon" is a piece whose page isn't made yet.
+// "match" says where the piece is on its card and on the first photo of its page (left, top, right, bottom,
+// from 0 to 1), so that the one can turn into the other without a jump.
 export const homeCards = [
 	{
 		src: '/home/cards/01.webp',
 		shape: 1.25,
 		label: 'Metamorphosis',
+		match: { card: [0.286, 0.151, 0.713, 0.848], photo: [0.172, 0.056, 0.807, 0.95] },
 		href: '/artisanal-rugs/006-metamorphosis',
 		thread: '#a3271a',
 		colours: ['#a3271a', '#5f78b0', '#d2a03e', '#34466f']
@@ -17,6 +20,7 @@ export const homeCards = [
 		src: '/home/cards/02.webp',
 		shape: 1,
 		label: 'Nomadic Threads',
+		match: { card: [0.24, 0.101, 0.76, 0.899], photo: [0.044, 0.054, 0.95, 0.979] },
 		href: '/artisanal-rugs/040-nomadic-threads',
 		thread: '#8f6a43',
 		colours: ['#8f6a43', '#a8845a', '#6d4a2a', '#bb9a74']
@@ -25,6 +29,7 @@ export const homeCards = [
 		src: '/home/cards/03.webp',
 		shape: 1.25,
 		label: 'Afterglow',
+		match: { card: [0.18, 0.185, 0.82, 0.814], photo: [0, 0, 1, 1] },
 		href: '/artisanal-rugs/016-afterglow',
 		thread: '#c4795a',
 		colours: ['#dba889', '#d3b394', '#c4795a', '#ecd3bb']
@@ -56,6 +61,9 @@ export const homeCards = [
 		colours: ['#9a9795', '#cfcccb', '#5e5b59', '#b5b2b0']
 	}
 ];
+
+/** Opening a product shows its photos in a curved row around it. false: only the piece itself. */
+export const photoRow = true;
 
 /** The sound file for the "Sound" button, e.g. '/home/sound.mp3'. Empty until the sound is ready. */
 export const homeSound = '';

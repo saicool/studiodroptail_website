@@ -7,7 +7,7 @@
 	import { preloadData } from '$app/navigation';
 	import type { Component } from 'svelte';
 
-	type Loaded = { Page: Component<any>; data: any; meta: string };
+	type Loaded = { gallery: string[];  Page: Component<any>; data: any; meta: string };
 	const loads = new Map<string, Promise<Loaded | null>>();
 
 	// The ×: two hand-made stitches, as on the studio's own labels. Each arches upwards, is thin where it
@@ -51,9 +51,12 @@
 			]).then(([result, module]) => {
 				if (result.type !== 'loaded' || result.status !== 200) return null;
 				const product = result.data.product;
+				const gallery: string[] = product?.gallery ?? [product?.image, product?.hoverImage].filter(Boolean);
+				for (const src of gallery) new Image().src = src.replace(/\.mp4$/, '.webp'); // ready for the row
 				return {
 					Page: module.default as Component<any>,
 					data: result.data,
+					gallery,
 					meta: product ? [product.designer, product.artForm].filter(Boolean).join(', ') : ''
 				};
 			});
@@ -67,11 +70,15 @@
 <script lang="ts">
 	import { flushSync, onMount } from 'svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
+	import { createPhotoRow, type Piece } from './photoRow';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
 	type Props = {
 		label: string;
 		href: string;
+		piece: Piece;
+		/** Its photos stand in a row around it */
+		inRow: boolean;
 		/** False when the piece has no page yet */
 		hasPage: boolean;
 		/** Colour of the thread */
@@ -84,8 +91,12 @@
 		scroller?: HTMLElement;
 		/** The piece's page fills the screen, and what came before it is gone */
 		landed?: boolean;
+		/** The piece is drawn in here, not on the homepage */
+		carries?: boolean;
+		/** Closing, but not yet ready for the piece to go back */
+		busy?: boolean;
 	};
-	let { label, href, hasPage, thread, open, start, onclose, scroller = $bindable(), landed = $bindable(false) }: Props = $props();
+	let { label, href, piece: card, inRow, hasPage, thread, open, start, onclose, scroller = $bindable(), landed = $bindable(false), carries = $bindable(false), busy = $bindable(false) }: Props = $props();
 
 	/** How far to scroll, in screens, before the visitor counts as staying */
 	const STAY = 0.38;
@@ -95,6 +106,9 @@
 	let staying = $state(false);
 	let mouse = $state(false); // a real mouse, which gets the "Close ×"; a finger gets it in the corner
 
+	let placed = $state(false); // the photos have reached the gallery, which now shows its own
+	let rowCanvas: HTMLCanvasElement | undefined = $state();
+	let glance: HTMLElement;
 	let more: HTMLElement | undefined = $state();
 	let art: SVGSVGElement;
 	let word: SVGGElement;
@@ -173,16 +187,31 @@
 		};
 		window.addEventListener('pointermove', move);
 
+		let row: ReturnType<typeof createPhotoRow> | undefined;
 		function draw(now: number) {
 			frame = requestAnimationFrame(draw);
 			const ms = Math.min(50, now - last);
 			last = now;
 			art.style.display = landed ? 'none' : '';
-			if (landed) return;
+			if (landed) {
+				if (carries) carries = false;
+				if (busy) busy = false;
+				return;
+			}
 			const after = (time: number) => (calm ? 1 : 1 - Math.exp(-ms / time));
 			const width = window.innerWidth;
 			const height = scroller?.clientHeight ?? 1;
 			const scrolled = scroller?.scrollTop ?? 0;
+
+			// The photos around the piece, once the page and its list of photos are here
+			if (inRow && piece && rowCanvas && scroller) {
+				if (row === undefined) row = createPhotoRow(rowCanvas, card, piece.gallery);
+				const stage = { width, height, logoTop: 0, phone: width <= 900 };
+				const state = row?.draw(ms, stage, open, Math.min(1, scrolled / height), scroller, calm);
+				placed = !row || (open && scrolled > height - 1.5);
+				if (state && state.carrying !== carries) carries = state.carrying;
+				if (state && state.busy !== busy) busy = state.busy;
+			}
 
 			hand.x += (at.x - hand.x) * after(45);
 			hand.y += (at.y - hand.y) * after(45);
@@ -193,6 +222,7 @@
 			if (pulled < 0.002) pulled = 0;
 			shown += ((open ? 1 : 0) - shown) * after(open ? 130 : 60);
 
+			glance.style.setProperty('--gone', String(part(pulled, 0, 0.45)));
 			more?.style.setProperty('--gone', String(part(pulled, 0, 0.3)));
 			art.style.opacity = open ? '1' : String(shown);
 			const x = hand.x, y = hand.y;
@@ -233,6 +263,7 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			clearTimeout(rest);
+			row?.destroy();
 			window.removeEventListener('pointermove', move);
 			before?.focus?.({ preventScroll: true });
 		};
@@ -246,7 +277,7 @@
 </svelte:head>
 
 <!-- White + "difference", like the homepage's logo: black on white, and readable over the piece -->
-<div class="glance" class:open>
+<div class="glance" class:open class:landed class:above={inRow} bind:this={glance}>
 	<h2 aria-label={label}>{#each label.split(' ') as w, i}<span class="mask"><span style:--i={i}>{w}</span></span>{' '}{/each}</h2>
 	{#if piece?.meta}<p>{piece.meta}</p>{/if}
 	{#if !hasPage || failed}<p>Still on the workbench. This page, not yet.</p>{/if}
@@ -258,6 +289,8 @@
 	class:open
 	class:staying={staying || landed}
 	class:landed
+	class:in-row={inRow}
+	class:placed={placed || landed}
 	class:mouse
 	role="dialog"
 	aria-modal="true"
@@ -273,7 +306,7 @@
 >
 	<div class="first">
 		<button class="corner" onclick={onclose}>Close <svg viewBox="-11 -11 22 22" aria-hidden="true"><path d={whole} /></svg></button>
-		{#if piece}<span class="more" aria-hidden="true" bind:this={more}>Scroll to stay<i></i></span>{/if}
+		{#if piece}<span class="more" aria-hidden="true" bind:this={more}>Scroll to explore<i></i></span>{/if}
 	</div>
 	{#if piece}
 		<div class="sheet">
@@ -283,6 +316,8 @@
 		</div>
 	{/if}
 </div>
+
+{#if inRow}<canvas class="row" class:hidden={placed || landed} bind:this={rowCanvas} aria-hidden="true"></canvas>{/if}
 
 <svg class="art" bind:this={art} style:--thread={thread} aria-hidden="true">
 	<!-- Each thread is drawn with a white rim that keeps it visible on any photo, and with its twist -->
@@ -309,7 +344,33 @@
 		transition: opacity 0.25s;
 	}
 	.glance.open {
-		opacity: 1;
+		opacity: calc(1 - var(--gone, 0));
+	}
+	/* Over the row of photos, which is itself over the rising page */
+	.glance.above {
+		z-index: 4;
+	}
+	.glance.landed {
+		visibility: hidden;
+	}
+	.row {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+	.row.hidden {
+		visibility: hidden;
+	}
+	/* The gallery's own photos wait until the ones from the row have arrived in their places */
+	.in-row :global(.gallery) {
+		animation: none !important;
+		opacity: 1 !important;
+	}
+	.in-row:not(.placed) :global(.gallery .swiper-slide) {
+		opacity: 0;
 	}
 	h2 {
 		position: absolute;

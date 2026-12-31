@@ -28,10 +28,12 @@ const fragment = `
 precision mediump float;
 varying vec2 uv;
 uniform sampler2D photo;
-uniform float light, card, opacity;
+uniform float light, card, opacity, slit;
+uniform vec4 part; // the part of the picture that shows: left, top, width, height
 uniform vec3 paper;
 void main() {
-	vec4 t = texture2D(photo, uv); // colours already multiplied by alpha
+	if (abs(uv.y - .5) > slit * .5) discard; // opening like a blind, from the middle
+	vec4 t = texture2D(photo, uv * part.zw + part.xy); // colours already multiplied by alpha
 	float a = max(t.a, card) * opacity;
 	if (a < .01) discard;
 	vec3 c = t.rgb + paper * (1. - t.a) * card;
@@ -40,7 +42,16 @@ void main() {
 
 const COLUMNS = 24;
 
-export function createCards(canvas: HTMLCanvasElement, sources: string[], onload: () => void) {
+export type Drawn = Card & {
+	/** Which picture; without it, the one at the same place in the list */
+	photo?: number;
+	/** How far it has opened from its middle line, 0 to 1 */
+	slit?: number;
+	/** The part of the picture that shows: left, top, width, height, from 0 to 1. Beyond the edges it is empty. */
+	part?: [number, number, number, number];
+};
+
+export function createCards(canvas: HTMLCanvasElement, sources: string[], onload: () => void, atOnce = false) {
 	// preserveDrawingBuffer: the brush reads this picture, also in frames where nothing here moved
 	const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
 	if (!gl) return null;
@@ -61,7 +72,8 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 	const u = (name: string) => gl.getUniformLocation(program, name);
 	const at = {
 		place: u('place'), size: u('size'), screen: u('screen'), bend: u('bend'), near: u('near'), zoom: u('zoom'),
-		light: u('light'), card: u('card'), opacity: u('opacity'), paper: u('paper')
+		light: u('light'), card: u('card'), opacity: u('opacity'), paper: u('paper'),
+		slit: u('slit'), part: u('part')
 	};
 
 	const strip: number[] = [];
@@ -79,7 +91,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 	let gone = false;
 	const crisp = gl.getExtension('EXT_texture_filter_anisotropic');
 	const photos = sources.map((src) => {
-		const photo = { texture: gl.createTexture()!, shown: 0, ready: false };
+		const photo = { texture: gl.createTexture()!, shown: atOnce ? 1 : 0, ready: false };
 		const img = new Image();
 		img.src = src;
 		img.decode().then(() => {
@@ -105,8 +117,9 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 	});
 
 	return {
+		ready: (i: number) => photos[i].ready,
 		/** Draws one frame. Returns true while a photo is still fading in. */
-		draw(cards: Card[], stage: Stage, ms: number) {
+		draw(cards: Drawn[], stage: Stage, ms: number) {
 			const ratio = Math.min(2, window.devicePixelRatio || 1);
 			const w = Math.round(stage.width * ratio);
 			const h = Math.round(stage.height * ratio);
@@ -121,7 +134,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 			let fading = false;
 			const order = cards.map((c, i) => ({ c, i })).sort((a, b) => a.c.z - b.c.z);
 			for (const { c, i } of order) {
-				const photo = photos[i];
+				const photo = photos[c.photo ?? i];
 				if (!photo.ready || c.opacity <= 0) continue;
 				if (photo.shown < 1) {
 					photo.shown = Math.min(1, photo.shown + ms / 500);
@@ -135,6 +148,8 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 				gl.uniform1f(at.bend, c.bend);
 				gl.uniform1f(at.light, c.light);
 				gl.uniform1f(at.card, c.card);
+				gl.uniform1f(at.slit, c.slit ?? 1);
+				gl.uniform4fv(at.part, c.part ?? [0, 0, 1, 1]);
 				gl.uniform1f(at.opacity, c.opacity * photo.shown);
 				gl.drawArrays(gl.TRIANGLE_STRIP, 0, strip.length / 2);
 			}

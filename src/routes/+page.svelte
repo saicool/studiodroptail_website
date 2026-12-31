@@ -6,11 +6,11 @@
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
 	import MenuButton from '$lib/components/MenuButton.svelte';
-	import { homeCards, homeLogo, homeSound } from '$lib/data/home';
+	import { homeCards, homeLogo, homeSound, photoRow } from '$lib/data/home';
 	import PiecePopup, { loadPiece } from '$lib/home/PiecePopup.svelte';
 	import { boxOf, createCards } from '$lib/home/cards';
 	import { createBrush, toRgb } from '$lib/home/brush';
-	import { SCREENS, cardsAt, navAt, openCard, pagesAt, rowMetrics, type Stage } from '$lib/home/path';
+	import { SCREENS, cardsAt, frontCard, navAt, openCard, pagesAt, rowMetrics, type Stage } from '$lib/home/path';
 
 	let menuOpen = $state(false);
 	let leaving = $state(false);
@@ -40,6 +40,9 @@
 	$effect(() => {
 		if (piece >= 0) popup = piece;
 	});
+	let popupCarries = $state(false); // the popup draws the piece now, on its way to the gallery
+	let popupBusy = $state(false); // the popup still has photos to put away before the piece goes back
+	const inRow = (i: number) => photoRow && homeCards[i].href.split('/').length > 2; // products, not collections
 	function openPiece(e: MouseEvent, i: number) {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab
 		e.preventDefault();
@@ -132,6 +135,7 @@
 		let goal = 0; // where the visitor has scrolled to, in px; it never ends, the page loops
 		let pos = 0; // what is on the screen, gliding after it
 		let changed = true;
+		let carried = false;
 		let opened = 0; // how far the clicked piece has come forward, 0 to 1
 		let frame = 0;
 		let last = performance.now();
@@ -185,13 +189,18 @@
 			if (menuOpen) return;
 
 			const wanted = piece >= 0 ? 1 : 0;
-			if (opened !== wanted) {
+			if (opened !== wanted && (wanted || !popupBusy)) {
 				const step = calm ? 1 : ms / (wanted ? 1000 : 750);
 				opened = wanted ? Math.min(1, opened + step) : Math.max(0, opened - step);
 				if (!opened) {
 					popup = -1;
-					popupLanded = false;
+					popupLanded = popupCarries = popupBusy = false;
 				}
+				changed = true;
+			}
+
+			if (popupCarries !== carried) {
+				carried = popupCarries;
 				changed = true;
 			}
 
@@ -213,7 +222,10 @@
 				const p = (((pos / total) % 1) + 1) % 1;
 				atRow = p < 0.03 || p > 0.997;
 				let list = cardsAt(p, stage, shapes);
-				if (opened && popup >= 0) list = openCard(list, popup, opened, stage, shapes[popup]);
+				if (opened && popup >= 0) {
+					const front = frontCard(stage, shapes[popup], inRow(popup));
+					list = openCard(list, popup, opened, carried ? { ...front, opacity: 0 } : front);
+				}
 				list.forEach((c, i) => {
 					c.bend += (curve[i] * 1.1) / c.width;
 					const box = (boxes[i] = boxOf(c, stage));
@@ -360,7 +372,7 @@
 	{#if popup < 0}<title>STUDIO DROPTAIL</title>{/if}
 </svelte:head>
 
-<div class="page home-scene" class:leaving class:menu-open={menuOpen} class:piece-open={piece >= 0}>
+<div class="page home-scene" class:leaving class:menu-open={menuOpen} class:piece-open={piece >= 0 || popupBusy}>
 	<h1 class="unseen">Studio Droptail</h1>
 
 	<div class="pieces sdt-rise" inert={popup >= 0}>
@@ -413,6 +425,8 @@
 			<PiecePopup
 				label={card.label}
 				href={card.href}
+				piece={card}
+				inRow={inRow(popup)}
 				hasPage={!card.soon}
 				thread={card.thread}
 				open={piece >= 0}
@@ -420,6 +434,8 @@
 				onclose={closePiece}
 				bind:scroller={popupScroller}
 				bind:landed={popupLanded}
+				bind:carries={popupCarries}
+				bind:busy={popupBusy}
 			/>
 		{/key}
 	{/if}

@@ -130,24 +130,32 @@ export function cardsAt(p: number, s: Stage, shapes: number[]): Card[] {
 	});
 }
 
+/** An opened piece, standing in the middle. inRow: with its photos around it, so a little smaller. */
+export function frontCard(s: Stage, shape: number, inRow: boolean): Card {
+	const height = inRow
+		? Math.min(s.height * (s.phone ? 0.5 : 0.56), s.width * (s.phone ? 0.62 : 0.27) * shape)
+		: Math.min(s.height * (s.phone ? 0.56 : 0.68), s.width * (s.phone ? 0.78 : 0.42) * shape);
+	const y = s.height * (s.phone ? 0.49 : inRow ? 0.5 : 0.51);
+	return { x: s.width / 2, y, z: 0, width: height / shape, height, turn: 0, bend: 0, light: 1, card: 1, opacity: 1 };
+}
+
 /** Opens one piece: it comes to the middle, flat and large, while the others fade. open: 0 to 1. */
-export function openCard(cards: Card[], which: number, open: number, s: Stage, shape: number): Card[] {
+export function openCard(cards: Card[], which: number, open: number, front: Card): Card[] {
 	const t = smooth(0, 1, open);
-	const height = Math.min(s.height * (s.phone ? 0.56 : 0.68), s.width * (s.phone ? 0.78 : 0.42) * shape);
 	return cards.map((c, i) => {
 		if (i !== which) return { ...c, opacity: c.opacity * clamp(1 - open * 2.4) };
 		return {
-			...c,
-			x: mix(c.x, s.width / 2, t),
-			y: mix(c.y, s.height * (s.phone ? 0.49 : 0.51), t),
+			x: mix(c.x, front.x, t),
+			y: mix(c.y, front.y, t),
 			z: mix(c.z, 0, t),
-			width: mix(c.width, height / shape, t),
-			height: mix(c.height, height, t),
+			width: mix(c.width, front.width, t),
+			height: mix(c.height, front.height, t),
 			turn: mix(c.turn, 0, t),
 			// It curves on the way, like a sheet that is picked up
-			bend: mix(c.bend, 0, t) + (Math.sin(t * Math.PI) * 0.9) / height,
+			bend: mix(c.bend, 0, t) + (Math.sin(t * Math.PI) * 0.9) / front.height,
 			light: mix(c.light, 1, t),
-			card: mix(c.card, 1, t)
+			card: mix(c.card, 1, t),
+			opacity: front.opacity
 		};
 	});
 }
