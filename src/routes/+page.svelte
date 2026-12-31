@@ -4,7 +4,7 @@
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
 	import MenuButton from '$lib/components/MenuButton.svelte';
-	import { homeCards, homeDetail, homeLogo, homeSound } from '$lib/data/home';
+	import { homeCards, homeLogo, homeSound } from '$lib/data/home';
 	import { boxOf, createCards } from '$lib/home/cards';
 	import { createBrush, toRgb } from '$lib/home/brush';
 	import { SCREENS, cardsAt, navAt, rowMetrics, type Stage } from '$lib/home/path';
@@ -95,7 +95,7 @@
 		let last = performance.now();
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		const cards = createCards(cardCanvas, homeCards.map((c) => c.src), homeDetail, () => (changed = true));
+		const cards = createCards(cardCanvas, homeCards.map((c) => c.src), () => (changed = true));
 		noGl = !cards;
 
 		function measure() {

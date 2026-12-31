@@ -40,7 +40,7 @@ void main() {
 
 const COLUMNS = 24;
 
-export function createCards(canvas: HTMLCanvasElement, sources: string[], detail: string, onload: () => void) {
+export function createCards(canvas: HTMLCanvasElement, sources: string[], onload: () => void) {
 	const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
 	if (!gl) return null;
 
@@ -77,7 +77,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], detail
 
 	let gone = false;
 	const crisp = gl.getExtension('EXT_texture_filter_anisotropic');
-	const photos = [...sources, detail].map((src) => {
+	const photos = sources.map((src) => {
 		const photo = { texture: gl.createTexture()!, shown: 0, ready: false };
 		const img = new Image();
 		img.src = src;
@@ -120,10 +120,10 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], detail
 			let fading = false;
 			const order = cards.map((c, i) => ({ c, i })).sort((a, b) => a.c.z - b.c.z);
 			for (const { c, i } of order) {
-				const photo = photos[c.detail ? sources.length : i];
+				const photo = photos[i];
 				if (!photo.ready || c.opacity <= 0) continue;
 				if (photo.shown < 1) {
-					photo.shown = c.detail ? 1 : Math.min(1, photo.shown + ms / 500);
+					photo.shown = Math.min(1, photo.shown + ms / 500);
 					fading = true;
 				}
 				gl.bindTexture(gl.TEXTURE_2D, photo.texture);

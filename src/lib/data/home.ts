@@ -48,9 +48,6 @@ export const homeCards = [
 	}
 ];
 
-/** Only the red wool of the first piece: what is left of it at the end of the loop */
-export const homeDetail = '/home/cards/01-red.webp';
-
 /** The sound file for the "Sound" button, e.g. '/home/sound.mp3'. Empty until the sound is ready. */
 export const homeSound = '';
 
@@ -65,5 +62,5 @@ export function preloadHome() {
 		img.src = src;
 		return img.decode().catch(() => {});
 	};
-	return (ready ??= Promise.all([homeLogo, homeDetail, ...homeCards.map((c) => c.src)].map(load)));
+	return (ready ??= Promise.all([homeLogo, ...homeCards.map((c) => c.src)].map(load)));
 }
