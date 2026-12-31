@@ -47,13 +47,14 @@ export const homeCards = [
 		colours: ['#6b5a43', '#8a7657', '#4a4033', '#5d7064']
 	},
 	{
-		src: '/home/cards/05.webp',
+		src: '/home/cards/05-dreamers.webp',
 		shape: 1.25,
-		label: 'Fine Furniture',
-		href: '/fine-furniture',
-		soon: true,
-		thread: '#1b1715',
-		colours: ['#1b1715', '#2e2926', '#0f0c0b', '#4a423c']
+		label: 'Dreamers',
+		beside: { left: 4, right: 3 },
+		match: { card: [0.1917, 0.0517, 0.8208, 0.9208], photo: [0, 0, 1, 1] },
+		href: '/artisanal-rugs/034-dreamers',
+		thread: '#c22f7c',
+		colours: ['#c22f7c', '#2a2430', '#d98324', '#3f8fa3']
 	},
 	{
 		src: '/home/cards/06.webp',
