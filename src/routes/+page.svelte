@@ -30,7 +30,29 @@
 	function openAbout(e: MouseEvent) {
 		if (leaving || (e.detail && !onLetters(e))) return;
 		leaving = true;
+		growLogo(false);
 		setTimeout(() => goto('/about'), 650);
+	}
+
+	// The About page opens with this logo across the whole screen. Between the two pages it grows or
+	// shrinks into place instead of jumping.
+	function growLogo(backwards: boolean) {
+		if (matchMedia('(max-width: 900px), (prefers-reduced-motion: reduce)').matches) return;
+		const { left, top, width, height } = logoBox();
+		const scale = window.innerWidth / width;
+		const about = `translate(${-left}px, ${window.innerHeight - 46 - height * scale - top}px) scale(${scale})`;
+		logo.style.transformOrigin = '0 0';
+		logo.animate([{ transform: 'none' }, { transform: about }], {
+			duration: backwards ? 900 : 640,
+			easing: backwards ? 'cubic-bezier(0.8, 0, 0.4, 1)' : 'cubic-bezier(0.6, 0, 0.15, 1)',
+			direction: backwards ? 'reverse' : 'normal',
+			fill: backwards ? 'none' : 'forwards'
+		});
+	}
+	/** Where the logo stands, whatever its movement */
+	function logoBox() {
+		const button = logo.parentElement!;
+		return { left: button.offsetLeft, top: button.offsetTop, width: logo.offsetWidth, height: logo.offsetHeight };
 	}
 
 	let letters: CanvasRenderingContext2D | null = null;
@@ -60,7 +82,7 @@
 	onMount(() => {
 		const shapes = homeCards.map((c) => c.shape);
 		const paints = homeCards.map((c) => c.colours.map(toRgb));
-		const ink = ['#000000', '#0b0b0b', '#000000', '#1c1c1c', '#000000', '#111111'].map(toRgb);
+		const ink = ['#343233', '#4b4948', '#252425', '#5c5a58'].map(toRgb); // charcoal
 		const brush = createBrush(brushCanvas);
 		const curve = homeCards.map(() => 0); // how far each card has curved under the mouse
 		let stage: Stage = { width: 1, height: 1, logoTop: 1, phone: false };
@@ -80,11 +102,11 @@
 			const width = window.innerWidth;
 			const height = cardCanvas.clientHeight;
 			const share = pos / (stage.height * SCREENS); // stay at the same moment when the window changes
-			const big = logo.getBoundingClientRect();
+			const big = logoBox();
 			// The letters start 70px down in "Heading 1.svg", which is 1536 wide
 			stage = { width, height, logoTop: big.top + (big.width * 68) / 1536, phone: width <= 900 };
 			if (stage.height > 1 && share) goal = pos = share * stage.height * SCREENS;
-			words = [new DOMRect(big.left, stage.logoTop, big.width, big.bottom - stage.logoTop)];
+			words = [new DOMRect(big.left, stage.logoTop, big.width * 0.97, big.top + big.height - stage.logoTop)];
 			changed = true;
 		}
 
@@ -92,8 +114,8 @@
 		function coloursAt(x: number, y: number) {
 			let best = Infinity;
 			let found = ink;
-			const try_ = (b: { x: number; y: number; w: number; h: number }, colours: typeof ink) => {
-				const d = Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h));
+			const try_ = (b: { x: number; y: number; w: number; h: number }, colours: typeof ink, behind = 0) => {
+				const d = Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)) + behind;
 				if (d < best) {
 					best = d;
 					found = colours;
@@ -101,7 +123,8 @@
 			};
 			// In front first, so that where pieces overlap the visible one gives the colour
 			order.forEach((i) => try_(boxes[i], paints[i]));
-			for (const r of words) try_({ x: r.x, y: r.y, w: r.width, h: r.height }, ink);
+			// Writing has to be clearly nearer than a piece, or most of the page would paint black
+			for (const r of words) try_({ x: r.x, y: r.y, w: r.width, h: r.height }, ink, 24);
 			return found;
 		}
 		let order = homeCards.map((_, i) => i);
@@ -146,13 +169,12 @@
 
 				const up = navAt(p);
 				const row = rowMetrics(stage);
-				const from = Math.min(stage.logoTop - 26, Math.max(row.bottom + 48, stage.logoTop - 58));
+				const from = stage.phone ? stage.logoTop - 34 : Math.min(stage.logoTop - 34, (row.bottom + stage.logoTop) / 2 + 14);
 				const top = stage.phone ? 44 : 14;
 				nav.style.setProperty('--up', String(up));
 				nav.style.transform = `translateY(${from + (top - from) * up}px)`;
-				line.style.transform = `translateY(${from - 9 + (stage.logoTop * 0.53 - from + 9) * up}px)`;
-				if (words.length < 2) words.push(new DOMRect());
-				words[1] = new DOMRect(0, from + (top - from) * up, stage.width, 16);
+				line.style.transform = `translateY(${from - 14 + (stage.logoTop * 0.53 - from + 14) * up}px)`;
+				words = [words[0], ...[...nav.children].map((e) => e.getBoundingClientRect())];
 			}
 			brush?.draw(now, ms, stage.width, stage.height, coloursAt);
 		}
@@ -205,7 +227,7 @@
 			if (e.button || !e.isPrimary || menuOpen) return;
 			smeared = false;
 			pressed = { x: e.clientX, y: e.clientY };
-			brush?.press(e.clientX, e.clientY, stage.width, coloursAt);
+			brush?.press(e.clientX, e.clientY, stage.width, stage.height, coloursAt);
 		}
 		function onMove(e: PointerEvent) {
 			if (!pressed || !e.isPrimary) return;
@@ -225,6 +247,7 @@
 			e.stopPropagation();
 		}
 
+		if (document.documentElement.classList.contains('keep-logo')) growLogo(true);
 		measure();
 		logo.addEventListener('load', measure);
 		window.addEventListener('resize', measure);
@@ -295,7 +318,7 @@
 	</div>
 
 	<nav class="bar" bind:this={nav} aria-label="Main">
-		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><i></i>Sound</button>
+		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg>Sound</button>
 		<span class="what">Rugs, art &amp; objects made by hand</span>
 		<span class="pages">
 			<a href="/about">About</a>
@@ -367,10 +390,6 @@
 	.leaving :is(.pieces, .bar) {
 		opacity: 0;
 	}
-	:global(html:has(.page.leaving) .footer) {
-		opacity: 0;
-		transition: opacity 600ms;
-	}
 
 	.pieces {
 		position: absolute;
@@ -387,8 +406,8 @@
 	.line {
 		position: absolute;
 		top: 0;
-		left: 1.45vw;
-		right: 1.45vw;
+		left: 1.42vw;
+		right: 1.42vw;
 		height: 1px;
 		background: #e3e2e0;
 	}
@@ -416,8 +435,9 @@
 		top: 100%;
 		left: 0;
 		padding-top: 10px;
-		font-size: 13px;
-		line-height: 16px;
+		font-size: clamp(13px, 1.2vw, 18px);
+		line-height: 1.1;
+		letter-spacing: -0.015em;
 		white-space: nowrap;
 		opacity: 0;
 		transition: opacity 0.3s ease;
@@ -443,8 +463,10 @@
 		z-index: 2;
 		display: flex;
 		align-items: flex-end;
-		justify-content: center;
-		padding-bottom: 46px; /* right above the footer */
+		/* Its letters start at the photos' left edge and end the same distance from the bottom.
+		   (The file has some white around the letters: 1.6% on the left, 2.7% below.) */
+		--logo: min(72vw, 142vh);
+		padding: 0 0 calc(1.7vw - 0.027 * var(--logo)) calc(1.42vw - 0.0163 * var(--logo));
 		pointer-events: none;
 		mix-blend-mode: difference;
 	}
@@ -456,7 +478,7 @@
 		pointer-events: auto;
 	}
 	.header button img {
-		width: 100vw;
+		width: var(--logo);
 		height: auto;
 		display: block;
 	}
@@ -470,9 +492,9 @@
 		z-index: 3;
 		height: 0;
 		color: #fff;
-		font-size: 13px;
-		line-height: 16px;
-		letter-spacing: -0.005em;
+		font-size: clamp(13px, 1.2vw, 18px);
+		line-height: 1.1;
+		letter-spacing: -0.015em;
 		mix-blend-mode: difference;
 	}
 	.bar > * {
@@ -494,27 +516,31 @@
 		opacity: 0.55;
 	}
 	.sound {
-		left: 1.45vw;
+		left: 1.42vw;
 		opacity: 0.5;
 	}
 	.sound.on {
 		opacity: 1;
 	}
-	.sound i {
-		display: inline-block;
-		vertical-align: middle;
-		width: 18px;
-		height: 1px;
-		margin: -2px 8px 0 0;
-		background: currentColor;
+	/* A flat line when it is quiet, a wave when it plays */
+	.sound svg {
+		width: 1.1em;
+		height: 0.45em;
+		margin-right: 0.45em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.3;
+		overflow: visible;
 	}
-	.sound.on i {
-		animation: hum 0.9s ease-in-out infinite alternate;
+	.sound path {
+		transition: opacity 0.3s;
 	}
-	@keyframes hum {
-		from {
-			transform: scaleX(0.35);
-		}
+	.sound path + path,
+	.sound.on path:first-child {
+		opacity: 0;
+	}
+	.sound.on path + path {
+		opacity: 1;
 	}
 	.what {
 		left: 43.9vw;
@@ -526,7 +552,7 @@
 		left: calc(67.2vw + var(--up, 0) * 13vw);
 	}
 	.contact {
-		right: 1.45vw;
+		right: 1.42vw;
 		opacity: calc((var(--up, 0) - 0.7) * 3.4);
 	}
 
@@ -545,14 +571,11 @@
 		z-index: 4;
 	}
 
-	/* Phones: three rows of two, the big logo at the bottom, and the usual banner and Menu button */
+	/* Phones: two or three photos side by side, the big logo at the bottom, and the usual banner and Menu button */
 	@media (max-width: 900px) {
 		.header {
-			justify-content: flex-start;
-			padding-bottom: 20px; /* same as the logo on the About page */
-		}
-		.header button img {
-			width: min(100vw, 110vh);
+			--logo: min(100vw, 110vh);
+			padding: 0 0 20px; /* same as the logo on the About page */
 		}
 		.menu-tools {
 			display: contents;

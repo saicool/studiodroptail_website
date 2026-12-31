@@ -25,6 +25,8 @@
 	// Catalogue pages (rugs, art, products) bring their own footer from the new design
 	// The About page also brings its own (newsletter) footer
 	// Error pages (404 etc.) always use this homepage footer
+	// The homepage has no footer
+	const isHome = $derived(!page.error && page.route.id === '/');
 	const isCatalogue = $derived(
 		!page.error &&
 			((page.route.id?.startsWith('/(catalogue)') || page.route.id === '/about') ?? false)
@@ -33,7 +35,7 @@
 
 {@render children()}
 
-{#if !isCatalogue}
+{#if !isCatalogue && !isHome}
 <footer class="footer">
 	<div class="footer-left">
 		<span>Studio Droptail. VAT ID FI35616665</span>
@@ -125,16 +127,6 @@
 		opacity: 1;
 	}
 
-	/* The homepage's footer line fades in with the rest of the page */
-	:global(html:has(.home-scene)) .footer {
-		animation: reveal-fade 1s ease backwards;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		:global(html:has(.home-scene)) .footer {
-			animation: none;
-		}
-	}
-
 	/* Taps: a gentle dim under the finger instead of the browser's grey flash, and no double-tap delay */
 	:global(a, button) {
 		-webkit-tap-highlight-color: transparent;
@@ -202,9 +194,7 @@
 		.footer-right {
 			display: none;
 		}
-		/* Like delvisunlimited.it: no footer on the homepage, only photos and the big logo.
-		   The details are at the bottom of the menu instead, so they are hidden behind it too. */
-		:global(html:has(.home-scene)) .footer,
+		/* The details are at the bottom of the phone menu instead, so they are hidden behind it */
 		:global(html:has(.category-overlay)) .footer {
 			display: none;
 		}

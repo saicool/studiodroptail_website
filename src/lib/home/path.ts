@@ -51,17 +51,20 @@ export function navAt(p: number) {
 }
 
 export function rowMetrics(s: Stage) {
-	const edge = s.phone ? 16 : Math.max(16, s.width * 0.0145);
-	const columns = s.phone ? 2 : 6;
-	const rows = 6 / columns;
+	const edge = s.phone ? 16 : Math.max(16, s.width * 0.0142);
 	const top = s.phone ? 92 : edge; // under the Menu button
 	const gap = edge;
-	// Room for the name that appears on hover, and for the text line
-	const below = 74;
-	const tallest = (s.logoTop - top - below - gap * (rows - 1)) / rows;
-	const column = (s.width - edge * 2 - gap * (columns - 1)) / columns;
-	const width = Math.max(40, Math.min(column, tallest / 1.25));
-	return { edge, columns, top, gap, width, column, bottom: top + rows * width * 1.25 + gap * (rows - 1) };
+	const below = 74; // room for the name that appears on hover, and for the text line
+	const fit = (columns: number) => {
+		const rows = 6 / columns;
+		const tallest = (s.logoTop - top - below - gap * (rows - 1)) / rows;
+		const column = (s.width - edge * 2 - gap * (columns - 1)) / columns;
+		return { columns, rows, width: Math.max(40, Math.min(column, tallest / 1.25)) };
+	};
+	// Phones: two or three side by side, whichever shows them larger
+	const options = (s.phone ? [2, 3] : [6]).map(fit);
+	const { columns, rows, width } = options.sort((a, b) => b.width - a.width)[0];
+	return { edge, columns, top, gap, width, bottom: top + rows * width * 1.25 + gap * (rows - 1) };
 }
 
 export function cardsAt(p: number, s: Stage, shapes: number[]): Card[] {
