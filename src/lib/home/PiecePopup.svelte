@@ -10,6 +10,34 @@
 	type Loaded = { Page: Component<any>; data: any; meta: string };
 	const loads = new Map<string, Promise<Loaded | null>>();
 
+	// The ×: two hand-made stitches, as on the studio's own labels. Each arches upwards, is thin where it
+	// comes out of the cloth and thicker on the way. Start, middle and end of the arch, in a square from
+	// -10 to 10, and where along it the stitch is thickest.
+	const stitches = [
+		{ x: [-9.2, 5.4, 9.2], y: [-9.4, -5, 9], thickest: 0.72 },
+		{ x: [9.5, -2.6, -9.2], y: [-9.2, -4.6, 9.6], thickest: 0.55 }
+	];
+	/** The outline of a stitch. "left" is how much of it is there: 1 is all, less has lost its beginning. */
+	function stitch({ x, y, thickest }: (typeof stitches)[number], left = 1) {
+		if (left < 0.02) return '';
+		const over: string[] = [], under: string[] = [];
+		for (let i = 0; i <= 16; i++) {
+			const along = i / 16;
+			const t = 1 - left * (1 - along);
+			const at = (p: number[]) => (1 - t) ** 2 * p[0] + 2 * t * (1 - t) * p[1] + t * t * p[2];
+			const way = (p: number[]) => (1 - t) * (p[1] - p[0]) + t * (p[2] - p[1]);
+			const dx = way(x), dy = way(y), long = Math.hypot(dx, dy) || 1;
+			const swell = t < thickest ? t / thickest : (1 - t) / (1 - thickest);
+			// A stitch that is being pulled out stays pointed at its shorter end
+			const half = (0.6 + 1.3 * Math.sin((swell * Math.PI) / 2)) * Math.min(1, 0.3 + along * 5);
+			const px = at(x), py = at(y);
+			over.push(`${(px - (dy / long) * half).toFixed(2)} ${(py + (dx / long) * half).toFixed(2)}`);
+			under.unshift(`${(px + (dy / long) * half).toFixed(2)} ${(py - (dx / long) * half).toFixed(2)}`);
+		}
+		return `M${[...over, ...under].join('L')}Z`;
+	}
+	const whole = stitches.map((s) => stitch(s)).join('');
+
 	/** Fetches a piece's page ahead of time. null: that page doesn't exist yet. */
 	export function loadPiece(href: string) {
 		let load = loads.get(href);
@@ -69,7 +97,8 @@
 
 	let more: HTMLElement | undefined = $state();
 	let art: SVGSVGElement;
-	let word: SVGGElement, cross1: SVGPathElement, cross2: SVGPathElement;
+	let word: SVGGElement;
+	const crosses: SVGPathElement[] = $state([]);
 	let tails: SVGPathElement[] = $state([]);
 	let edges: SVGPathElement[] = $state([]);
 
@@ -167,23 +196,19 @@
 			more?.style.setProperty('--gone', String(part(pulled, 0, 0.3)));
 			art.style.opacity = open ? '1' : String(shown);
 			const x = hand.x, y = hand.y;
-			word.setAttribute('transform', `translate(${x} ${y})`);
+			for (const part of [word, crosses[1]]) part.setAttribute('transform', `translate(${x} ${y})`);
 			[...word.querySelectorAll('tspan')].forEach((letter, i) => {
 				letter.style.opacity = String(part(shown, 0.1 + i * 0.12, 0.4 + i * 0.12) * (1 - part(pulled, i * 0.09, 0.18 + i * 0.09)));
 			});
 			// The two strokes of the × leave one after the other, towards the end where the thread hangs
 			const left1 = part(shown, 0.3, 0.7) * (1 - part(pulled, 0.05, 0.5));
 			const left2 = part(shown, 0.55, 0.95) * (1 - part(pulled, 0.45, 0.92));
-			for (const [stroke, left] of [[cross1, left1], [cross2, left2]] as const) {
-				for (const p of stroke.parentElement!.querySelectorAll<SVGPathElement>(`[data-part="${stroke.dataset.part}"]`)) {
-					p.style.strokeDashoffset = String(left - 1);
-					p.style.visibility = left > 0.01 ? 'visible' : 'hidden';
-				}
-			}
+			const d = stitch(stitches[0], left1) + stitch(stitches[1], left2);
+			for (const cross of crosses) cross.setAttribute('d', d);
 
 			// From the ×, the thread runs down to the page's edge and spreads along it both ways
 			const edge = height - scrolled - 1;
-			const x0 = x - 7, y0 = y + 7;
+			const x0 = x - 9.2, y0 = y + 9.4;
 			const reach = part(pulled, 0, 0.3);
 			const loose = part(pulled, 0.86, 1);
 			const top = y0 + (edge - y0) * loose;
@@ -247,7 +272,7 @@
 	onclickcapture={onClick}
 >
 	<div class="first">
-		<button class="corner" onclick={onclose}>Close <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg></button>
+		<button class="corner" onclick={onclose}>Close <svg viewBox="-11 -11 22 22" aria-hidden="true"><path d={whole} /></svg></button>
 		{#if piece}<span class="more" aria-hidden="true" bind:this={more}>Scroll to stay<i></i></span>{/if}
 	</div>
 	{#if piece}
@@ -260,17 +285,15 @@
 </div>
 
 <svg class="art" bind:this={art} style:--thread={thread} aria-hidden="true">
-	<!-- Each thread is drawn three times: a white rim that keeps it visible on any photo, the thread, its twist -->
+	<!-- Each thread is drawn with a white rim that keeps it visible on any photo, and with its twist -->
+	<path class="cross rim" class:gone={!mouse} bind:this={crosses[1]} />
 	{#each ['rim', 'yarn', 'twist'] as look, i}
 		<path class={look} bind:this={edges[i]} />
 		{#if look !== 'twist'}<path class={look} pathLength="1" bind:this={tails[i]} />{/if}
 	{/each}
 	<g bind:this={word} class:gone={!mouse}>
-		<text x="-62" y="5">{#each 'Close' as letter}<tspan>{letter}</tspan>{/each}</text>
-		<path class="rim" data-part="1" pathLength="1" d="M-7.5 -7C-3 -3.5 3 2 7 7.5" />
-		<path class="rim" data-part="2" pathLength="1" d="M7.5 -7.5C3 -2 -2.5 2.5 -7 7" />
-		<path class="yarn" data-part="1" pathLength="1" bind:this={cross1} d="M-7.5 -7C-3 -3.5 3 2 7 7.5" />
-		<path class="yarn" data-part="2" pathLength="1" bind:this={cross2} d="M7.5 -7.5C3 -2 -2.5 2.5 -7 7" />
+		<text x="-64" y="5">{#each 'Close' as letter}<tspan>{letter}</tspan>{/each}</text>
+		<path class="cross" bind:this={crosses[0]} />
 	</g>
 </svg>
 
@@ -446,13 +469,10 @@
 		cursor: pointer;
 	}
 	.corner svg {
-		width: 0.72em;
-		height: 0.72em;
-		margin-left: 0.2em;
-		fill: none;
-		stroke: var(--thread);
-		stroke-width: 1.9;
-		stroke-linecap: round;
+		width: 1.15em;
+		height: 1.15em;
+		margin-left: 0.15em;
+		vertical-align: -0.2em;
 		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 	.corner:hover svg {
@@ -491,13 +511,22 @@
 		stroke-width: 1;
 		stroke-dasharray: 2 4;
 	}
-	[data-part] {
-		stroke-dasharray: 1 2;
+	.cross,
+	.corner path {
+		fill: var(--thread);
+		stroke: var(--thread);
+		stroke-width: 0.7; /* rounds the ends */
+		stroke-linejoin: round;
+	}
+	.cross.rim {
+		stroke: #fff;
+		stroke-width: 4;
 	}
 	text {
 		fill: #000;
 		stroke: #fff;
 		stroke-width: 4;
+		stroke-linejoin: round;
 		paint-order: stroke;
 		font-size: 16.8px;
 		font-weight: 450;
