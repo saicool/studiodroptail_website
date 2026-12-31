@@ -13,6 +13,7 @@ export const homeCards = [
 		src: '/home/cards/01.webp',
 		shape: 1.25,
 		label: 'Metamorphosis',
+		beside: { left: 4, right: 3 },
 		match: { card: [0.286, 0.151, 0.713, 0.848], photo: [0.172, 0.056, 0.807, 0.95] },
 		href: '/artisanal-rugs/006-metamorphosis',
 		thread: '#a3271a',
