@@ -176,7 +176,7 @@
 				line.style.transform = `translateY(${from - 14 + (stage.logoTop * 0.53 - from + 14) * up}px)`;
 				words = [words[0], ...[...nav.children].map((e) => e.getBoundingClientRect())];
 			}
-			brush?.draw(now, ms, stage.width, stage.height, coloursAt);
+			brush?.draw(now, ms, stage.width, stage.height, cardCanvas, coloursAt);
 		}
 
 		// The page has nothing to scroll in the browser's sense. The wheel, a finger or the keys move
@@ -227,7 +227,7 @@
 			if (e.button || !e.isPrimary || menuOpen) return;
 			smeared = false;
 			pressed = { x: e.clientX, y: e.clientY };
-			brush?.press(e.clientX, e.clientY, stage.width, stage.height, coloursAt);
+			brush?.press(e.clientX, e.clientY, stage.width, stage.height, !!(e.target as Element).closest?.('.links a, .bar a, .bar button'), coloursAt);
 		}
 		function onMove(e: PointerEvent) {
 			if (!pressed || !e.isPrimary) return;
@@ -294,7 +294,6 @@
 	<div class="pieces sdt-rise">
 		<div class="line" bind:this={line}></div>
 		<canvas class="cards" bind:this={cardCanvas} aria-hidden="true"></canvas>
-		<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
 		<div class="links" class:at-row={atRow} class:plain={noGl}>
 			{#each homeCards as card, i}
 				<a
@@ -327,6 +326,8 @@
 			<a href="/order">Order</a>
 		</span>
 	</nav>
+
+	<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
 
 	{#if homeSound}<audio bind:this={audio} src={homeSound} loop preload="none"></audio>{/if}
 
@@ -405,6 +406,11 @@
 		width: 100%;
 		height: 100%;
 		pointer-events: none;
+	}
+	/* Over everything, turning what is under the paint into its negative */
+	.brush {
+		z-index: 4;
+		mix-blend-mode: difference;
 	}
 	.line {
 		position: absolute;

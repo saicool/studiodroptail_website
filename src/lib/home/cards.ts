@@ -41,7 +41,8 @@ void main() {
 const COLUMNS = 24;
 
 export function createCards(canvas: HTMLCanvasElement, sources: string[], onload: () => void) {
-	const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+	// preserveDrawingBuffer: the brush reads this picture, also in frames where nothing here moved
+	const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
 	if (!gl) return null;
 
 	const program = gl.createProgram()!;

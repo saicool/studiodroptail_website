@@ -62,7 +62,7 @@ layout(location = 0) out vec4 newPaint;
 layout(location = 1) out vec4 newWet;
 uniform int kind;
 uniform vec2 centre, way, size; // way: where it points (print) or moves (drag)
-uniform float load, seed, whorl;
+uniform float load, seed, whorl, wetness;
 uniform vec3 colours[${PAINTS}];
 
 // The colours lie in the paint like marbling: they flow into each other, without outlines
@@ -118,7 +118,7 @@ void main() {
 		now += vec4(marble(vec2(dot(px, way) * .005 + seed, across * .075 + seed)), 1.) * more;
 		now *= 1. - .04 * press;
 		newPaint = now * min(1., 3.5 / max(now.a, .001));
-		newWet = vec4(${WET}, 0., 0., 1.);
+		newWet = vec4(wetness, 0., 0., 1.);
 		return;
 	}
 
@@ -137,7 +137,7 @@ void main() {
 	if (add < .003) return;
 	vec4 now = was + vec4(marble(px * .034 + seed * 1.7), 1.) * add;
 	newPaint = now * min(1., 3.5 / max(now.a, .001));
-	newWet = vec4(${WET}, 0., 0., 1.);
+	newWet = vec4(wetness, 0., 0., 1.);
 }`;
 
 // Paint that is no longer wet gets thinner until it is gone
@@ -158,6 +158,7 @@ void main() {
 }`;
 
 const light = `${head}
+uniform sampler2D cards;
 out vec4 colour;
 float relief(ivec2 p) {
 	float h = texelFetch(paint, clamp(p, ivec2(0), ivec2(screen) - 1), 0).a;
@@ -177,11 +178,17 @@ void main() {
 	float lit = clamp(1. + .65 * (right * .6 + down * .8), .42, 1.65);
 	float fresh = exp(-(${WET} - texelFetch(wet, p, 0).r) / .6);
 	float cover = smoothstep(.06, .36, h);
+	// Over the photos the same paint is dark, like clay: only dark paint gives a clear negative.
+	// Read from a small, blurred copy, so that the colour changes gradually at the edge of a card
+	float onPhoto = smoothstep(.35, .95, textureLod(cards, gl_FragCoord.xy / screen, 5.).a);
+	c = mix(c, .16 + .14 * c / max(.2, max(c.r, max(c.g, c.b))), onPhoto);
 	// Thin paint is paler, thick paint is deeper
 	vec3 thin = mix(c, vec3(1.), .2), thick = c * .9;
 	vec3 shown = mix(thin, thick, min(1., h / 1.8)) * lit * (1. - .16 * fresh);
 	shown += (1. - shown) * min(.6, (.4 + .5 * fresh) * max(0., lit - 1.));
-	colour = vec4(clamp(shown, 0., 1.) * cover, cover);
+	// The canvas lies over the page in "difference" (see .brush): on white this gives the paint's own
+	// colour, and over a photo or the letters it turns them into their negative, as on Dirty Hands
+	colour = vec4((1. - clamp(shown, 0., 1.)) * cover, cover);
 }`;
 
 export function createBrush(canvas: HTMLCanvasElement) {
@@ -259,7 +266,7 @@ export function createBrush(canvas: HTMLCanvasElement) {
 	let shown = false;
 
 	/** One touch on the paint. Only the small square around it is redrawn, then copied back. */
-	function dab(kind: 0 | 1 | 2, f: Finger, wayX: number, wayY: number, sizeX: number, sizeY: number, whorl = 0) {
+	function dab(kind: 0 | 1 | 2, f: Finger, wayX: number, wayY: number, sizeX: number, sizeY: number, whorl = 0, wetness = WET) {
 		const reach = Math.ceil(Math.max(sizeX, sizeY) * (kind === 1 ? 1.45 : kind ? 1.25 : 1.65)) + 4;
 		const x0 = Math.max(0, Math.floor(f.x - reach)), x1 = Math.min(w, Math.ceil(f.x + reach));
 		const y0 = Math.max(0, Math.floor(h - f.y - reach)), y1 = Math.min(h, Math.ceil(h - f.y + reach));
@@ -277,6 +284,7 @@ export function createBrush(canvas: HTMLCanvasElement) {
 		gl!.uniform1f(touching!.at('load'), f.load);
 		gl!.uniform1f(touching!.at('seed'), f.seed);
 		gl!.uniform1f(touching!.at('whorl'), whorl);
+		gl!.uniform1f(touching!.at('wetness'), wetness);
 		gl!.uniform3fv(touching!.at('colours'), f.colours.slice(0, PAINTS).flat());
 		gl!.drawArrays(gl!.TRIANGLES, 0, 3);
 		gl!.disable(gl!.SCISSOR_TEST);
@@ -288,12 +296,19 @@ export function createBrush(canvas: HTMLCanvasElement) {
 		}
 		until = performance.now() + 5500;
 	}
-	const print = (f: Finger) => dab(0, f, Math.cos(f.angle), Math.sin(f.angle), f.wide, f.long, Math.floor(between(0, 3)));
+	// The cards as they are on the screen now, so that the paint knows where the photos are
+	const photos = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, photos);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+	for (const way of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, way, gl.CLAMP_TO_EDGE);
+
+	const print = (f: Finger, wetness = WET) => dab(0, f, Math.cos(f.angle), Math.sin(f.angle), f.wide, f.long, Math.floor(between(0, 3)), wetness);
 
 	let held: { finger: Finger; tx: number; ty: number; dragging: boolean } | null = null;
 
 	return {
-		press(x: number, y: number, width: number, height: number, coloursAt: (x: number, y: number) => Colours) {
+		/** onLink: something that opens on a click only gets a print, which dries sooner and can't be dragged */
+		press(x: number, y: number, width: number, height: number, onLink: boolean, coloursAt: (x: number, y: number) => Colours) {
 			resize(width, height);
 			const size = 1.3 * between(0.92, 1.12) * (width < 600 ? 0.8 : 1);
 			const finger: Finger = {
@@ -301,14 +316,15 @@ export function createBrush(canvas: HTMLCanvasElement) {
 				angle: between(-0.6, 0.6), load: between(1.55, 1.95), seed: between(0, 60),
 				colours: coloursAt(x, y).map((c) => [...c] as Rgb)
 			};
+			const wetness = onLink ? 1 : WET;
 			// Now and then there is a lump of paint on the finger
 			if (Math.random() < 0.4) {
 				const lump = { ...finger, x: x + between(-6, 6), y: y + between(-6, 6), load: between(1.4, 2.1) };
-				dab(1, lump, 1, 0, between(14, 22) * size * 0.8, 0);
+				dab(1, lump, 1, 0, between(14, 22) * size * 0.8, 0, 0, wetness);
 				finger.load = 1.25;
 			}
-			print(finger);
-			held = { finger, tx: x, ty: y, dragging: false };
+			print(finger, wetness);
+			held = onLink ? null : { finger, tx: x, ty: y, dragging: false };
 		},
 		move(x: number, y: number) {
 			if (!held) return;
@@ -321,8 +337,8 @@ export function createBrush(canvas: HTMLCanvasElement) {
 			if (held?.dragging && held.finger.load > 0.6) print({ ...held.finger, load: held.finger.load * 0.6, angle: held.finger.angle + between(-0.3, 0.3) });
 			held = null;
 		},
-		/** Draws one frame */
-		draw(now: number, ms: number, width: number, height: number, coloursAt: (x: number, y: number) => Colours) {
+		/** Draws one frame. cards: the canvas with the photos */
+		draw(now: number, ms: number, width: number, height: number, cards: HTMLCanvasElement, coloursAt: (x: number, y: number) => Colours) {
 			if (now > until && !held) {
 				if (shown) {
 					gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -363,6 +379,12 @@ export function createBrush(canvas: HTMLCanvasElement) {
 
 			// 3. Show it, lit from the top left
 			use(lighting, layers[0]);
+			gl.activeTexture(gl.TEXTURE2);
+			gl.bindTexture(gl.TEXTURE_2D, photos);
+			gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cards);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			gl.uniform1i(lighting.at('cards'), 2);
 			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
