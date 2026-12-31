@@ -83,7 +83,7 @@
 
 	/* Hide the page scrollbar on every page (the homepage already has none).
 	   On Windows a visible scrollbar makes the page narrower on long pages only,
-	   which nudged the centred logo and the Menu button between pages. */
+	   which nudged the centred logo and the links between pages. */
 	:global(html) {
 		scrollbar-width: none;
 	}
@@ -120,8 +120,8 @@
 		}
 	}
 
-	/* Going to the homepage: everything but the banner and the Menu button fades to white */
-	:global(html.going-home :is(.site > main, .site > .hero, .footer, .header-group .logo, .category-overlay > *, .error-page > main)) {
+	/* Going to the homepage: everything but the banner fades to white */
+	:global(html.going-home :is(.site > main, .site > .hero, .footer, .header-group :is(.logo, .top-links), .category-overlay > *, .error-page > main)) {
 		opacity: 0;
 		transition: opacity 0.35s ease;
 	}

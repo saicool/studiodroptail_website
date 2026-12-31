@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Banner from './Banner.svelte';
 	import SiteMenu from './SiteMenu.svelte';
-	import MenuButton from './MenuButton.svelte';
+	import TopLinks from './TopLinks.svelte';
 
 	let menuOpen = $state(false);
 
@@ -21,7 +21,7 @@
 	</header>
 
 	<SiteMenu bind:open={menuOpen} />
-	<MenuButton bind:open={menuOpen} />
+	<TopLinks bind:open={menuOpen} />
 </div>
 
 
@@ -56,7 +56,7 @@
 		.sticky {
 			height: 64px;
 		}
-		/* Phones: the two-line logo on the left, the Menu button on the right */
+		/* Phones: the two-line logo on the left, the links on the right */
 		.logo {
 			left: 16px;
 			top: 32px;

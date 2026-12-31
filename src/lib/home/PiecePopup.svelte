@@ -513,7 +513,7 @@
 		height: 2px;
 		background: var(--thread);
 	}
-	/* The Menu button is fixed to the screen. While the page is rising it has to rise with it. */
+	/* The links at the top are fixed to the screen. While the page is rising they have to rise with it. */
 	.popup:not(.landed) :global(.header-group:not(:has(.category-overlay))) {
 		transform: translate(0);
 	}

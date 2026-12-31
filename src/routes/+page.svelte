@@ -5,7 +5,9 @@
 	import { page } from '$app/state';
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
-	import MenuButton from '$lib/components/MenuButton.svelte';
+	import PageLinks from '$lib/components/PageLinks.svelte';
+	import ContactLink from '$lib/components/ContactLink.svelte';
+	import TopLinks from '$lib/components/TopLinks.svelte';
 	import { homeCards, homeLogo, homeSound, photoRow } from '$lib/data/home';
 	import PiecePopup, { loadPiece } from '$lib/home/PiecePopup.svelte';
 	import { boxOf, createCards } from '$lib/home/cards';
@@ -247,12 +249,14 @@
 				const from = stage.phone ? stage.logoTop - 34 : Math.min(stage.logoTop - 34, (row.bottom + stage.logoTop) / 2 + 14);
 				const top = stage.phone ? 44 : 14;
 				nav.style.setProperty('--up', String(up));
-				nav.style.transform = `translateY(${from + (top - from) * up}px)`;
+				const y = from + (top - from) * up;
+				nav.style.transform = `translateY(${y}px)`;
 				atTop = up > 0.985;
 				if (!stage.phone) {
 					const room = contact.offsetLeft - stage.width / 35 - pages.offsetLeft - pages.offsetWidth;
 					pages.style.transform = `translateX(${Math.max(0, room) * pagesAt(p)}px)`;
 				}
+				else pages.style.transform = `translateY(${top - y}px)`; // phones have the links at the top all along
 				line.style.transform = `translateY(${from - 14 + (stage.logoTop * 0.53 - from + 14) * up}px)`;
 				words = [words[0], ...[...nav.children].filter((e) => atTop || e !== contact).map((e) => e.getBoundingClientRect())];
 			}
@@ -407,17 +411,14 @@
 		</button>
 	</div>
 
-	<nav class="bar" bind:this={nav} aria-label="Main" inert={popup >= 0}>
+	<div class="bar" bind:this={nav} inert={popup >= 0}>
 		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg>Sound</button>
 		<span class="what">Collectible Craft &amp; Design</span>
 		<span class="pages" bind:this={pages}>
-			<a href="/about">About</a>
-			<button onclick={() => (menuOpen = true)}>Menu</button>
-			<!-- Not made yet: opens the "not yet" (404) page -->
-			<a href="/order">Order</a>
+			<PageLinks bind:open={menuOpen} />
 		</span>
-		<a class="contact" class:on={atTop} bind:this={contact} href="mailto:info@studiodroptail.com">Contact<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.3 8.7 8.7 1.3M2.8 1.3h5.9v5.9" /></svg></a>
-	</nav>
+		<span class="contact" class:on={atTop} bind:this={contact}><ContactLink /></span>
+	</div>
 
 	<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
 
@@ -445,11 +446,10 @@
 	{#if homeSound}<audio bind:this={audio} src={homeSound} loop preload="none"></audio>{/if}
 
 	<SiteMenu bind:open={menuOpen} />
-	<!-- On computers "Menu" is in the text line, as on the rest of the line; the button is there to close it -->
 	<div class="menu-tools">
 		<div class="banner-slot"><Banner /></div>
-		<MenuButton bind:open={menuOpen} />
 	</div>
+	{#if menuOpen}<TopLinks bind:open={menuOpen} />{/if}
 </div>
 
 <style>
@@ -643,7 +643,7 @@
 		top: 0;
 		white-space: nowrap;
 	}
-	.bar :is(a, button) {
+	.bar button {
 		color: inherit;
 		font: inherit;
 		letter-spacing: inherit;
@@ -651,23 +651,6 @@
 		background: none;
 		border: none;
 		cursor: pointer;
-	}
-	/* Pointed at: a line draws in under the word from left to right, and back out again, as on Dirty Hands */
-	.pages :is(a, button) {
-		position: relative;
-	}
-	.pages :is(a, button)::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 -0.12em;
-		height: 1px;
-		background: currentColor;
-		transform: scaleX(0);
-		transform-origin: 0 50%;
-		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-	}
-	.pages :is(a, button):is(:hover, :focus-visible)::after {
-		transform: none;
 	}
 	/* Contact rises into the right corner once the line is at the top */
 	.bar .contact {
@@ -684,35 +667,6 @@
 		opacity: 1;
 		visibility: visible;
 		translate: 0 0;
-	}
-	.contact svg {
-		width: 0.56em;
-		height: 0.56em;
-		margin-left: 0.25em;
-		vertical-align: 0.14em;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.2;
-		overflow: visible;
-	}
-	/* Its arrow flies off to the top right, and a new one follows from the bottom left */
-	.contact:hover svg {
-		animation: arrow-off 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-	}
-	@keyframes arrow-off {
-		42% {
-			transform: translate(120%, -120%);
-			opacity: 0;
-		}
-		43% {
-			transform: translate(-120%, 120%);
-			opacity: 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.contact:hover svg {
-			animation: none;
-		}
 	}
 	.sound {
 		left: 1.42vw;
@@ -746,8 +700,6 @@
 		left: 43.9vw;
 	}
 	.pages {
-		display: flex;
-		gap: 0.857vw;
 		left: 67.2vw;
 	}
 
@@ -766,7 +718,7 @@
 		z-index: 4;
 	}
 
-	/* Phones: two or three photos side by side, the big logo at the bottom, and the usual banner and Menu button */
+	/* Phones: two or three photos side by side, the big logo at the bottom, and the banner and links at the top */
 	@media (max-width: 900px) {
 		.page {
 			--text: 14px;
@@ -788,10 +740,13 @@
 		.what {
 			left: auto;
 			right: 16px;
-			opacity: calc(1 - var(--up, 0) * 3); /* makes way for the Menu button */
+			opacity: calc(1 - var(--up, 0) * 3); /* makes way for the links */
 		}
-		.pages,
-		.contact {
+		.pages {
+			left: auto;
+			right: 16px;
+		}
+		.bar .contact {
 			display: none;
 		}
 	}

@@ -12,7 +12,7 @@
 	const collectionsIn = (list: { designer: string }[]) =>
 		new Set(list.map((p) => p.designer.trim().toLowerCase())).size;
 
-	// The site menu (category list). Opens from the homepage logo and from every Menu button.
+	// The site menu (category list). Opens from the homepage logo and from "Menu" at the top of every page.
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 	let hoveredCategory = $state<number | null>(null);
 

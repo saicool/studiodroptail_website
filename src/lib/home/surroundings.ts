@@ -133,7 +133,7 @@ export function createSurroundings() {
 				if (look) things.push({ ...within(el), colours: look.colours, behind: 0, look });
 			}
 			things.reverse(); // the one on top first
-			for (const el of root.querySelectorAll('h1, h2, h3, p, dt, dd, li, figcaption, address, .caption, .filter, .category-name, .logo img, .hero-logo img, .bottom > *, .contacts .grid > *')) {
+			for (const el of root.querySelectorAll('h1, h2, h3, p, dt, dd, li, figcaption, address, .caption, .filter, .category-name, .logo img, .hero-logo img, .page-links, .contact-link, .bottom > *, .contacts .grid > *')) {
 				range.selectNodeContents(el);
 				const r = (el instanceof HTMLImageElement ? el : range).getBoundingClientRect();
 				// Writing has to be clearly nearer than a photo, as on the homepage
@@ -149,7 +149,7 @@ export function createSurroundings() {
 			const flat = (r: { x: number; y: number; width: number; height: number }) => pen.fillRect(r.x / MASK, (r.y + down) / MASK, r.width / MASK, r.height / MASK);
 			for (const t of things) if (t.look) pen.drawImage(t.look.shape, t.x / MASK, (t.y + down) / MASK, t.w / MASK, t.h / MASK);
 			// Coloured areas count as photos: the paint is dark there and shows their negative
-			for (const el of document.querySelectorAll('.banner, .menu-toggle, .error-page')) {
+			for (const el of document.querySelectorAll('.banner, .error-page')) {
 				const r = el.getBoundingClientRect();
 				if (!onScreen(r) || (el.matches('.error-page') && root !== document.body)) continue;
 				flat(r);

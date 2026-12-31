@@ -290,7 +290,7 @@
 		.sheet {
 			position: fixed;
 			inset: 0;
-			z-index: 90; /* above the header and Menu button */
+			z-index: 90; /* above the header and its links */
 			display: flex;
 			flex-direction: column;
 			background: #fff;

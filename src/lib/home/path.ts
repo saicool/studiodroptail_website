@@ -55,7 +55,7 @@ export function pagesAt(p: number) {
 
 export function rowMetrics(s: Stage) {
 	const edge = s.phone ? 16 : Math.max(16, s.width * 0.0142);
-	const top = s.phone ? 92 : edge; // under the Menu button
+	const top = s.phone ? 92 : edge; // under the links
 	const gap = edge;
 	const below = 74; // room for the name that appears on hover, and for the text line
 	const fit = (columns: number) => {
