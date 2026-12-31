@@ -319,7 +319,7 @@
 
 	<nav class="bar" bind:this={nav} aria-label="Main">
 		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg>Sound</button>
-		<span class="what">Rugs, art &amp; objects made by hand</span>
+		<span class="what">Collectible Craft &amp; Design</span>
 		<span class="pages">
 			<a href="/about">About</a>
 			<button onclick={() => (menuOpen = true)}>Menu</button>
