@@ -2,136 +2,219 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
-	import { homeLogo, homePhotos, homeSizes, homeSrcset } from '$lib/data/home';
 	import Banner from '$lib/components/Banner.svelte';
 	import MenuButton from '$lib/components/MenuButton.svelte';
-
+	import { homeCards, homeDetail, homeLogo, homeSound } from '$lib/data/home';
+	import { boxOf, createCards } from '$lib/home/cards';
+	import { createBrush, toRgb } from '$lib/home/brush';
+	import { SCREENS, cardsAt, navAt, rowMetrics, type Stage } from '$lib/home/path';
 
 	let menuOpen = $state(false);
 	let leaving = $state(false);
+	let atRow = $state(true); // the six pieces are standing in their row
+	let noGl = $state(false); // very old browsers: the plain row, without the ring
+	let sound = $state(false);
 
-	// Logo click: the images fade away, the logo stays exactly where it is, and the About page
+	let brushCanvas: HTMLCanvasElement;
+	let cardCanvas: HTMLCanvasElement;
+	let logo: HTMLImageElement;
+	let nav: HTMLElement;
+	let line: HTMLElement;
+	let audio: HTMLAudioElement | undefined = $state();
+	const links: HTMLAnchorElement[] = $state([]);
+	let hovered = -1;
+
+	// Logo click: the pieces fade away, the logo stays exactly where it is, and the About page
 	// takes over with the same logo in the same place (it then glides up to the About text).
 	function openAbout() {
 		if (leaving) return;
 		leaving = true;
 		setTimeout(() => goto('/about'), 650);
 	}
-	let scrollContainer: HTMLDivElement;
 
-
+	// The sound is added at the very end: put its file name in lib/data/home.ts
+	function toggleSound() {
+		sound = !sound;
+		if (!audio) return;
+		if (sound) audio.play().catch(() => (sound = false));
+		else audio.pause();
+	}
 
 	onMount(() => {
-		// Like delvisunlimited.it: the image column scrolls itself, 60px a second on every
-		// screen (counting frames made it race on fast 120Hz screens), and loops forever.
-		// The visitor can scroll on top of it from anywhere on the page.
-		//
-		// The mouse wheel is handled here instead of by the browser. A mouse wheel asks the
-		// browser for a smooth, animated scroll, and our own movement cancelled that
-		// animation every frame, so on many computers an external mouse did nothing (trackpads
-		// were fine). Handling it ourselves also lets the wheel work over the big logo.
-		let animationId: number;
-		let pos = scrollContainer.scrollTop; // exact position (scrollTop gets rounded on scaled screens)
-		let applied = scrollContainer.scrollTop;
-		let pending = 0; // wheel distance still to travel, eased in over a few frames
-		let holding = false; // a finger is on the photos: they stay under it
-		let userUntil = 0; // and after letting go, its own momentum runs out first
-		let fling = 0; // speed (px per ms) left from a swipe on the big logo
-		let drift = 1; // the auto-scroll starts again gently: 0 is still, 1 is full speed
+		const shapes = homeCards.map((c) => c.shape);
+		const paints = homeCards.map((c) => c.colours.map(toRgb));
+		const ink = ['#000000', '#0b0b0b', '#000000', '#1c1c1c', '#000000', '#111111'].map(toRgb);
+		const brush = createBrush(brushCanvas);
+		const curve = homeCards.map(() => 0); // how far each card has curved under the mouse
+		let stage: Stage = { width: 1, height: 1, logoTop: 1, phone: false };
+		let boxes = homeCards.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
+		let words: DOMRect[] = [];
+		let goal = 0; // where the visitor has scrolled to, in px; it never ends, the page loops
+		let pos = 0; // what is on the screen, gliding after it
+		let changed = true;
+		let frame = 0;
 		let last = performance.now();
+		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		const half = () => scrollContainer.scrollHeight / 2;
+		const cards = createCards(cardCanvas, homeCards.map((c) => c.src), homeDetail, () => (changed = true));
+		noGl = !cards;
 
-		function loop(now: number) {
-			const dt = Math.min(100, Math.max(0, now - last));
-			last = now;
-			const actual = scrollContainer.scrollTop;
-			if (Math.abs(actual - applied) > 1.5) {
-				// Moved by touch / keyboard: follow it and let it finish its own momentum
-				pos = actual;
-				userUntil = now + 150;
-			}
-			if (holding || now < userUntil) {
-				pos = actual;
-				drift = 0;
-			} else {
-				drift = Math.min(1, drift + dt / 800);
-				const step = pending * (1 - Math.exp(-dt / 100));
-				pending -= step;
-				if (Math.abs(pending) < 0.5) pending = 0;
-				pos += 0.06 * dt * drift + step + fling * dt;
-				fling *= Math.exp(-dt / 325);
-				if (Math.abs(fling) < 0.01) fling = 0;
-				const h = half();
-				if (pos >= h) pos -= h;
-				else if (pos < 0) pos += h;
-				scrollContainer.scrollTop = pos;
-			}
-			applied = scrollContainer.scrollTop;
-			animationId = requestAnimationFrame(loop);
+		function measure() {
+			const width = window.innerWidth;
+			const height = cardCanvas.clientHeight;
+			const share = pos / (stage.height * SCREENS); // stay at the same moment when the window changes
+			const big = logo.getBoundingClientRect();
+			// The letters start 70px down in "Heading 1.svg", which is 1536 wide
+			stage = { width, height, logoTop: big.top + (big.width * 68) / 1536, phone: width <= 900 };
+			if (stage.height > 1 && share) goal = pos = share * stage.height * SCREENS;
+			words = [new DOMRect(big.left, stage.logoTop, big.width, big.bottom - stage.logoTop)];
+			changed = true;
 		}
 
-		function onWheel(e: WheelEvent) {
+		// The colours of whatever is nearest: a piece, or black next to the logo and the text line
+		function coloursAt(x: number, y: number) {
+			let best = Infinity;
+			let found = ink;
+			const try_ = (b: { x: number; y: number; w: number; h: number }, colours: typeof ink) => {
+				const d = Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h));
+				if (d < best) {
+					best = d;
+					found = colours;
+				}
+			};
+			// In front first, so that where pieces overlap the visible one gives the colour
+			order.forEach((i) => try_(boxes[i], paints[i]));
+			for (const r of words) try_({ x: r.x, y: r.y, w: r.width, h: r.height }, ink);
+			return found;
+		}
+		let order = homeCards.map((_, i) => i);
+
+		function loop(now: number) {
+			frame = requestAnimationFrame(loop);
+			const ms = Math.min(50, Math.max(1, now - last));
+			last = now;
 			if (menuOpen) return;
+
+			const gap = goal - pos;
+			if (Math.abs(gap) > 0.2) {
+				pos += gap * (calm ? 1 : 1 - Math.exp(-ms / 130));
+				changed = true;
+			}
+			curve.forEach((v, i) => {
+				const to = i === hovered && atRow ? 1 : 0;
+				if (Math.abs(to - v) < 0.002) return void (curve[i] = to);
+				curve[i] += (to - v) * (1 - Math.exp(-ms / 110));
+				changed = true;
+			});
+
+			if (changed) {
+				changed = false;
+				const total = stage.height * SCREENS;
+				const p = (((pos / total) % 1) + 1) % 1;
+				atRow = p < 0.03 || p > 0.997;
+				const list = cardsAt(p, stage, shapes);
+				list.forEach((c, i) => {
+					c.bend += (curve[i] * 1.1) / c.width;
+					const box = (boxes[i] = boxOf(c, stage));
+					const a = links[i];
+					if (!a) return;
+					a.style.transform = `translate(${box.x}px, ${box.y}px)`;
+					a.style.width = `${box.w}px`;
+					a.style.height = `${box.h}px`;
+					a.style.zIndex = String(500 + Math.round(c.z));
+					a.style.visibility = c.opacity ? 'visible' : 'hidden';
+				});
+				order = list.map((_, i) => i).filter((i) => list[i].opacity).sort((a, b) => list[b].z - list[a].z);
+				if (cards?.draw(list, stage, ms)) changed = true;
+
+				const up = navAt(p);
+				const row = rowMetrics(stage);
+				const from = Math.min(stage.logoTop - 26, Math.max(row.bottom + 48, stage.logoTop - 58));
+				const top = stage.phone ? 44 : 14;
+				nav.style.setProperty('--up', String(up));
+				nav.style.transform = `translateY(${from + (top - from) * up}px)`;
+				line.style.transform = `translateY(${from - 9 + (stage.logoTop * 0.53 - from + 9) * up}px)`;
+				if (words.length < 2) words.push(new DOMRect());
+				words[1] = new DOMRect(0, from + (top - from) * up, stage.width, 16);
+			}
+			brush.draw(now, ms, stage.width, stage.height, coloursAt);
+		}
+
+		// The page has nothing to scroll in the browser's sense. The wheel, a finger or the keys move
+		// "goal", so it can go on forever in both directions.
+		function onWheel(e: WheelEvent) {
+			if (menuOpen || e.ctrlKey) return;
 			e.preventDefault();
 			let d = e.deltaY;
 			if (e.deltaMode === 1) d *= 16; // lines
 			else if (e.deltaMode === 2) d *= window.innerHeight; // pages
-			pending += d;
+			goal += d;
 		}
-
-		// A swipe that starts on the big logo (not on the images) still scrolls the images
-		// and glides on after the finger lets go, just like a swipe on the images.
 		let lastY: number | null = null;
 		let lastTime = 0;
 		let speed = 0;
 		function onTouchStart(e: TouchEvent) {
-			holding = scrollContainer.contains(e.target as Node);
-			lastY = holding ? null : e.touches[0].clientY;
+			lastY = e.touches[0].clientY;
 			lastTime = e.timeStamp;
 			speed = 0;
-			fling = 0;
+			goal = pos;
 		}
 		function onTouchMove(e: TouchEvent) {
 			if (lastY === null || menuOpen) return;
 			e.preventDefault();
 			const y = e.touches[0].clientY;
-			pending += lastY - y;
+			goal += (lastY - y) * 2;
 			speed = 0.6 * ((lastY - y) / Math.max(1, e.timeStamp - lastTime)) + 0.4 * speed;
 			lastY = y;
 			lastTime = e.timeStamp;
+			if (atRow) return;
+			brush.move(e.touches[0].clientX, y);
 		}
 		function onTouchEnd(e: TouchEvent) {
 			if (e.touches.length) return;
-			// No glide if the finger had come to rest before it let go
-			if (lastY !== null && e.timeStamp - lastTime < 60) fling = Math.max(-4, Math.min(4, speed));
-			if (holding) userUntil = performance.now() + 150;
-			holding = false;
+			// Glide on after a swipe, but not if the finger had come to rest first
+			if (lastY !== null && !menuOpen && e.timeStamp - lastTime < 60) goal += Math.max(-4, Math.min(4, speed)) * 420;
 			lastY = null;
+			brush.lift();
 		}
-
-		function onScroll() {
-			const h = half();
-			if (scrollContainer.scrollTop >= h) scrollContainer.scrollTop -= h;
-			else if (scrollContainer.scrollTop <= 0) scrollContainer.scrollTop += h;
+		function onKey(e: KeyboardEvent) {
+			if (menuOpen || e.target instanceof HTMLInputElement) return;
+			const step = { ArrowDown: 0.25, ArrowUp: -0.25, PageDown: 0.9, PageUp: -0.9 }[e.key];
+			if (!step) return;
+			e.preventDefault();
+			goal += step * stage.height;
 		}
+		function onPointer(e: PointerEvent) {
+			if (e.pointerType === 'touch' || menuOpen || calm) return;
+			brush.move(e.clientX, e.clientY);
+		}
+		const onLeave = () => brush.lift();
 
-		scrollContainer.addEventListener('scroll', onScroll);
+		measure();
+		logo.addEventListener('load', measure);
+		window.addEventListener('resize', measure);
 		window.addEventListener('wheel', onWheel, { passive: false });
 		window.addEventListener('touchstart', onTouchStart, { passive: true });
 		window.addEventListener('touchmove', onTouchMove, { passive: false });
 		window.addEventListener('touchend', onTouchEnd);
 		window.addEventListener('touchcancel', onTouchEnd);
-		animationId = requestAnimationFrame(loop);
+		window.addEventListener('keydown', onKey);
+		window.addEventListener('pointermove', onPointer);
+		document.documentElement.addEventListener('pointerleave', onLeave);
+		frame = requestAnimationFrame(loop);
 
 		return () => {
-			cancelAnimationFrame(animationId);
-			scrollContainer.removeEventListener('scroll', onScroll);
+			cancelAnimationFrame(frame);
+			cards?.destroy();
+			window.removeEventListener('resize', measure);
 			window.removeEventListener('wheel', onWheel);
 			window.removeEventListener('touchstart', onTouchStart);
 			window.removeEventListener('touchmove', onTouchMove);
 			window.removeEventListener('touchend', onTouchEnd);
 			window.removeEventListener('touchcancel', onTouchEnd);
+			window.removeEventListener('keydown', onKey);
+			window.removeEventListener('pointermove', onPointer);
+			document.documentElement.removeEventListener('pointerleave', onLeave);
 		};
 	});
 </script>
@@ -140,41 +223,54 @@
 	<title>STUDIO DROPTAIL</title>
 </svelte:head>
 
-<div class="page" class:leaving>
-	<div class="banner-slot"><Banner /></div>
+<div class="page home-scene" class:leaving class:menu-open={menuOpen}>
+	<h1 class="unseen">Studio Droptail</h1>
+
+	<div class="pieces sdt-rise">
+		<canvas class="brush" bind:this={brushCanvas} aria-hidden="true"></canvas>
+		<div class="line" bind:this={line}></div>
+		<canvas class="cards" bind:this={cardCanvas} aria-hidden="true"></canvas>
+		<div class="links" class:at-row={atRow} class:plain={noGl}>
+			{#each homeCards as card, i}
+				<a
+					href={card.href}
+					bind:this={links[i]}
+					draggable="false"
+					onpointerenter={(e) => e.pointerType === 'mouse' && (hovered = i)}
+					onpointerleave={() => (hovered = -1)}
+				>
+					{#if noGl}<img src={card.src} alt="" />{/if}
+					<span class="name">{card.label} <span aria-hidden="true">↗</span></span>
+				</a>
+			{/each}
+		</div>
+	</div>
 
 	<div class="header">
 		<button tabindex="0" onclick={openAbout} aria-label="About Studio Droptail">
-			<img class="sdt-big-logo" src={homeLogo} width="1536" height="503" alt="Studio Droptail" loading="eager"/>
+			<img class="sdt-big-logo" bind:this={logo} src={homeLogo} width="1536" height="503" alt="Studio Droptail" loading="eager" />
 		</button>
 	</div>
 
-	<div class="grid-scroll sdt-rise" bind:this={scrollContainer}>
-		{#each [...homePhotos, ...homePhotos] as image, i}
-			<div class="grid-row" style="--col: {image.col}">
-				<div class="image-cell">
-					<div class="image-wrapper">
-						<img
-							class="blend-image"
-							src="{image.src}.webp"
-							srcset={homeSrcset(image.src)}
-							sizes={homeSizes}
-							width="1200"
-							height={image.height}
-							alt=""
-							loading="lazy"
-							decoding="async"
-						/>
-					</div>
-				</div>
-			</div>
-		{/each}
-	</div>
+	<nav class="bar" bind:this={nav} aria-label="Main">
+		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><i></i>Sound</button>
+		<span class="what">Rugs, art &amp; objects made by hand</span>
+		<span class="pages">
+			<a href="/about">About</a>
+			<a href="/artisanal-rugs">Rugs</a>
+			<button onclick={() => (menuOpen = true)}>Menu</button>
+		</span>
+		<a class="contact" href="/about#contacts">Contact <span aria-hidden="true">↗</span></a>
+	</nav>
+
+	{#if homeSound}<audio bind:this={audio} src={homeSound} loop preload="none"></audio>{/if}
 
 	<SiteMenu bind:open={menuOpen} />
-
-	<MenuButton bind:open={menuOpen} />
-
+	<!-- On computers "Menu" is in the text line, as on the rest of the line; the button is there to close it -->
+	<div class="menu-tools">
+		<div class="banner-slot"><Banner /></div>
+		<MenuButton bind:open={menuOpen} />
+	</div>
 </div>
 
 <style>
@@ -182,56 +278,25 @@
 		position: relative;
 		width: 100vw;
 		height: 100vh;
+		height: 100dvh; /* the part of a phone's screen the browser bars leave free */
 		background: #fff;
 		overflow: hidden;
+		touch-action: none;
+		font-family: 'Inter', sans-serif;
+	}
+	.unseen {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 
-	.header {
-		position: fixed;
-		inset: 0;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		pointer-events: none;
-		mix-blend-mode: difference;
-	}
-
-	.header button {
-		pointer-events: auto;
-		cursor: pointer;
-		background: none;
-		border: none;
-		padding: 0;
-	}
-
-	.header button img {
-		width: 100vw;
-		height: auto;
-		display: block;
-	}
-
-	/* Figma: the big logo sits right above the footer (not centred) on desktop */
-	@media (min-width: 900px) {
-		.header {
-			align-items: flex-end;
-			padding-bottom: 46px;
-		}
-	}
-
-	/* Top banner (same as the other pages) pushes the Menu button down 20px */
-	.banner-slot {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 4; /* above the images and logo, under the open menu */
-	}
-
-	/* The page fades in over one second, as on delvisunlimited.it. The banner and Menu button are on
-	   every page, so they stay put. Coming from the top of the About page the logo is already there. */
+	/* The page fades in over one second, as on delvisunlimited.it. Coming from the top of the About
+	   page the logo is already there. */
 	.header,
-	.grid-scroll {
+	.bar,
+	.pieces {
 		animation: home-in 1s ease backwards;
 	}
 	:global(html.keep-logo) .header {
@@ -244,16 +309,18 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.header,
-		.grid-scroll {
+		.bar,
+		.pieces {
 			animation: none;
 		}
 	}
 
-	/* Fade the images (and the small footer) out when leaving for the About page */
-	.grid-scroll {
+	/* Everything but the logo fades out when leaving for the About page */
+	.pieces,
+	.bar {
 		transition: opacity 600ms cubic-bezier(0.075, 0.82, 0.165, 1);
 	}
-	.leaving .grid-scroll {
+	.leaving :is(.pieces, .bar) {
 		opacity: 0;
 	}
 	:global(html:has(.page.leaving) .footer) {
@@ -261,77 +328,206 @@
 		transition: opacity 600ms;
 	}
 
-	.grid-scroll {
-		position: relative;
+	.pieces {
+		position: absolute;
+		inset: 0;
 		z-index: 1;
+	}
+	canvas {
+		position: absolute;
+		inset: 0;
 		width: 100%;
-		height: 100vh;
-		overflow-y: auto;
-		-webkit-overflow-scrolling: touch;
-		padding: 2rem;
-		scrollbar-width: none;
+		height: 100%;
+		pointer-events: none;
+	}
+	.line {
+		position: absolute;
+		top: 0;
+		left: 1.45vw;
+		right: 1.45vw;
+		height: 1px;
+		background: #e3e2e0;
 	}
 
-	.grid-scroll::-webkit-scrollbar {
-		display: none;
+	.links {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		isolation: isolate;
+	}
+	.links a {
+		position: absolute;
+		top: 0;
+		left: 0;
+		color: #000;
+		text-decoration: none;
+		user-select: none;
+	}
+	.links a:focus-visible {
+		outline: 2px solid #000;
+		outline-offset: 3px;
+	}
+	.name {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		padding-top: 10px;
+		font-size: 13px;
+		line-height: 16px;
+		white-space: nowrap;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+		pointer-events: none;
+	}
+	.links a:nth-child(6) .name {
+		left: auto;
+		right: 0;
+	}
+	.at-row a:is(:hover, :focus-visible) .name {
+		opacity: 1;
+	}
+	.plain img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		background: #eceae8;
 	}
 
-	.grid-row {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 1rem;
-		margin-bottom: 2rem;
+	.header {
+		position: fixed;
+		inset: 0;
+		z-index: 2;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding-bottom: 46px; /* right above the footer */
+		pointer-events: none;
+		mix-blend-mode: difference;
 	}
-
-	.image-cell {
-		grid-column: calc(var(--col) + 1);
-	}
-
-	.image-wrapper {
-		position: relative;
-		overflow: hidden;
+	.header button {
+		cursor: pointer;
 		background: none;
 		border: none;
 		padding: 0;
-		cursor: default;
-		display: block;
-		width: 100%;
+		pointer-events: auto;
 	}
-
-	.blend-image {
-		position: relative;
-		width: 100%;
+	.header button img {
+		width: 100vw;
 		height: auto;
-		object-fit: cover;
 		display: block;
 	}
 
-	/* Phones, like delvisunlimited.it: photos a third of the screen wide, drifting from side to
-	   side, with the big logo at the bottom and no footer */
-	@media (max-width: 900px) {
-		.page,
-		.grid-scroll {
-			height: 100vh;
-			height: 100dvh; /* the part of the screen the browser bars leave free */
+	/* White + "difference" is black on white and stays readable over the photos, like the logo */
+	.bar {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 3;
+		height: 0;
+		color: #fff;
+		font-size: 13px;
+		line-height: 16px;
+		letter-spacing: -0.005em;
+		mix-blend-mode: difference;
+	}
+	.bar > * {
+		position: absolute;
+		top: 0;
+		white-space: nowrap;
+	}
+	.bar :is(a, button) {
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		text-decoration: none;
+		background: none;
+		border: none;
+		cursor: pointer;
+		transition: opacity 0.2s;
+	}
+	.bar :is(a, button):hover {
+		opacity: 0.55;
+	}
+	.sound {
+		left: 1.45vw;
+		opacity: 0.5;
+	}
+	.sound.on {
+		opacity: 1;
+	}
+	.sound i {
+		display: inline-block;
+		vertical-align: middle;
+		width: 18px;
+		height: 1px;
+		margin: -2px 8px 0 0;
+		background: currentColor;
+	}
+	.sound.on i {
+		animation: hum 0.9s ease-in-out infinite alternate;
+	}
+	@keyframes hum {
+		from {
+			transform: scaleX(0.35);
 		}
+	}
+	.what {
+		left: 43.9vw;
+	}
+	/* As the line reaches the top, the pages move right and Contact appears at the edge */
+	.pages {
+		display: flex;
+		gap: 14px;
+		left: calc(67.2vw + var(--up, 0) * 13vw);
+	}
+	.contact {
+		right: 1.45vw;
+		opacity: calc((var(--up, 0) - 0.7) * 3.4);
+	}
+
+	.menu-tools {
+		display: none;
+	}
+	.menu-open .menu-tools {
+		display: contents;
+	}
+	.menu-open .bar {
+		visibility: hidden;
+	}
+	.banner-slot {
+		position: fixed;
+		inset: 0 0 auto 0;
+		z-index: 4;
+	}
+
+	/* Phones: three rows of two, the big logo at the bottom, and the usual banner and Menu button */
+	@media (max-width: 900px) {
 		.header {
-			align-items: flex-end;
 			justify-content: flex-start;
 			padding-bottom: 20px; /* same as the logo on the About page */
 		}
 		.header button img {
 			width: min(100vw, 110vh);
 		}
-		.grid-scroll {
-			padding: 0;
+		.menu-tools {
+			display: contents;
 		}
-		.grid-row {
-			display: block;
-			margin-bottom: 32px;
+		.line {
+			left: 16px;
+			right: 16px;
 		}
-		.image-cell {
-			width: 34vw;
-			margin-left: calc(8vw + var(--col) * 16.6vw);
+		.sound {
+			left: 16px;
+		}
+		.what {
+			left: auto;
+			right: 16px;
+			opacity: calc(1 - var(--up, 0) * 3); /* makes way for the Menu button */
+		}
+		.pages,
+		.contact {
+			display: none;
 		}
 	}
 </style>

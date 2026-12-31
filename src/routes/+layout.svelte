@@ -126,11 +126,11 @@
 	}
 
 	/* The homepage's footer line fades in with the rest of the page */
-	:global(html:has(.grid-scroll)) .footer {
+	:global(html:has(.home-scene)) .footer {
 		animation: reveal-fade 1s ease backwards;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		:global(html:has(.grid-scroll)) .footer {
+		:global(html:has(.home-scene)) .footer {
 			animation: none;
 		}
 	}
@@ -204,7 +204,7 @@
 		}
 		/* Like delvisunlimited.it: no footer on the homepage, only photos and the big logo.
 		   The details are at the bottom of the menu instead, so they are hidden behind it too. */
-		:global(html:has(.grid-scroll)) .footer,
+		:global(html:has(.home-scene)) .footer,
 		:global(html:has(.category-overlay)) .footer {
 			display: none;
 		}
