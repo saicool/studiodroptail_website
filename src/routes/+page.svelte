@@ -36,6 +36,7 @@
 	let popup = $state(-1); // the piece on show; it stays a moment longer than "piece", to close
 	let popupStart = $state.raw({ x: 0, y: 0 });
 	let popupScroller: HTMLElement | undefined = $state();
+	let popupLanded = $state(false); // the piece's page fills the screen
 	$effect(() => {
 		if (piece >= 0) popup = piece;
 	});
@@ -51,12 +52,13 @@
 
 	// Coming back from another page: the same moment of the homepage, and the same place in an open piece
 	let place = { get: () => 0, set: (_: number) => {} };
-	export const snapshot: Snapshot<{ pos: number; scrolled: number }> = {
-		capture: () => ({ pos: place.get(), scrolled: popupScroller?.scrollTop ?? 0 }),
-		restore: async ({ pos, scrolled }) => {
+	export const snapshot: Snapshot<{ pos: number; landed: boolean; scrolled: number }> = {
+		capture: () => ({ pos: place.get(), landed: popupLanded, scrolled: popupScroller?.scrollTop ?? 0 }),
+		restore: async ({ pos, landed, scrolled }) => {
 			place.set(pos);
-			if (piece < 0 || !scrolled || homeCards[piece].soon) return;
+			if (piece < 0 || !landed) return;
 			await loadPiece(homeCards[piece].href).catch(() => {});
+			popupLanded = true;
 			await tick();
 			await tick();
 			popupScroller?.scrollTo(0, scrolled);
@@ -186,7 +188,10 @@
 			if (opened !== wanted) {
 				const step = calm ? 1 : ms / (wanted ? 1000 : 750);
 				opened = wanted ? Math.min(1, opened + step) : Math.max(0, opened - step);
-				if (!opened) popup = -1;
+				if (!opened) {
+					popup = -1;
+					popupLanded = false;
+				}
 				changed = true;
 			}
 
@@ -290,7 +295,7 @@
 			smeared = false;
 			if (popup >= 0) {
 				// Only a print, and only while the piece is alone on the screen
-				if (opened === 1 && (popupScroller?.scrollTop ?? 0) < 8) brush?.press(e.clientX, e.clientY, stage.width, stage.height, true, coloursAt);
+				if (opened === 1 && !popupLanded && (popupScroller?.scrollTop ?? 0) < 8) brush?.press(e.clientX, e.clientY, stage.width, stage.height, true, coloursAt);
 				return;
 			}
 			pressed = { x: e.clientX, y: e.clientY };
@@ -414,6 +419,7 @@
 				start={popupStart}
 				onclose={closePiece}
 				bind:scroller={popupScroller}
+				bind:landed={popupLanded}
 			/>
 		{/key}
 	{/if}
@@ -512,6 +518,11 @@
 	.brush {
 		z-index: 4;
 		mix-blend-mode: difference;
+		transition: opacity 0.3s;
+	}
+	/* The print left by the click doesn't stay on the piece's own page */
+	.page:has(:global(.popup.staying)) .brush {
+		opacity: 0;
 	}
 	.line {
 		position: absolute;

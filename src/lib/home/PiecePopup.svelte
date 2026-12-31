@@ -1,6 +1,7 @@
 <!-- A homepage piece, opened. First only the piece itself, with "Close ×" for a mouse: a click anywhere
      closes it again. The × is made of thread. Scrolling pulls that thread out into the top edge of the
-     piece's real page, which rises from below; from then on the mouse is a normal mouse.
+     piece's real page, which rises from below; from then on the mouse is a normal mouse. Once the page
+     has risen it "lands": it is then simply the product page, and its logo leads back to the homepage.
      The piece's photo is not in here: it is the card itself, which the homepage draws larger. -->
 <script lang="ts" module>
 	import { preloadData } from '$app/navigation';
@@ -36,7 +37,8 @@
 </script>
 
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { flushSync, onMount } from 'svelte';
+	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
 	type Props = {
@@ -52,8 +54,10 @@
 		start: { x: number; y: number };
 		onclose: () => void;
 		scroller?: HTMLElement;
+		/** The piece's page fills the screen, and what came before it is gone */
+		landed?: boolean;
 	};
-	let { label, href, hasPage, thread, open, start, onclose, scroller = $bindable() }: Props = $props();
+	let { label, href, hasPage, thread, open, start, onclose, scroller = $bindable(), landed = $bindable(false) }: Props = $props();
 
 	/** How far to scroll, in screens, before the visitor counts as staying */
 	const STAY = 0.38;
@@ -69,27 +73,54 @@
 	let tails: SVGPathElement[] = $state([]);
 	let edges: SVGPathElement[] = $state([]);
 
-	// What was scrolled to is kept when the visitor comes back from another page (see +page.svelte)
 	const load = () =>
 		loadPiece(href).then(
 			(p) => ((piece = p), (failed = !p)),
 			() => (failed = true)
 		);
 
+	let lastTop = 0;
+	let down = true; // which way the visitor last scrolled
+	let touching = false;
+	let rest: ReturnType<typeof setTimeout> | undefined;
 	function onScroll() {
-		staying = !!scroller && scroller.scrollTop > scroller.clientHeight * STAY;
+		if (!scroller || landed) return;
+		const top = scroller.scrollTop;
+		staying = top > scroller.clientHeight * STAY;
+		if (top !== lastTop) down = top > lastTop;
+		lastTop = top;
+		wait();
+	}
+	function wait() {
+		clearTimeout(rest);
+		rest = setTimeout(settle, 140);
+	}
+	// When the scrolling comes to rest, a page that is on its way finishes its way, up or back down
+	function settle() {
+		if (!scroller || landed || touching || !open || !piece || !staying) return;
+		const height = scroller.clientHeight;
+		const top = scroller.scrollTop;
+		if (top < height - 1) {
+			const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+			return scroller.scrollTo({ top: down ? height : 0, behavior });
+		}
+		flushSync(() => (landed = true));
+		scroller.scrollTop = top - height;
+	}
+	function onTouch(e: TouchEvent) {
+		touching = e.touches.length > 0;
+		if (!touching && !landed) wait();
 	}
 
 	// While "Close ×" shows, a click anywhere closes, whatever is under it
 	function onClick(e: MouseEvent) {
-		if (staying && open) return;
+		if ((staying || landed) && open) return;
 		e.preventDefault();
 		e.stopPropagation();
 		if (open) onclose();
 	}
 	function onKey(e: KeyboardEvent) {
-		// A photo or the filters opened inside the page close first
-		if (e.key === 'Escape' && open && !scroller?.querySelector('[aria-modal="true"]')) onclose();
+		if (e.key === 'Escape' && open && !landed) onclose();
 	}
 
 	onMount(() => {
@@ -117,6 +148,8 @@
 			frame = requestAnimationFrame(draw);
 			const ms = Math.min(50, now - last);
 			last = now;
+			art.style.display = landed ? 'none' : '';
+			if (landed) return;
 			const after = (time: number) => (calm ? 1 : 1 - Math.exp(-ms / time));
 			const width = window.innerWidth;
 			const height = scroller?.clientHeight ?? 1;
@@ -149,7 +182,7 @@
 			}
 
 			// From the ×, the thread runs down to the page's edge and spreads along it both ways
-			const edge = height - scrolled;
+			const edge = height - scrolled - 1;
 			const x0 = x - 7, y0 = y + 7;
 			const reach = part(pulled, 0, 0.3);
 			const loose = part(pulled, 0.86, 1);
@@ -174,6 +207,7 @@
 
 		return () => {
 			cancelAnimationFrame(frame);
+			clearTimeout(rest);
 			window.removeEventListener('pointermove', move);
 			before?.focus?.({ preventScroll: true });
 		};
@@ -197,7 +231,8 @@
 <div
 	class="popup"
 	class:open
-	class:staying
+	class:staying={staying || landed}
+	class:landed
 	class:mouse
 	role="dialog"
 	aria-modal="true"
@@ -206,6 +241,9 @@
 	style:--thread={thread}
 	bind:this={scroller}
 	onscroll={onScroll}
+	ontouchstart={onTouch}
+	ontouchend={onTouch}
+	ontouchcancel={onTouch}
 	onclickcapture={onClick}
 >
 	<div class="first">
@@ -214,10 +252,7 @@
 	</div>
 	{#if piece}
 		<div class="sheet">
-			<div class="top">
-				<span>{label}</span>
-				<button onclick={onclose}>Close <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg></button>
-			</div>
+			<SiteHeader />
 			<piece.Page data={piece.data} />
 			<SiteFooter />
 		</div>
@@ -298,6 +333,7 @@
 		z-index: 3;
 		overflow: hidden auto;
 		overscroll-behavior: contain;
+		overflow-anchor: none;
 		scrollbar-width: none;
 		touch-action: pan-y pinch-zoom;
 		outline: none;
@@ -377,26 +413,29 @@
 	}
 	.popup:not(.open) .sheet {
 		opacity: 0;
+	}
+	.popup:not(.open, .landed) .sheet {
 		transform: translateY(14vh);
 	}
-	.top {
-		position: sticky;
-		top: 0;
-		z-index: 50;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		height: 58px;
-		padding: 0 1.42vw;
-		border-top: 2px solid transparent;
+	/* Where the pulled-out thread comes to lie; off the screen once the page has risen */
+	.staying:not(.landed) .sheet::before {
+		content: '';
+		position: absolute;
+		inset: -2px 0 auto;
+		height: 2px;
+		background: var(--thread);
+	}
+	/* The Menu button is fixed to the screen. While the page is rising it has to rise with it. */
+	.popup:not(.landed) :global(.header-group:not(:has(.category-overlay))) {
+		transform: translate(0);
+	}
+	.landed.open {
 		background: #fff;
-		font-size: var(--text);
-		font-weight: 450;
 	}
-	.staying .top {
-		border-color: var(--thread); /* where the pulled-out thread came to lie */
+	.landed .first {
+		display: none;
 	}
-	button {
+	.corner {
 		padding: 10px 0 10px 20px;
 		background: none;
 		border: 0;
@@ -406,7 +445,7 @@
 		font-weight: 450;
 		cursor: pointer;
 	}
-	button svg {
+	.corner svg {
 		width: 0.72em;
 		height: 0.72em;
 		margin-left: 0.2em;
@@ -416,7 +455,7 @@
 		stroke-linecap: round;
 		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
-	button:hover svg {
+	.corner:hover svg {
 		transform: rotate(90deg);
 	}
 	.corner {
@@ -480,9 +519,6 @@
 		.sheet {
 			--u: 1px;
 			--pad: 16px;
-		}
-		.top {
-			padding: 0 16px;
 		}
 		.corner {
 			right: 16px;
