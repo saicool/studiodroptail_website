@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { menu } from '$lib/motion';
+	import { glide, menu } from '$lib/motion';
 	import PhoneDetails from './PhoneDetails.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { art } from '$lib/data/art';
@@ -72,7 +72,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<svelte:window onkeydown={(e) => open && e.key === 'Escape' && glide(() => (open = false))} />
 
 	{#if open}
 		<div class="category-overlay" transition:menu>

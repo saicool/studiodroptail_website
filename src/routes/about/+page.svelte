@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
-	import { reveal } from '$lib/motion';
+	import { reveal, settled } from '$lib/motion';
 
 	let aboutEl: HTMLElement;
 
@@ -49,7 +49,7 @@
 		// Wait for the first-visit logo intro to finish, then a short pause, then glide
 		const html = document.documentElement;
 		let timer: ReturnType<typeof setTimeout>;
-		const begin = () => (timer = setTimeout(glide, 450));
+		const begin = () => settled().then(() => (timer = setTimeout(glide, 350)));
 		let observer: MutationObserver | undefined;
 		if (html.classList.contains('sdt-loading')) {
 			observer = new MutationObserver(() => {
@@ -178,6 +178,13 @@
 		align-items: center;
 		justify-content: center;
 		mix-blend-mode: difference;
+	}
+	/* As on the homepage: plain black while it glides */
+	:global(html.moving) .hero-logo {
+		mix-blend-mode: normal;
+	}
+	:global(html.moving) .hero-logo img {
+		filter: invert(1);
 	}
 	.hero-logo img {
 		width: 100vw;

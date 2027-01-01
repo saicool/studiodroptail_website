@@ -3,6 +3,7 @@
 	// you are on is grey, as on Dirty Hands. While the menu is open, "Menu" says "Close".
 	import { page } from '$app/state';
 	import SoundButton from './SoundButton.svelte';
+	import { glide } from '$lib/motion';
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 	const here = (path: string) => (!open && page.url.pathname === path ? 'page' : undefined);
 </script>
@@ -11,7 +12,7 @@
 	<!-- On computers it has its own place, on the left -->
 	<span class="sound"><SoundButton plain /></span>
 	<a href="/about" aria-current={here('/about')}>About</a>
-	<button onclick={() => (open = !open)} aria-expanded={open}><span class:off={open}>Menu</span><span class:off={!open}>Close</span></button>
+	<button onclick={() => glide(() => (open = !open))} aria-expanded={open}><span class:off={open}>Menu</span><span class:off={!open}>Close</span></button>
 	<!-- Not made yet: opens the "not yet" (404) page -->
 	<a href="/order" aria-current={here('/order')}>Order</a>
 </nav>

@@ -3,16 +3,20 @@
 	import { page } from '$app/state';
 	import SiteBrush from '$lib/components/SiteBrush.svelte';
 	import PhoneDetails from '$lib/components/PhoneDetails.svelte';
-	import { leaveForHome } from '$lib/motion';
+	import { glideTo, leaveForHome } from '$lib/motion';
 	import { preloadHome } from '$lib/data/home';
 	import { onMount } from 'svelte';
 	let { children } = $props();
 
-	// Clicking the logo: a soft fade to the homepage instead of a hard cut. (Not for the browser's
-	// Back button or a phone's back swipe, which should answer at once.)
+	// One soft movement between all pages (see lib/motion.ts). A phone's back swipe has its own.
 	onNavigate((navigation) => {
-		if (navigation.to?.route.id !== '/' || navigation.from?.route.id === '/') return;
-		if (navigation.type === 'popstate') return;
+		const { from, to, type } = navigation;
+		if (from?.url.pathname === to?.url.pathname || (from?.route.id === '/' && to?.route.id === '/')) return;
+		if (type === 'popstate' && matchMedia('(hover: none)').matches) return;
+		const gliding = glideTo(navigation.complete);
+		if (gliding) return gliding;
+		// Older browsers: a fade on the way to the homepage
+		if (to?.route.id !== '/' || type === 'popstate') return;
 		return leaveForHome();
 	});
 
@@ -147,7 +151,92 @@
 		}
 	}
 
-	/* Going to the homepage: everything but the banner fades to white */
+	/* The movement between pages and to and from the menu (glide() in lib/motion.ts) */
+	:global(:root) {
+		--glide: cubic-bezier(0.2, 0.8, 0.2, 1); /* quick to start, very soft to land, as on Dirty Hands */
+	}
+	:global(::view-transition) {
+		background: #fff;
+		pointer-events: none;
+	}
+	:global(::view-transition-group(*)) {
+		animation-duration: 0.9s;
+		animation-timing-function: cubic-bezier(0.65, 0, 0.1, 1);
+	}
+	:global(::view-transition-old(root)) {
+		animation: glide-out 0.35s ease both;
+	}
+	:global(::view-transition-new(root)) {
+		animation: glide-in 0.9s var(--glide) 0.12s both;
+	}
+	@keyframes -global-glide-out {
+		to {
+			opacity: 0;
+		}
+	}
+	@keyframes -global-glide-in {
+		from {
+			opacity: 0;
+			transform: translateY(36px);
+		}
+	}
+	/* These stay, or glide to their new place, while the page changes under them */
+	:global(.page-links) {
+		view-transition-name: links;
+	}
+	:global(.sound-button) {
+		view-transition-name: sound;
+	}
+	:global(:is(.header-group .logo, .menu-logo)) {
+		view-transition-name: logo;
+	}
+	:global(.banner) {
+		view-transition-name: banner;
+	}
+	/* The big logo of the homepage and of the top of the About page */
+	:global(:is(.home-scene .header, .hero-logo) img) {
+		view-transition-name: big-logo;
+	}
+	/* Each of them only once: what lies under the menu, or under an opened piece, doesn't count */
+	:global(.header-group:has(.category-overlay) .logo),
+	:global(.home-scene:is(.menu-open, :has(.popup)) .bar *),
+	:global(html.scrolled .hero-logo img),
+	:global(.home-scene.menu-open .header img),
+	:global(.home-scene:has(.popup) :is(.header img, .menu-tools *)) {
+		view-transition-name: none;
+	}
+	/* Present before and after: no fading in place. (The banner's text runs on.) */
+	:global(::view-transition-old(banner)) {
+		display: none;
+	}
+	:global(::view-transition-old(banner):only-child) {
+		display: block;
+	}
+	:global(::view-transition-new(banner)) {
+		animation: none;
+	}
+	:global(::view-transition-new(banner):only-child) {
+		animation: glide-appear 0.6s ease 0.2s both;
+	}
+	@keyframes -global-glide-appear {
+		from {
+			opacity: 0;
+		}
+	}
+	:global(::view-transition-old(*):only-child) {
+		animation-duration: 0.35s;
+	}
+	:global(::view-transition-new(*):only-child) {
+		animation-duration: 0.6s;
+		animation-delay: 0.2s;
+		animation-fill-mode: both;
+	}
+	/* Page parts have risen with the page already */
+	:global(html.glides .reveal:not(.arrives)) {
+		animation: none;
+	}
+
+	/* Older browsers, going to the homepage: everything but the banner fades to white */
 	:global(html.going-home :is(.site > main, .site > .hero, .footer, .header-group :is(.logo, .top-links), .category-overlay > *, .error-page > main)) {
 		opacity: 0;
 		transition: opacity 0.35s ease;

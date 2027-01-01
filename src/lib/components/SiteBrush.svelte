@@ -5,7 +5,7 @@
 	// The homepage has its own brush (routes/+page.svelte); this one takes over there when the menu
 	// or the page of a piece is open.
 	import { onMount } from 'svelte';
-	import { beforeNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createBrush } from '$lib/home/brush';
 	import { MASK, createSurroundings, readAhead } from '$lib/home/surroundings';
@@ -15,6 +15,7 @@
 	beforeNavigate((to) => {
 		if (!to.willUnload) leave();
 	});
+	afterNavigate(() => document.documentElement.classList.contains('moving') && canvas?.style.setProperty('display', 'none'));
 
 	const busy = () =>
 		document.documentElement.matches('.sdt-loading, .going-home') ||

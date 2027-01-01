@@ -76,6 +76,7 @@
 	// Only the letters are the link, because the white around them is for painting.
 	function openAbout(e: MouseEvent) {
 		if (leaving || (e.detail && !onLetters(e))) return;
+		if ('startViewTransition' in document) return void goto('/about');
 		leaving = true;
 		growLogo(false);
 		setTimeout(() => goto('/about'), 650);
@@ -473,8 +474,20 @@
 	.pieces {
 		animation: home-in 1s ease backwards;
 	}
-	:global(html.keep-logo) .header {
+	:global(html.keep-logo) .header,
+	:global(html.glides) :is(.header, .bar, .pieces) {
 		animation: none;
+	}
+	/* While the page glides to another, the letters that turn into their negative over photos are plain
+	   black, because each of them moves by itself then */
+	:global(html.moving) :is(.header, .bar) {
+		mix-blend-mode: normal;
+	}
+	:global(html.moving) .bar {
+		color: #000;
+	}
+	:global(html.moving) .header img {
+		filter: invert(1);
 	}
 	@keyframes home-in {
 		from {

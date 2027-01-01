@@ -30,7 +30,12 @@
 		position: sticky;
 		top: 0;
 		z-index: 50;
+		background: linear-gradient(#fff 20px, transparent 0); /* under the banner, which moves separately between pages */
 		font-family: 'Inter', sans-serif;
+	}
+
+	:global(.error-page) .header-group {
+		background: none;
 	}
 
 	.sticky {
