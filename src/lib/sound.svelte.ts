@@ -11,6 +11,9 @@ let ctx: AudioContext | undefined;
 let all: GainNode; // everything, for fading in and out
 let air: BiquadFilterNode; // what the background passes through
 let moves: GainNode;
+/** The two backgrounds play together; only the one of this page is heard */
+const grounds: Partial<Record<'home' | 'pages', GainNode>> = {};
+let place: 'home' | 'pages' = 'pages';
 const buffers: Partial<Record<Name, AudioBuffer>> = {};
 let covers = 0; // how many things lie over the page
 const OPEN = 18000, MUFFLED = 420; // Hz
@@ -29,18 +32,34 @@ function start() {
 	moves = c.createGain();
 	moves.gain.value = 0;
 	moves.connect(all);
-	for (const name of Object.keys(sounds) as Name[]) {
-		if (!sounds[name]) continue;
-		fetch(sounds[name])
-			.then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
-			.then((data) => c.decodeAudioData(data))
-			.then((buffer) => {
-				buffers[name] = buffer;
-				if (name === 'background') loop(buffer, air, loudness.background);
-				if (name === 'movement') loop(buffer, moves, 1);
-			})
-			.catch(() => {}); // the others go on without it
+	for (const name of ['home', 'pages'] as const) {
+		const ground = (grounds[name] = c.createGain());
+		ground.gain.value = heard(name);
+		ground.connect(air);
 	}
+	// What this page needs first
+	load(ground());
+	for (const name of ['movement', 'opening', 'landing'] as const) load(name);
+}
+
+/** Which background this page has */
+const ground = () => (sounds[place] ? place : 'pages');
+const heard = (name: 'home' | 'pages') => (name === ground() ? 1 : 0);
+
+const asked = new Set<Name>();
+function load(name: Name) {
+	if (!sounds[name] || asked.has(name) || !ctx) return;
+	asked.add(name);
+	const c = ctx;
+	fetch(sounds[name])
+		.then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+		.then((data) => c.decodeAudioData(data))
+		.then((buffer) => {
+			buffers[name] = buffer;
+			if (name === 'home' || name === 'pages') loop(buffer, grounds[name]!, loudness[name]);
+			if (name === 'movement') loop(buffer, moves, 1);
+		})
+		.catch(() => {}); // the others go on without it
 }
 
 /** Plays a recording over and over. Each round begins while the last one fades, so no seam is heard. */
@@ -120,7 +139,15 @@ export const sound = {
 	},
 	toggle() {
 		on = !on;
-		if (sounds.background) play(on);
+		if (sounds.pages || sounds.home) play(on);
+	},
+	/** On which page the visitor is: one background gives way to the other */
+	at(next: 'home' | 'pages') {
+		if (next === place) return;
+		place = next;
+		if (!ctx) return;
+		load(ground());
+		for (const name of ['home', 'pages'] as const) grounds[name]!.gain.setTargetAtTime(heard(name), ctx.currentTime, 0.7);
 	},
 	/** Something opens */
 	opening: () => once('opening'),
@@ -167,7 +194,7 @@ export function listen() {
 		finger = now;
 	}, quiet);
 	// Silent while another tab or app is in front; and phones may have stopped it on their own
-	document.addEventListener('visibilitychange', () => on && sounds.background && play(!document.hidden), quiet);
+	document.addEventListener('visibilitychange', () => on && play(!document.hidden), quiet);
 	addEventListener('pointerup', () => on && ctx?.state !== 'running' && ctx?.resume().catch(() => {}), quiet);
 	return () => gone.abort();
 }

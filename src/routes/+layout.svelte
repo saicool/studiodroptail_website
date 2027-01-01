@@ -23,6 +23,7 @@
 	});
 
 	onMount(listen);
+	$effect(() => sound.at(!page.error && page.route.id === '/' ? 'home' : 'pages'));
 
 	// Once a page has settled, fetch what the homepage opens with, so the logo works without a wait
 	onMount(() => {
