@@ -384,7 +384,7 @@
 				return;
 			}
 			pressed = { x: e.clientX, y: e.clientY };
-			brush?.press(e.clientX, e.clientY, stage.width, stage.height, !!(e.target as Element).closest?.('.links a, .bar a, .bar button'), coloursAt);
+			brush?.press(e.clientX, e.clientY, stage.width, stage.height, e.pointerType !== 'touch' && !!(e.target as Element).closest?.('.links a, .bar a, .bar button'), coloursAt);
 		}
 		function onMove(e: PointerEvent) {
 			if (!pressed || !e.isPrimary) return;

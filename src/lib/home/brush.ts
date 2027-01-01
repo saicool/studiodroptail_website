@@ -303,7 +303,7 @@ export function createBrush(canvas: HTMLCanvasElement) {
 			gl!.bindTexture(gl!.TEXTURE_2D, texture);
 			gl!.copyTexSubImage2D(gl!.TEXTURE_2D, 0, x0, y0, x0, y0, x1 - x0, y1 - y0);
 		}
-		until = performance.now() + 5500;
+		until = performance.now() + (WET + 2.6) * 1000;
 	}
 	// The cards as they are on the screen now, so that the paint knows where the photos are
 	const photos = gl.createTexture();

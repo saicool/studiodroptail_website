@@ -1,7 +1,8 @@
 <script lang="ts">
 	// The homepage's brush on every other page. Pressing and dragging paints wherever nothing else
 	// happens on a drag. Links, buttons and the photo slider keep working and only get a print, and so
-	// does writing, which can still be selected. On a phone a tap leaves a print; a swipe scrolls.
+	// does writing, which can still be selected. On a phone every swipe paints while it scrolls, as on the
+	// homepage and on the phone version of Dirty Hands; the browser does its own work undisturbed.
 	// The homepage has its own brush (routes/+page.svelte); this one takes over there when the menu
 	// or the page of a piece is open.
 	import { onMount } from 'svelte';
@@ -57,10 +58,13 @@
 
 		// The canvas lies on the page itself and scrolls along with it, so paint stays where it was put.
 		// For the next touch it moves to the part of the page that is then on the screen.
+		// Under a finger the page moves along with it, so there the canvas stays on the screen instead: on
+		// the page the finger would be standing still.
+		let onScreen = false;
 		let host: HTMLElement = document.body;
 		let top = 0;
 		let width = 1, height = 1;
-		const scrolled = () => (host === document.body ? window.scrollY : host.scrollTop);
+		const scrolled = () => (onScreen ? 0 : host === document.body ? window.scrollY : host.scrollTop);
 		const down = () => scrolled() - top;
 		function place(on: HTMLElement) {
 			if (canvas.parentElement !== on || host !== on) {
@@ -99,13 +103,17 @@
 		let held: { x: number; y: number; fromX: number; fromY: number; dragging: boolean } | null = null;
 		const point = () => held?.dragging && brush!.move(held.x, held.y + down());
 
-		function press(target: Element, x: number, y: number, onLink: boolean) {
+		function press(target: Element, x: number, y: number, onLink: boolean, finger = false) {
 			canvas.getAnimations().forEach((a) => a.cancel());
-			if (!frame) brush!.clear();
+			if (!frame || finger !== onScreen) {
+				brush!.clear();
+				onScreen = finger;
+				top = Math.floor(scrolled());
+			}
 			const w = document.documentElement.clientWidth, h = window.innerHeight;
 			width = w;
 			height = h;
-			canvas.style.cssText = `display: block; width: ${w}px; height: ${h}px`;
+			canvas.style.cssText = `display: block; position: ${finger ? 'fixed' : 'absolute'}; width: ${w}px; height: ${h}px`;
 			place(target.closest<HTMLElement>('.modal, .popup') ?? document.body);
 			around.look(width, height, down());
 			looked = performance.now();
@@ -116,16 +124,14 @@
 			}
 		}
 
-		let tap: { x: number; y: number; time: number; target: Element } | null = null;
 		let painting = false; // this press paints, so the browser must not select or drag anything
 		function onDown(e: PointerEvent) {
-			tap = null;
+			if (e.pointerType === 'touch') return; // see onTouchStart
 			painting = false;
 			const target = e.target as Element;
 			if (e.button || !e.isPrimary || busy() || !target.closest || target.closest('input, textarea')) return;
 			if (brush === undefined) return void start(); // very early: ready for the next one
 			if (!brush) return;
-			if (e.pointerType === 'touch') return void (tap = { x: e.clientX, y: e.clientY, time: e.timeStamp, target });
 			const only = reacts(target) || onLetters(target, e.clientX, e.clientY);
 			press(target, e.clientX, e.clientY, only);
 			if (only) return;
@@ -141,21 +147,45 @@
 			if (field?.matches('input, textarea')) (field as HTMLElement).blur();
 		}
 		function onMove(e: PointerEvent) {
-			if (!held || !e.isPrimary) return;
+			if (!held || !e.isPrimary || e.pointerType === 'touch') return;
 			if (!e.buttons) return onUp();
-			held.x = e.clientX;
-			held.y = e.clientY;
+			drag(e.clientX, e.clientY);
+		}
+		function drag(x: number, y: number) {
+			if (!held) return;
+			held.x = x;
+			held.y = y;
 			if (Math.hypot(held.x - held.fromX, held.y - held.fromY) > 6) held.dragging = true;
 			point();
 		}
 		function onUp(e?: PointerEvent) {
-			if (tap && e?.type === 'pointerup' && brush && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && e.timeStamp - tap.time < 500)
-				press(tap.target, tap.x, tap.y, reacts(tap.target));
-			tap = null;
+			if (e?.pointerType === 'touch') return;
 			if (held) brush?.lift();
-			else if (e?.pointerType === 'touch') brush?.lift();
 			held = null;
 		}
+
+		// Fingers. Once the browser scrolls it ends the pointer events, but these go on.
+		function onTouchStart(e: TouchEvent) {
+			if (held) brush?.lift();
+			held = null;
+			const target = e.target as Element;
+			if (e.touches.length > 1 || busy() || !target.closest || target.closest('input, textarea, select')) return;
+			if (brush === undefined) start();
+			if (!brush) return;
+			const { clientX: x, clientY: y } = e.touches[0];
+			press(target, x, y, false, true);
+			held = { x, y, fromX: x, fromY: y, dragging: false };
+		}
+		const onTouchMove = (e: TouchEvent) => drag(e.touches[0].clientX, e.touches[0].clientY);
+		function onTouchEnd() {
+			if (held) brush?.lift();
+			held = null;
+		}
+		const quiet = { passive: true, capture: true };
+		window.addEventListener('touchstart', onTouchStart, quiet);
+		window.addEventListener('touchmove', onTouchMove, quiet);
+		window.addEventListener('touchend', onTouchEnd, quiet);
+		window.addEventListener('touchcancel', onTouchEnd, quiet);
 		// Going to another page: the paint stays behind
 		leave = () => {
 			held = null;
@@ -178,6 +208,10 @@
 			brush?.destroy();
 			canvas.remove();
 			window.removeEventListener('scroll', onScroll, { capture: true });
+			window.removeEventListener('touchstart', onTouchStart, quiet);
+			window.removeEventListener('touchmove', onTouchMove, quiet);
+			window.removeEventListener('touchend', onTouchEnd, quiet);
+			window.removeEventListener('touchcancel', onTouchEnd, quiet);
 			window.removeEventListener('pointerdown', onDown);
 			window.removeEventListener('mousedown', onMouseDown);
 			window.removeEventListener('pointermove', onMove);
