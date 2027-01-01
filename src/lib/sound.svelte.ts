@@ -2,7 +2,7 @@
 // Dirty Hands (own code, own recordings; see data/sounds.ts): a quiet background, a texture that answers
 // to scrolling, swiping, clicks and links, a sweep when something opens, and the background muffled while
 // the menu or a piece lies over the page. It starts only with the Sound button.
-import { loudness, sounds, type Ground } from '$lib/data/sounds';
+import { loudness, rounds, sounds, type Ground } from '$lib/data/sounds';
 
 type Name = keyof typeof sounds;
 
@@ -61,15 +61,15 @@ function load(name: Name) {
 		.then((buffer) => {
 			buffers[name] = buffer;
 			if (name === 'movement') loop(buffer, moves, 1);
-			else if (name in grounds) loop(buffer, grounds[name as Ground]!, loudness[name]);
+			else if (name in grounds) loop(buffer, grounds[name as Ground]!, loudness[name], rounds[name]);
 		})
 		.catch(() => {}); // the others go on without it
 }
 
 /** Plays a recording over and over. Each round begins while the last one fades, so no seam is heard. */
-function loop(buffer: AudioBuffer, to: AudioNode, volume: number) {
+function loop(buffer: AudioBuffer, to: AudioNode, volume: number, round?: number) {
 	const c = ctx!;
-	const melt = Math.min(4, buffer.duration / 4);
+	const melt = round ? Math.max(0.02, buffer.duration - round) : Math.min(4, buffer.duration / 4);
 	const fade = (from: number, until: number) =>
 		Float32Array.from({ length: 33 }, (_, i) => volume * (until > from ? Math.sin((i / 32) * (Math.PI / 2)) : Math.cos((i / 32) * (Math.PI / 2))));
 	let next = c.currentTime + 0.05;
