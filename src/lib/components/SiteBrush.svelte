@@ -132,6 +132,12 @@
 			if (e.button || !e.isPrimary || busy() || !target.closest || target.closest('input, textarea')) return;
 			if (brush === undefined) return void start(); // very early: ready for the next one
 			if (!brush) return;
+			if (page.route.id === '/order' && !reacts(target)) {
+				// A click puts a piece on a shelf there, so only a drag paints, also from the writing
+				painting = true;
+				waiting = { target, x: e.clientX, y: e.clientY };
+				return;
+			}
 			const only = reacts(target) || onLetters(target, e.clientX, e.clientY);
 			press(target, e.clientX, e.clientY, only);
 			if (only) return;
@@ -146,7 +152,14 @@
 			const field = document.activeElement;
 			if (field?.matches('input, textarea')) (field as HTMLElement).blur();
 		}
+		let waiting: { target: Element; x: number; y: number } | null = null; // pressed, and not painting until it moves
 		function onMove(e: PointerEvent) {
+			if (waiting && e.buttons && e.pointerType !== 'touch' && Math.hypot(e.clientX - waiting.x, e.clientY - waiting.y) > 6) {
+				const { target, x, y } = waiting;
+				waiting = null;
+				press(target, x, y, false);
+				held = { x, y, fromX: x, fromY: y, dragging: false };
+			}
 			if (!held || !e.isPrimary || e.pointerType === 'touch') return;
 			if (!e.buttons) return onUp();
 			drag(e.clientX, e.clientY);
@@ -160,6 +173,7 @@
 		}
 		function onUp(e?: PointerEvent) {
 			if (e?.pointerType === 'touch') return;
+			waiting = null;
 			if (held) brush?.lift();
 			held = null;
 		}

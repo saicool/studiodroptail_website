@@ -30,8 +30,9 @@
 	// Catalogue pages (rugs, art, products) bring their own footer from the new design
 	// The About page also brings its own (newsletter) footer
 	// Error pages (404 etc.) always use this homepage footer
-	// The homepage has no footer
+	// The homepage and the Order page have no footer
 	const isHome = $derived(!page.error && page.route.id === '/');
+	const isOrder = $derived(!page.error && page.route.id === '/order');
 	const isCatalogue = $derived(
 		!page.error &&
 			((page.route.id?.startsWith('/(catalogue)') || page.route.id === '/about') ?? false)
@@ -45,7 +46,7 @@
 {@render children()}
 <SiteBrush />
 
-{#if !isCatalogue && !isHome}
+{#if !isCatalogue && !isHome && !isOrder}
 <footer class="footer">
 	<div class="footer-left">
 		<span>Studio Droptail. VAT ID FI35616665</span>

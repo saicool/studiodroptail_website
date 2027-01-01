@@ -10,7 +10,6 @@
 <nav class="page-links" aria-label="Main">
 	<a href="/about" aria-current={here('/about')}>About</a>
 	<button onclick={() => glide(() => (open = !open))} aria-expanded={open}><span class:off={open}>Menu</span><span class:off={!open}>Close</span></button>
-	<!-- Not made yet: opens the "not yet" (404) page -->
 	<a href="/order" aria-current={here('/order')}>Order</a>
 </nav>
 
