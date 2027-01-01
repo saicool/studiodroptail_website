@@ -8,7 +8,7 @@
 	import { createShelves } from '$lib/order/shelves';
 
 	// Words between ** are bold, as all over the site
-	const title = ['Made', 'to', '**Order**'];
+	const title = ['.Made', 'to', '**Order.**'];
 	const text = [
 		'Some pieces are found. **Others are imagined for you.** Studio Droptail creates **entirely bespoke** rugs, art, furniture and objects, each drawn for a single place and made by hand, in a scale, form, material and colour of its own.',
 		'**The collection** is another place to begin. Choose a work as it is, or let us reinterpret it for your space.',
@@ -35,7 +35,7 @@
 	<SiteHeader />
 
 	<main>
-		<h1 class="shelves" aria-label={title.map(plain).join(' ')}>
+		<h1 class="shelves" aria-label="Made to order">
 			{#each title as word, i}
 				<span class="shelf" style:--i={i} aria-hidden="true">
 					<span class="word" class:bold={word !== plain(word)}><span>{plain(word)}</span></span>
