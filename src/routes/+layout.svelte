@@ -5,6 +5,7 @@
 	import PhoneDetails from '$lib/components/PhoneDetails.svelte';
 	import { glideTo, leaveForHome } from '$lib/motion';
 	import { preloadHome } from '$lib/data/home';
+	import { listen, sound } from '$lib/sound.svelte';
 	import { onMount } from 'svelte';
 	let { children } = $props();
 
@@ -13,12 +14,15 @@
 		const { from, to, type } = navigation;
 		if (from?.url.pathname === to?.url.pathname || (from?.route.id === '/' && to?.route.id === '/')) return;
 		if (type === 'popstate' && matchMedia('(hover: none)').matches) return;
+		sound.opening();
 		const gliding = glideTo(navigation.complete);
 		if (gliding) return gliding;
 		// Older browsers: a fade on the way to the homepage
 		if (to?.route.id !== '/' || type === 'popstate') return;
 		return leaveForHome();
 	});
+
+	onMount(listen);
 
 	// Once a page has settled, fetch what the homepage opens with, so the logo works without a wait
 	onMount(() => {

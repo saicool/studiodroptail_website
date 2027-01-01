@@ -6,6 +6,7 @@
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
 	import PageLinks from '$lib/components/PageLinks.svelte';
+	import { sound } from '$lib/sound.svelte';
 	import SoundButton from '$lib/components/SoundButton.svelte';
 	import ContactLink from '$lib/components/ContactLink.svelte';
 	import TopLinks from '$lib/components/TopLinks.svelte';
@@ -44,6 +45,8 @@
 	$effect(() => {
 		if (piece >= 0) popup = piece;
 	});
+	const covered = $derived(piece >= 0 && !popupLanded);
+	$effect(() => (covered ? sound.cover() : undefined));
 	let popupCarries = $state(false); // the popup draws the piece now, on its way to the gallery
 	let popupBusy = $state(false); // the popup still has photos to put away before the piece goes back
 	// Collections have no photos of their own to show

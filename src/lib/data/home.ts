@@ -73,9 +73,6 @@ export const homeCards = [
 /** Opening a product shows its photos in a curved row around it. false: only the piece itself. */
 export const photoRow = true;
 
-/** The sound file for the "Sound" button, e.g. '/home/sound.mp3'. Empty until the sound is ready. */
-export const homeSound = '';
-
 export const homeLogo = '/Heading 1.svg';
 
 let ready: Promise<unknown> | undefined;

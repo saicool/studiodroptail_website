@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { glide, menu } from '$lib/motion';
+	import { sound } from '$lib/sound.svelte';
 	import PhoneDetails from './PhoneDetails.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { art } from '$lib/data/art';
@@ -21,6 +22,8 @@
 		open = false;
 		hoveredCategory = null;
 	});
+
+	$effect(() => (open ? sound.cover() : undefined));
 
 	// Phones: the page behind the open menu stays still
 	$effect(() => {

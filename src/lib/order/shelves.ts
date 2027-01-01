@@ -4,6 +4,7 @@
 // silhouette waits below the text: tapped, it goes to a shelf; dragged, it brings its trail along. Words make
 // way for whatever passes through them. Scrolling, or swiping the shelves, turns them: the first and the
 // third one way, the second the other, round and round.
+import { sound } from '$lib/sound.svelte';
 import type { orderPieces } from '$lib/data/order';
 
 type Piece = (typeof orderPieces)[number];
@@ -421,6 +422,7 @@ export function createShelves(root: HTMLElement, pieces: Piece[], calm: boolean)
 			if (t < 1) moving = true;
 			else if (!p.landed) {
 				p.landed = true;
+				if (!calm) sound.landing();
 				p.shelf.dips.push({ at: p.at, since: now });
 				if (!mouse) navigator.vibrate?.(14);
 				moving = true;
