@@ -2,7 +2,7 @@
 // Dirty Hands (own code, own recordings; see data/sounds.ts): a quiet background, a texture that answers
 // to scrolling, swiping, clicks and links, a sweep when something opens, and the background muffled while
 // the menu or a piece lies over the page. It starts only with the Sound button.
-import { loudness, rounds, sounds, type Ground } from '$lib/data/sounds';
+import { bar, bars, loudness, sounds, type Ground } from '$lib/data/sounds';
 
 type Name = keyof typeof sounds;
 
@@ -61,27 +61,30 @@ function load(name: Name) {
 		.then((buffer) => {
 			buffers[name] = buffer;
 			if (name === 'movement') loop(buffer, moves, 1);
-			else if (name in grounds) loop(buffer, grounds[name as Ground]!, loudness[name], rounds[name]);
+			else if (name in grounds) loop(buffer, grounds[name as Ground]!, loudness[name], bars[name]);
 		})
 		.catch(() => {}); // the others go on without it
 }
 
 /** Plays a recording over and over. Each round begins while the last one fades, so no seam is heard. */
-function loop(buffer: AudioBuffer, to: AudioNode, volume: number, round?: number) {
+function loop(buffer: AudioBuffer, to: AudioNode, volume: number, inBars?: number) {
 	const c = ctx!;
+	const round = inBars && inBars * bar;
 	const melt = round ? Math.max(0.02, buffer.duration - round) : Math.min(4, buffer.duration / 4);
 	const fade = (from: number, until: number) =>
 		Float32Array.from({ length: 33 }, (_, i) => volume * (until > from ? Math.sin((i / 32) * (Math.PI / 2)) : Math.cos((i / 32) * (Math.PI / 2))));
-	let next = c.currentTime + 0.05;
+	// Music joins on the bar that is going on now, a little way in
+	let next = round ? Math.floor(c.currentTime / bar) * bar : c.currentTime + 0.05;
 	const ahead = () => {
 		while (next < c.currentTime + 3) {
 			const source = c.createBufferSource(), gain = c.createGain();
 			source.buffer = buffer;
-			gain.gain.setValueAtTime(0, next);
-			gain.gain.setValueCurveAtTime(fade(0, 1), next, melt);
+			const at = Math.max(next, c.currentTime + 0.01);
+			gain.gain.setValueAtTime(0, at);
+			gain.gain.setValueCurveAtTime(fade(0, 1), at, melt);
 			gain.gain.setValueCurveAtTime(fade(1, 0), next + buffer.duration - melt, melt);
 			source.connect(gain).connect(to);
-			source.start(next);
+			source.start(at, at - next);
 			source.onended = () => gain.disconnect();
 			next += buffer.duration - melt;
 		}
