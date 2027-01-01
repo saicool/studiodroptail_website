@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Banner from './Banner.svelte';
 	import SiteMenu from './SiteMenu.svelte';
-	import MenuButton from './MenuButton.svelte';
+	import TopLinks from './TopLinks.svelte';
 
 	let menuOpen = $state(false);
 
@@ -21,7 +21,7 @@
 	</header>
 
 	<SiteMenu bind:open={menuOpen} />
-	<MenuButton bind:open={menuOpen} />
+	<TopLinks bind:open={menuOpen} />
 </div>
 
 
@@ -30,7 +30,12 @@
 		position: sticky;
 		top: 0;
 		z-index: 50;
+		background: linear-gradient(#fff 20px, transparent 0); /* under the banner, which moves separately between pages */
 		font-family: 'Inter', sans-serif;
+	}
+
+	:global(.error-page) .header-group {
+		background: none;
 	}
 
 	.sticky {
@@ -56,7 +61,7 @@
 		.sticky {
 			height: 64px;
 		}
-		/* Phones: the two-line logo on the left, the Menu button on the right */
+		/* Phones: the two-line logo on the left, the links on the right */
 		.logo {
 			left: 16px;
 			top: 32px;
@@ -65,6 +70,13 @@
 		.logo img {
 			width: 134px;
 			height: 37px;
+		}
+	}
+	/* The narrowest phones: room for the links */
+	@media (max-width: 374px) {
+		.logo img {
+			width: 112px;
+			height: 31px;
 		}
 	}
 </style>

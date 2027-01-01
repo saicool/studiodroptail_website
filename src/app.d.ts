@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** The homepage piece that is open, counted from 0 */
+			piece?: number;
+		}
 		// interface Platform {}
 	}
 }

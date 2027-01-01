@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { menu } from '$lib/motion';
+	import { glide, menu } from '$lib/motion';
+	import { sound } from '$lib/sound.svelte';
 	import PhoneDetails from './PhoneDetails.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { art } from '$lib/data/art';
@@ -12,7 +13,7 @@
 	const collectionsIn = (list: { designer: string }[]) =>
 		new Set(list.map((p) => p.designer.trim().toLowerCase())).size;
 
-	// The site menu (category list). Opens from the homepage logo and from every Menu button.
+	// The site menu (category list). Opens from the homepage logo and from "Menu" at the top of every page.
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 	let hoveredCategory = $state<number | null>(null);
 
@@ -21,6 +22,8 @@
 		open = false;
 		hoveredCategory = null;
 	});
+
+	$effect(() => (open ? sound.cover() : undefined));
 
 	// Phones: the page behind the open menu stays still
 	$effect(() => {
@@ -72,7 +75,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<svelte:window onkeydown={(e) => open && e.key === 'Escape' && glide(() => (open = false))} />
 
 	{#if open}
 		<div class="category-overlay" transition:menu>
@@ -347,6 +350,12 @@
 		.menu-logo img {
 			width: 134px;
 			height: 37px;
+		}
+	}
+	@media (max-width: 374px) {
+		.menu-logo img {
+			width: 112px;
+			height: 31px;
 		}
 	}
 </style>

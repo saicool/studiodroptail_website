@@ -1,12 +1,62 @@
 // How things move on the site. Timings and curves were measured on delvisunlimited.it.
 import { cubicInOut, cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
+import { tick } from 'svelte';
 import { preloadHome } from '$lib/data/home';
 
 const matches = (query: string) => window.matchMedia(query).matches;
 
 /** Visitors who asked their device for less motion get none of the movement below */
 const calm = () => matches('(prefers-reduced-motion: reduce)');
+
+/** Whether this browser can glide from one state of the page to the next. Older ones get a plain fade. */
+const glides = () => 'startViewTransition' in document && !calm();
+
+let latest: ViewTransition | undefined;
+
+/**
+ * The one movement of the whole site, used between pages and for opening and closing the menu: what
+ * was there fades, what comes rises softly into its place, and the line at the top (Sound, logo, About,
+ * Menu, Order) glides from where it was to where it will be. Styled in routes/+layout.svelte.
+ * "change" makes the change itself.
+ */
+export function glide(change: () => unknown): void {
+	if (!glides()) return void change();
+	const html = document.documentElement;
+	html.classList.add('moving', 'glides');
+	// Once the About page is scrolled its big logo fades with the page, instead of crossing the next one
+	html.classList.toggle('scrolled', scrollY > 40);
+	const now = (latest = document.startViewTransition(async () => {
+		html.classList.remove('scrolled');
+		await change();
+		await tick();
+	}));
+	now.ready.catch(() => {}); // skipped, e.g. because the next one has already begun
+	now.updateCallbackDone.catch(() => {});
+	now.finished.catch(() => {}).then(() => {
+		if (latest !== now) return;
+		latest = undefined;
+		html.classList.remove('moving');
+	});
+}
+
+/** Resolves when nothing is gliding any more */
+export const settled = async () => void (await latest?.finished.catch(() => {}));
+
+/** For a click from one page to another. "complete" resolves when the new page is there. */
+export function glideTo(complete: Promise<unknown>): Promise<void> | undefined {
+	if (!glides()) return;
+	return new Promise((ready) =>
+		glide(async () => {
+			ready();
+			await complete.catch(() => {});
+			await tick();
+			// A moment for the first photos, so that they rise with the page instead of popping in
+			const photos = [...document.querySelectorAll('img')].filter((img) => !img.complete && img.getBoundingClientRect().top < innerHeight);
+			await Promise.race([Promise.all(photos.map((img) => img.decode().catch(() => {}))), new Promise((done) => setTimeout(done, 180))]);
+		})
+	);
+}
 
 let observer: IntersectionObserver | undefined;
 
@@ -28,6 +78,7 @@ function show(entries: IntersectionObserverEntry[]) {
 				]);
 			}
 			node.style.setProperty('--order', String(order));
+			node.classList.add('arrives');
 			node.classList.remove('reveal-wait');
 		});
 }
@@ -39,6 +90,8 @@ function show(entries: IntersectionObserverEntry[]) {
  */
 export function reveal(node: HTMLElement) {
 	if (calm()) return;
+	// What comes with a new page rises together with that page
+	if (!document.documentElement.classList.contains('moving')) node.classList.add('arrives');
 	// One frame later, because the page only goes to its scroll position just after this runs
 	const frame = requestAnimationFrame(() => {
 		if (node.getBoundingClientRect().top < window.innerHeight - 50) return;
@@ -79,8 +132,9 @@ export function soft(_node: Element, { duration = 300 } = {}): TransitionConfig 
 	return { duration: calm() ? 0 : duration, easing: cubicOut, css: (t) => `opacity: ${t}` };
 }
 
-/** The menu: slides in from the left on phones, fades in on computers */
+/** The menu in older browsers: slides in from the left on phones, fades in on computers */
 export function menu(node: Element): TransitionConfig {
+	if (glides()) return { duration: 0 };
 	if (calm() || !matches('(max-width: 900px)')) return soft(node);
 	return { duration: 500, easing: cubicInOut, css: (_t, u) => `transform: translateX(${-100 * u}%)` };
 }
