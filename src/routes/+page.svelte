@@ -236,6 +236,13 @@
 				sideWas = strip.side;
 			}
 
+			// Phones: nothing comes before the first screen. What has been scrolled can be scrolled back.
+			if (stage.phone && goal < 0) {
+				goal = glide = 0;
+				pos = Math.max(0, pos);
+				changed = true;
+			}
+
 			const gap = goal - pos;
 			if (Math.abs(gap) > 0.2) {
 				pos += gap * (calm ? 1 : 1 - Math.exp(-ms / 130));
