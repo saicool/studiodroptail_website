@@ -34,6 +34,11 @@ export const bars: Partial<Record<keyof typeof sounds, number>> = { home: 20, ru
 /** How loud each of them is, to balance the recordings */
 export const loudness = { home: 0.14, studio: 0.5, rugs: 0.2, art: 0.3, wood: 0.4, movement: 0.22, opening: 0.35, landing: 0.5 };
 
+/** false: only the homepage has sound, all other pages are silent (the owner's wish of 1 January 2027, while
+ * they collect opinions). true: every page has its own, as set below, and the credit for the loom is back on
+ * the legal page. */
+export const everywhere = false;
+
 /** What plays behind a page */
 export type Ground = 'home' | 'studio' | 'rugs' | 'art' | 'wood';
 

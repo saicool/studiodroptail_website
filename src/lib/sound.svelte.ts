@@ -2,7 +2,7 @@
 // Dirty Hands (own code, own recordings; see data/sounds.ts): a quiet background, a texture that answers
 // to scrolling, swiping, clicks and links, a sweep when something opens, and the background muffled while
 // the menu or a piece lies over the page. It starts only with the Sound button.
-import { bar, bars, loudness, sounds, type Ground } from '$lib/data/sounds';
+import { bar, bars, everywhere, loudness, sounds, type Ground } from '$lib/data/sounds';
 
 type Name = keyof typeof sounds;
 
@@ -14,6 +14,8 @@ let moves: GainNode;
 /** The backgrounds visited so far play together; only the one of this page is heard */
 const grounds: Partial<Record<Ground, GainNode>> = {};
 let place: Ground = 'studio';
+/** Whether this page has any sound at all */
+const here = () => everywhere || place === 'home';
 const buffers: Partial<Record<Name, AudioBuffer>> = {};
 let covers = 0; // how many things lie over the page
 const OPEN = 18000, MUFFLED = 420; // Hz
@@ -135,8 +137,8 @@ function play(now: boolean) {
 		ctx.resume().catch(() => {});
 		ease(all.gain, 1, 3);
 	} else {
-		ease(all.gain, 0, 0.8);
-		sleep = setTimeout(() => ctx?.suspend().catch(() => {}), 900);
+		ease(all.gain, 0, on ? 1.6 : 0.8);
+		sleep = setTimeout(() => ctx?.suspend().catch(() => {}), 1700);
 	}
 }
 
@@ -146,13 +148,15 @@ export const sound = {
 	},
 	toggle() {
 		on = !on;
-		play(on);
+		if (here()) play(on);
 	},
 	/** On which page the visitor is: one background gives way to the other */
 	at(next: Ground) {
 		if (next === place) return;
+		const before = here();
 		place = next;
-		if (!ctx) return;
+		if (on && here() !== before) play(here()); // silent pages: the music waits where it was
+		if (!ctx || !here()) return;
 		enter(0);
 		for (const name in grounds) grounds[name as Ground]!.gain.setTargetAtTime(name === ground() ? 1 : 0, ctx.currentTime, 0.7);
 	},
@@ -201,7 +205,7 @@ export function listen() {
 		finger = now;
 	}, quiet);
 	// Silent while another tab or app is in front; and phones may have stopped it on their own
-	document.addEventListener('visibilitychange', () => on && play(!document.hidden), quiet);
-	addEventListener('pointerup', () => on && ctx?.state !== 'running' && ctx?.resume().catch(() => {}), quiet);
+	document.addEventListener('visibilitychange', () => on && here() && play(!document.hidden), quiet);
+	addEventListener('pointerup', () => on && here() && ctx?.state !== 'running' && ctx?.resume().catch(() => {}), quiet);
 	return () => gone.abort();
 }

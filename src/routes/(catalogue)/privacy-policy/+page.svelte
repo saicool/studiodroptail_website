@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { everywhere } from '$lib/data/sounds';
 	import { reveal } from '$lib/motion';
 
 	// Privacy policy, cookies and legal notice on one page.
@@ -123,18 +124,20 @@
 			</div>
 		</section>
 
-		<section class="reveal" use:reveal>
-			<h2><strong>.Sound</strong> credits.</h2>
-			<div>
-				<p>
-					The loom heard on this website:
-					<a href="https://freesound.org/s/368577/" target="_blank" rel="noopener noreferrer">Kangaspuut, an old wooden loom from 1857 weaving a rag rug</a>,
-					recorded by YleArkisto, licensed under
-					<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
-					and edited by Studio Droptail.
-				</p>
-			</div>
-		</section>
+		{#if everywhere}
+			<section class="reveal" use:reveal>
+				<h2><strong>.Sound</strong> credits.</h2>
+				<div>
+					<p>
+						The loom heard on this website:
+						<a href="https://freesound.org/s/368577/" target="_blank" rel="noopener noreferrer">Kangaspuut, an old wooden loom from 1857 weaving a rag rug</a>,
+						recorded by YleArkisto, licensed under
+						<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+						and edited by Studio Droptail.
+					</p>
+				</div>
+			</section>
+		{/if}
 	</div>
 
 	<section id="legal-notice" class="legal">
