@@ -138,6 +138,9 @@
 		let pos = 0; // what is on the screen, gliding after it
 		let changed = true;
 		let glide = 0; // phones: how fast the page goes on after a swipe, px per ms
+		const GLIDE = 480; // how long that lasts, ms
+		let landing = 0; // phones: on its way to the first screen, and how gently, ms
+		let floor = 0; // phones: how far back the page can go
 		const strip = { side: 0, swing: 0, first: 0, pitch: 1 };
 		let sideGoal = 0;
 		let sideWas = 0;
@@ -223,7 +226,7 @@
 			if (glide) {
 				if (popup >= 0) glide = 0;
 				goal = pos += glide * ms;
-				glide *= Math.exp(-ms / 480);
+				glide *= Math.exp(-ms / GLIDE);
 				if (Math.abs(glide) < 0.01) glide = 0;
 				changed = true;
 			}
@@ -236,11 +239,34 @@
 				sideWas = strip.side;
 			}
 
-			// Phones: nothing comes before the first screen. What has been scrolled can be scrolled back.
-			if (stage.phone && goal < 0) {
-				goal = glide = 0;
-				pos = Math.max(0, pos);
-				changed = true;
+			// Phones: the first screen is always the top. Nothing comes before it, also after a whole loop;
+			// and when it comes in again from below, the page goes on by itself until it stands in its place,
+			// however fast or slow the swipe was.
+			if (stage.phone) {
+				const near = stage.total - stage.height * 0.25;
+				if (!trail.length && !landing && popup < 0) {
+					// The same slowing down as the glide, only with its end on the first screen
+					if (glide > 0 && pos + glide * GLIDE > near) landing = Math.min(GLIDE, Math.max(120, (stage.total - pos) / glide));
+					else if (!glide && pos > near && Math.abs(goal - pos) < 1) landing = 300;
+				}
+				if (landing) {
+					glide = 0;
+					goal = pos = stage.total - (stage.total - pos) * Math.exp(-ms / landing);
+					if (stage.total - pos < 0.4) goal = pos = stage.total;
+					changed = true;
+				}
+				if (goal < floor) {
+					goal = floor;
+					pos = Math.max(floor, pos);
+					glide = 0;
+					changed = true;
+				}
+				if (pos >= stage.total) {
+					pos -= stage.total;
+					goal -= stage.total;
+					landing = floor = 0;
+					changed = true;
+				}
 			}
 
 			const gap = goal - pos;
@@ -314,6 +340,7 @@
 			let d = e.deltaY;
 			if (e.deltaMode === 1) d *= 16; // lines
 			else if (e.deltaMode === 2) d *= window.innerHeight; // pages
+			landing = 0;
 			goal += d;
 		}
 		// A finger holds the page: it moves exactly along, and glides on when let go. On phones a sideways
@@ -329,8 +356,9 @@
 			const { clientX: x, clientY: y } = e.touches[0];
 			trail = [{ x, y, t: e.timeStamp }];
 			axis = '';
-			glide = 0;
+			glide = landing = 0;
 			goal = pos;
+			floor = pos > stage.total - stage.height * 0.25 ? pos : 0;
 			const at = ((pos % stage.total) + stage.total) % stage.total;
 			const shift = firstScreenAt(at, stage);
 			const strips = stripMetrics(stage, shapes.length);
@@ -366,6 +394,7 @@
 			const ms = e.timeStamp - end.t < 60 ? end.t - start.t : 0;
 			const speed = (v: number) => (ms > 0 ? Math.max(-5, Math.min(5, v / ms)) : 0);
 			if (axis === 'y') {
+				floor = 0;
 				if (stage.phone) glide = speed(start.y - end.y);
 				else goal += speed(start.y - end.y) * 420;
 			} else if (axis === 'x' && onStrip) {
