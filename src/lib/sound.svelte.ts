@@ -2,7 +2,7 @@
 // Dirty Hands (own code, own recordings; see data/sounds.ts): a quiet background, a texture that answers
 // to scrolling, swiping, clicks and links, a sweep when something opens, and the background muffled while
 // the menu or a piece lies over the page. It starts only with the Sound button.
-import { loudness, sounds } from '$lib/data/sounds';
+import { loudness, sounds, type Ground } from '$lib/data/sounds';
 
 type Name = keyof typeof sounds;
 
@@ -11,9 +11,9 @@ let ctx: AudioContext | undefined;
 let all: GainNode; // everything, for fading in and out
 let air: BiquadFilterNode; // what the background passes through
 let moves: GainNode;
-/** The two backgrounds play together; only the one of this page is heard */
-const grounds: Partial<Record<'home' | 'pages', GainNode>> = {};
-let place: 'home' | 'pages' = 'pages';
+/** The backgrounds visited so far play together; only the one of this page is heard */
+const grounds: Partial<Record<Ground, GainNode>> = {};
+let place: Ground = 'studio';
 const buffers: Partial<Record<Name, AudioBuffer>> = {};
 let covers = 0; // how many things lie over the page
 const OPEN = 18000, MUFFLED = 420; // Hz
@@ -32,19 +32,23 @@ function start() {
 	moves = c.createGain();
 	moves.gain.value = 0;
 	moves.connect(all);
-	for (const name of ['home', 'pages'] as const) {
-		const ground = (grounds[name] = c.createGain());
-		ground.gain.value = heard(name);
-		ground.connect(air);
-	}
 	// What this page needs first
-	load(ground());
+	enter(1);
 	for (const name of ['movement', 'opening', 'landing'] as const) load(name);
 }
 
 /** Which background this page has */
-const ground = () => (sounds[place] ? place : 'pages');
-const heard = (name: 'home' | 'pages') => (name === ground() ? 1 : 0);
+const ground = () => (sounds[place] ? place : 'studio');
+/** Brings this page's background in, from "level", the first time it is needed */
+function enter(level: number) {
+	const name = ground();
+	if (!grounds[name]) {
+		const gain = (grounds[name] = ctx!.createGain());
+		gain.gain.value = level;
+		gain.connect(air);
+	}
+	load(name);
+}
 
 const asked = new Set<Name>();
 function load(name: Name) {
@@ -56,8 +60,8 @@ function load(name: Name) {
 		.then((data) => c.decodeAudioData(data))
 		.then((buffer) => {
 			buffers[name] = buffer;
-			if (name === 'home' || name === 'pages') loop(buffer, grounds[name]!, loudness[name]);
 			if (name === 'movement') loop(buffer, moves, 1);
+			else if (name in grounds) loop(buffer, grounds[name as Ground]!, loudness[name]);
 		})
 		.catch(() => {}); // the others go on without it
 }
@@ -139,15 +143,15 @@ export const sound = {
 	},
 	toggle() {
 		on = !on;
-		if (sounds.pages || sounds.home) play(on);
+		play(on);
 	},
 	/** On which page the visitor is: one background gives way to the other */
-	at(next: 'home' | 'pages') {
+	at(next: Ground) {
 		if (next === place) return;
 		place = next;
 		if (!ctx) return;
-		load(ground());
-		for (const name of ['home', 'pages'] as const) grounds[name]!.gain.setTargetAtTime(heard(name), ctx.currentTime, 0.7);
+		enter(0);
+		for (const name in grounds) grounds[name as Ground]!.gain.setTargetAtTime(name === ground() ? 1 : 0, ctx.currentTime, 0.7);
 	},
 	/** Something opens */
 	opening: () => once('opening'),

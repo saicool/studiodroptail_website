@@ -5,6 +5,7 @@
 	import PhoneDetails from '$lib/components/PhoneDetails.svelte';
 	import { glideTo, leaveForHome } from '$lib/motion';
 	import { preloadHome } from '$lib/data/home';
+	import { groundOf } from '$lib/data/sounds';
 	import { listen, sound } from '$lib/sound.svelte';
 	import { onMount } from 'svelte';
 	let { children } = $props();
@@ -23,7 +24,7 @@
 	});
 
 	onMount(listen);
-	$effect(() => sound.at(!page.error && page.route.id === '/' ? 'home' : 'pages'));
+	$effect(() => sound.at(groundOf(page.error ? null : page.route.id, page.params.category)));
 
 	// Once a page has settled, fetch what the homepage opens with, so the logo works without a wait
 	onMount(() => {
