@@ -131,6 +131,7 @@
 		const brush = createBrush(brushCanvas);
 		const curve = homeCards.map(() => 0); // how far each card has curved under the mouse
 		let stage: Stage = { width: 1, height: 1, logoTop: 1, phone: false, total: 1 };
+		let full = 1; // height of the canvases; on phones more than the first screen (stage.height), see .page
 		let boxes = homeCards.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
 		let words: DOMRect[] = [];
 		let goal = 0; // where the visitor has scrolled to, in px; it never ends, the page loops
@@ -158,17 +159,18 @@
 
 		function measure() {
 			const width = window.innerWidth;
-			const height = cardCanvas.clientHeight;
+			const phone = width <= 900;
+			full = cardCanvas.clientHeight;
+			const height = phone ? header.offsetHeight : full;
 			const share = pos / stage.total; // stay at the same moment when the window changes
 			const big = logoBox();
 			// The letters start 70px down in "Heading 1.svg", which is 1536 wide
-			const phone = width <= 900;
 			const sized = stage.total > 1;
 			stage = { width, height, logoTop: big.top + (big.width * 68) / 1536, phone, total: phone ? height + list.offsetHeight : height * SCREENS };
 			if (sized) goal = pos = share * stage.total;
 			if (phone) {
 				const [one, two] = list.querySelectorAll('li');
-				strip.first = height + one.offsetTop + 10;
+				strip.first = height + one.offsetTop + one.firstElementChild!.clientHeight / 2;
 				strip.pitch = two.offsetTop - one.offsetTop;
 				sideGoal = strip.side = Math.min(strip.side, stripMetrics(stage, shapes.length).max);
 			}
@@ -267,11 +269,11 @@
 					a.style.visibility = c.opacity ? 'visible' : 'hidden';
 				});
 				order = list.map((_, i) => i).filter((i) => list[i].opacity).sort((a, b) => list[b].z - list[a].z);
-				if (cards?.draw(list, stage, ms)) changed = true;
+				if (cards?.draw(list, { ...stage, height: full }, ms)) changed = true;
 				if (stage.phone) layPhone(p * stage.total);
 				else layLine(p);
 			}
-			brush?.draw(now, ms, stage.width, stage.height, cardCanvas, coloursAt);
+			brush?.draw(now, ms, stage.width, full, cardCanvas, coloursAt);
 		}
 
 		/** Computers: the text line goes up to the top and back */
@@ -380,11 +382,11 @@
 			smeared = false;
 			if (popup >= 0) {
 				// Only a print, and only while the piece is alone on the screen
-				if (opened === 1 && !popupLanded && (popupScroller?.scrollTop ?? 0) < 8) brush?.press(e.clientX, e.clientY, stage.width, stage.height, true, coloursAt);
+				if (opened === 1 && !popupLanded && (popupScroller?.scrollTop ?? 0) < 8) brush?.press(e.clientX, e.clientY, stage.width, full, true, coloursAt);
 				return;
 			}
 			pressed = { x: e.clientX, y: e.clientY };
-			brush?.press(e.clientX, e.clientY, stage.width, stage.height, e.pointerType !== 'touch' && !!(e.target as Element).closest?.('.links a, .bar a, .bar button'), coloursAt);
+			brush?.press(e.clientX, e.clientY, stage.width, full, e.pointerType !== 'touch' && !!(e.target as Element).closest?.('.links a, .bar a, .bar button'), coloursAt);
 		}
 		function onMove(e: PointerEvent) {
 			if (!pressed || !e.isPrimary) return;
@@ -779,12 +781,28 @@
 	   them, the text line in the middle of the screen and the big logo at the bottom, which scroll away over
 	   the list of names. The photos fly in front of it all, under the links. */
 	@media (max-width: 900px) {
+		/* The first screen is the part that Safari's bar at the bottom leaves free. The page itself goes on
+		   behind that bar, where the top of the list already shows. */
 		.page {
 			--text: 14px;
+			--first: 100vh;
+			--whole: 100vh;
+			height: var(--whole);
 		}
+		@supports (height: 100svh) {
+			.page {
+				--first: 100svh;
+				--whole: 100lvh;
+			}
+		}
+		/* The letters run from margin to margin and end 39px above the list. (In the file they start at
+		   1.6% and end at 93.2% of its width, with 2.7% of it below them.) */
 		.header {
-			--logo: min(100vw, 110vh);
-			padding: 0 0 30px;
+			--logo: min((100vw - 32px) * 1.0925, 1.1 * var(--first));
+			position: absolute;
+			inset: 0 0 auto;
+			height: var(--first);
+			padding: 0 0 calc(39px - 0.0267 * var(--logo)) calc(16px - 0.0163 * var(--logo));
 			z-index: 0;
 		}
 		.pieces,
@@ -822,7 +840,7 @@
 		}
 		.first,
 		.list {
-			--row: 20px;
+			--row: 19px;
 			display: block;
 			position: absolute;
 			left: 0;
@@ -832,7 +850,7 @@
 			font: 450 var(--line-size) / var(--row) var(--line-font);
 		}
 		.first {
-			top: calc(50% - 17px);
+			top: calc(var(--first) / 2 - 17px);
 			padding: 0 16px;
 			text-align: center;
 		}
@@ -843,7 +861,7 @@
 		}
 		.list {
 			top: 0;
-			min-height: 100%; /* so that the first screen has gone before it comes in again */
+			min-height: calc(2 * var(--whole) - var(--first)); /* so that the first screen has gone before it comes in again */
 			padding: calc(6 * var(--row)) 16px calc(7 * var(--row));
 			list-style: none;
 			background: repeating-linear-gradient(#e3e2e0 0 1px, transparent 1px var(--row));

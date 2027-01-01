@@ -43,8 +43,12 @@
 	.on path + path {
 		opacity: 1;
 	}
-	/* Room for a finger */
 	@media (max-width: 900px) {
+		svg {
+			width: 20px;
+			margin-right: 8px;
+		}
+		/* Room for a finger */
 		button::before {
 			content: '';
 			position: absolute;
