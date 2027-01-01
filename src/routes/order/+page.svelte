@@ -7,13 +7,17 @@
 	import { firstPiece, orderPieces } from '$lib/data/order';
 	import { createShelves } from '$lib/order/shelves';
 
-	const title = ['Made', 'to', 'order'];
+	// Words between ** are bold, as all over the site
+	const title = ['Made', 'to', '**Order**'];
 	const text = [
-		'Everything we make can be made for you alone. Bring us a sketch, a floor plan or only a feeling, and we design the piece with you and make it by hand, in its own size, shape, material and colour. One hundred percent bespoke.',
-		'You can also begin with a piece from our collection, as it is or changed to suit your space.',
-		'We work with architects and interior designers around the world, on single pieces and on contract projects. For other brands we work white label: made by our hands, under your name.',
-		'Tell us what you have in mind.'
-	].map((paragraph) => paragraph.split(' '));
+		'Some pieces are found. **Others are imagined for you.** Studio Droptail creates **entirely bespoke** rugs, art, furniture and objects, each drawn for a single place and made by hand, in a scale, form, material and colour of its own.',
+		'**The collection** is another place to begin. Choose a work as it is, or let us reinterpret it for your space.',
+		'We work alongside **architects and interior designers** around the world, from the singular piece to the complete **contract project.** For other houses, we create under **white label:** our hands, your name.',
+		'**Tell us what you are imagining.**'
+	].map((paragraph) =>
+		paragraph.split('**').flatMap((part, i) => part.trim().split(' ').map((word) => ({ word, bold: i % 2 === 1 }))).filter(({ word }) => word)
+	);
+	const plain = (word: string) => word.replaceAll('**', '');
 
 	let root: HTMLElement;
 	onMount(() => createShelves(root, orderPieces, matchMedia('(prefers-reduced-motion: reduce)').matches));
@@ -31,10 +35,10 @@
 	<SiteHeader />
 
 	<main>
-		<h1 class="shelves" aria-label={title.join(' ')}>
+		<h1 class="shelves" aria-label={title.map(plain).join(' ')}>
 			{#each title as word, i}
 				<span class="shelf" style:--i={i} aria-hidden="true">
-					<span class="word"><span>{word}</span></span>
+					<span class="word" class:bold={word !== plain(word)}><span>{plain(word)}</span></span>
 					<svg preserveAspectRatio="none"><path d="M0 12H3000" /></svg>
 				</span>
 			{/each}
@@ -43,13 +47,13 @@
 		<div class="text">
 			{#each text as words, p}
 				<p style:--i={p}>
-					{#each words as word, i}{i ? ' ' : ''}<span class="w">{word}</span>{/each}
+					{#each words as { word, bold }, i}{i ? ' ' : ''}<svelte:element this={bold ? 'b' : 'span'} class="w">{word}</svelte:element>{/each}
 				</p>
 			{/each}
 		</div>
 
 		<div class="foot">
-			<a class="mail" href="mailto:info@studiodroptail.com?subject=Order">info@studiodroptail.com</a>
+			<a class="mail" href="mailto:info@studiodroptail.com?subject=Order"><b>info@</b>studiodroptail.com</a>
 			<button class="waiting" aria-label="Put this piece on a shelf">
 				<img src={firstPiece.src} width={firstPiece.width} height={firstPiece.height} alt="" draggable="false" />
 			</button>
@@ -144,6 +148,11 @@
 			opacity: 0;
 			transform: translateX(var(--from, 12vw));
 		}
+	}
+
+	.shelf :global(.bold),
+	.order b {
+		font-weight: 700;
 	}
 
 	.text {
