@@ -133,7 +133,7 @@ export function createSurroundings() {
 				if (look) things.push({ ...within(el), colours: look.colours, behind: 0, look });
 			}
 			things.reverse(); // the one on top first
-			for (const el of root.querySelectorAll('h1, h2, h3, p, dt, dd, li, figcaption, address, .caption, .filter, .category-name, .logo img, .hero-logo img, .page-links, .contact-link, .bottom > *, .contacts .grid > *')) {
+			for (const el of root.querySelectorAll('h1, h2, h3, p, dt, dd, li, figcaption, address, .caption, .filter, .category-name, .logo img, .hero-logo img, .page-links, .sound-button, .bottom > *, .contacts .grid > *')) {
 				range.selectNodeContents(el);
 				const r = (el instanceof HTMLImageElement ? el : range).getBoundingClientRect();
 				// Writing has to be clearly nearer than a photo, as on the homepage

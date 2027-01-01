@@ -1,14 +1,14 @@
 <script lang="ts">
-	// The links in the logo row, in the same place on every page and over the open menu:
-	// About, Menu, Order where the homepage has them, and Contact in the right corner.
+	// The line on either side of the logo, the same on every page and over the open menu:
+	// Sound on the left, About, Menu, Order on the right. (Contact is on the homepage only.)
 	import PageLinks from './PageLinks.svelte';
-	import ContactLink from './ContactLink.svelte';
+	import SoundButton from './SoundButton.svelte';
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 </script>
 
 <div class="top-links">
+	<span class="sound"><SoundButton /></span>
 	<PageLinks bind:open />
-	<span class="contact"><ContactLink /></span>
 </div>
 
 <style>
@@ -18,8 +18,9 @@
 		position: fixed;
 		/* 20px banner + middle of the logo row (logo top 59 + half its 27px height) */
 		top: calc(20px + 72.5 * var(--u));
-		left: 67.2vw;
-		right: 1.42vw;
+		/* In line with the writing and the photos on the page */
+		left: calc(25 * var(--u));
+		right: calc(25 * var(--u));
 		transform: translateY(-50%);
 		z-index: 60;
 		display: flex;
@@ -33,7 +34,7 @@
 	.top-links > :global(*) {
 		pointer-events: auto;
 	}
-	/* Phones: the header row is 64px tall under the banner. Contact is in the menu there */
+	/* Phones: the header row is 64px tall under the banner, with the logo on the left */
 	@media (max-width: 900px) {
 		.top-links {
 			top: 52px;
@@ -41,7 +42,7 @@
 			right: 16px;
 			font-size: 14px;
 		}
-		.contact {
+		.sound {
 			display: none;
 		}
 	}

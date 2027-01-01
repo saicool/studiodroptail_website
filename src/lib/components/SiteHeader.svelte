@@ -67,4 +67,11 @@
 			height: 37px;
 		}
 	}
+	/* The narrowest phones: room for the links */
+	@media (max-width: 374px) {
+		.logo img {
+			width: 112px;
+			height: 31px;
+		}
+	}
 </style>

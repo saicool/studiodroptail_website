@@ -6,9 +6,10 @@
 	import SiteMenu from '$lib/components/SiteMenu.svelte';
 	import Banner from '$lib/components/Banner.svelte';
 	import PageLinks from '$lib/components/PageLinks.svelte';
+	import SoundButton from '$lib/components/SoundButton.svelte';
 	import ContactLink from '$lib/components/ContactLink.svelte';
 	import TopLinks from '$lib/components/TopLinks.svelte';
-	import { homeCards, homeLogo, homeSound, photoRow } from '$lib/data/home';
+	import { homeCards, homeLogo, photoRow } from '$lib/data/home';
 	import PiecePopup, { loadPiece } from '$lib/home/PiecePopup.svelte';
 	import { boxOf, createCards } from '$lib/home/cards';
 	import { createBrush, toRgb } from '$lib/home/brush';
@@ -18,7 +19,6 @@
 	let leaving = $state(false);
 	let atRow = $state(true); // the six pieces are standing in their row
 	let noGl = $state(false); // very old browsers: the plain row, without the ring
-	let sound = $state(false);
 
 	let brushCanvas: HTMLCanvasElement;
 	let cardCanvas: HTMLCanvasElement;
@@ -28,7 +28,6 @@
 	let contact: HTMLElement;
 	let atTop = $state(false); // the text line has arrived at the top, which is when Contact joins it
 	let line: HTMLElement;
-	let audio: HTMLAudioElement | undefined = $state();
 	const links: HTMLAnchorElement[] = $state([]);
 	let hovered = -1;
 
@@ -117,14 +116,6 @@
 		// Anything drawn within a few pixels counts, so thin letters are easy to hit
 		const near = letters?.getImageData((e.clientX - box.left) * k - 5, (e.clientY - box.top) * k - 5, 10, 10).data;
 		return !near || near.some((v, i) => i % 4 === 3 && v > 40);
-	}
-
-	// The sound is added at the very end: put its file name in lib/data/home.ts
-	function toggleSound() {
-		sound = !sound;
-		if (!audio) return;
-		if (sound) audio.play().catch(() => (sound = false));
-		else audio.pause();
 	}
 
 	onMount(() => {
@@ -412,7 +403,7 @@
 	</div>
 
 	<div class="bar" bind:this={nav} inert={popup >= 0}>
-		<button class="sound" class:on={sound} onclick={toggleSound} aria-pressed={sound}><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg>Sound</button>
+		<span class="sound"><SoundButton /></span>
 		<span class="what">Collectible Craft &amp; Design</span>
 		<span class="pages" bind:this={pages}>
 			<PageLinks bind:open={menuOpen} />
@@ -443,7 +434,6 @@
 		{/key}
 	{/if}
 
-	{#if homeSound}<audio bind:this={audio} src={homeSound} loop preload="none"></audio>{/if}
 
 	<SiteMenu bind:open={menuOpen} />
 	<div class="menu-tools">
@@ -643,15 +633,6 @@
 		top: 0;
 		white-space: nowrap;
 	}
-	.bar button {
-		color: inherit;
-		font: inherit;
-		letter-spacing: inherit;
-		text-decoration: none;
-		background: none;
-		border: none;
-		cursor: pointer;
-	}
 	/* Contact rises into the right corner once the line is at the top */
 	.bar .contact {
 		right: 1.42vw;
@@ -670,31 +651,6 @@
 	}
 	.sound {
 		left: 1.42vw;
-		opacity: 0.5;
-		transition: opacity 0.2s;
-	}
-	.sound.on {
-		opacity: 1;
-	}
-	/* A flat line when it is quiet, a wave when it plays */
-	.sound svg {
-		width: 1.1em;
-		height: 0.45em;
-		margin-right: 0.45em;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.3;
-		overflow: visible;
-	}
-	.sound path {
-		transition: opacity 0.3s;
-	}
-	.sound path + path,
-	.sound.on path:first-child {
-		opacity: 0;
-	}
-	.sound.on path + path {
-		opacity: 1;
 	}
 	.what {
 		left: 43.9vw;
@@ -734,12 +690,11 @@
 			left: 16px;
 			right: 16px;
 		}
-		.sound {
-			left: 16px;
+		.bar .sound {
+			display: none; /* it is with the links at the top */
 		}
 		.what {
-			left: auto;
-			right: 16px;
+			left: 16px;
 			opacity: calc(1 - var(--up, 0) * 3); /* makes way for the links */
 		}
 		.pages {

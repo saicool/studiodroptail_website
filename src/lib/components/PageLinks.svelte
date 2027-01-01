@@ -2,11 +2,14 @@
 	// About, Menu, Order: the same three words on every page, in place of a menu button. The page
 	// you are on is grey, as on Dirty Hands. While the menu is open, "Menu" says "Close".
 	import { page } from '$app/state';
+	import SoundButton from './SoundButton.svelte';
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 	const here = (path: string) => (!open && page.url.pathname === path ? 'page' : undefined);
 </script>
 
 <nav class="page-links" aria-label="Main">
+	<!-- On computers it has its own place, on the left -->
+	<span class="sound"><SoundButton plain /></span>
 	<a href="/about" aria-current={here('/about')}>About</a>
 	<button onclick={() => (open = !open)} aria-expanded={open}><span class:off={open}>Menu</span><span class:off={!open}>Close</span></button>
 	<!-- Not made yet: opens the "not yet" (404) page -->
@@ -18,6 +21,9 @@
 		display: flex;
 		gap: 0.857vw;
 		white-space: nowrap;
+	}
+	.sound {
+		display: none;
 	}
 	a,
 	button {
@@ -69,12 +75,22 @@
 		.page-links {
 			gap: 14px;
 		}
+		.sound {
+			display: block;
+		}
 		/* Room for a finger around each word */
 		a::before,
 		button::before {
 			content: '';
 			position: absolute;
 			inset: -14px -7px;
+		}
+	}
+	/* The narrowest phones */
+	@media (max-width: 374px) {
+		.page-links {
+			gap: 10px;
+			font-size: 12.5px;
 		}
 	}
 </style>

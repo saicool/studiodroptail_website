@@ -349,4 +349,10 @@
 			height: 37px;
 		}
 	}
+	@media (max-width: 374px) {
+		.menu-logo img {
+			width: 112px;
+			height: 31px;
+		}
+	}
 </style>
