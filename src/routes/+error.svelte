@@ -14,6 +14,12 @@
 
 	<main class="reveal">
 		{#if page.status === 404}
+			<!-- The studio's painted tools, waiting on the workbench -->
+			<div class="tools" aria-hidden="true">
+				<img src="/tools/panja-painted.webp" width="187" height="800" alt="" />
+				<img src="/tools/suieyaa-painted.webp" width="74" height="800" alt="" />
+				<img src="/tools/churi-painted.webp" width="427" height="800" alt="" />
+			</div>
 			<h1>404 :<span class="light">(</span> <br class="phone" />Curiosity found.<br />This page, not yet.</h1>
 			<p>This corner of the studio is still on the workbench.</p>
 			<p>Good things take time when they're made by hand.<br />Come back soon, it will be worth the wait.</p>
@@ -57,6 +63,17 @@
 		font: 700 calc(62.5 * var(--u)) / 1.18 'Inter', sans-serif;
 		margin-bottom: calc(20 * var(--u));
 	}
+	.tools {
+		display: flex;
+		justify-content: center;
+		gap: calc(92 * var(--u));
+		margin-bottom: calc(24 * var(--u));
+	}
+	.tools img {
+		display: block;
+		height: calc(330 * var(--u));
+		width: auto;
+	}
 	.light {
 		font-weight: 400;
 	}
@@ -78,6 +95,13 @@
 		h1 {
 			font-size: clamp(24px, 7.4vw, 44px);
 			text-wrap: balance;
+		}
+		.tools {
+			gap: 40px;
+			margin: 24px 0 12px;
+		}
+		.tools img {
+			height: 170px;
 		}
 		p {
 			font-size: 14px;

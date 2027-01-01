@@ -114,6 +114,13 @@
 			<p><b>Galleries and collecting are the next chapter. For now, the work speaks first.</b></p>
 		</div>
 
+		<!-- Tools of the craft, whole and without backgrounds like the pieces on the Order page -->
+		<section class="tools" id="tools" aria-label="Tools of the craft">
+			<img class="reveal" use:reveal src="/tools/panja.webp" width="294" height="1200" alt="Comb with iron teeth and a wooden handle" />
+			<img class="reveal" use:reveal src="/tools/suieyaa.webp" width="113" height="1200" alt="Long pointed iron blade with a wooden handle" />
+			<img class="reveal" use:reveal src="/tools/churi.webp" width="678" height="1200" alt="Curved iron knife with a wooden handle" />
+		</section>
+
 		<section class="contacts" id="contacts">
 			<h2 class="reveal" use:reveal><strong>.Con</strong>tacts.</h2>
 			<div class="grid">
@@ -241,6 +248,20 @@
 	}
 
 
+	.tools {
+		scroll-margin-top: calc(20px + 141 * var(--u) + 40 * var(--u));
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		justify-items: center;
+		max-width: calc(1250 * var(--u));
+		margin: calc(200 * var(--u)) auto 0;
+	}
+	.tools img {
+		display: block;
+		height: calc(600 * var(--u));
+		width: auto;
+	}
+
 	.contacts {
 		/* Below the fixed header when linked to directly */
 		scroll-margin-top: calc(20px + 141 * var(--u) + 40 * var(--u));
@@ -307,6 +328,15 @@
 		}
 		.text p + p {
 			margin-top: 18px;
+		}
+
+		.tools {
+			scroll-margin-top: 132px;
+			max-width: 480px;
+			margin-top: 88px;
+		}
+		.tools img {
+			height: clamp(190px, 56vw, 280px);
 		}
 
 		.contacts {
