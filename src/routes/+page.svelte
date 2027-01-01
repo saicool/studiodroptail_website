@@ -622,10 +622,7 @@
 		z-index: 3;
 		height: 0;
 		color: #fff;
-		font-size: var(--text);
-		font-weight: 450;
-		line-height: 1.1;
-		letter-spacing: 0.01em;
+		font: 450 var(--line-size) / 1.1 var(--line-font);
 		mix-blend-mode: difference;
 	}
 	.bar > * {

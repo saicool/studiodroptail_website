@@ -19,7 +19,7 @@
 <style>
 	.page-links {
 		display: flex;
-		gap: 0.857vw;
+		gap: 0.84em;
 		white-space: nowrap;
 	}
 	.sound {
@@ -73,7 +73,7 @@
 	}
 	@media (max-width: 900px) {
 		.page-links {
-			gap: 14px;
+			gap: 13px;
 		}
 		.sound {
 			display: block;
@@ -90,7 +90,6 @@
 	@media (max-width: 374px) {
 		.page-links {
 			gap: 10px;
-			font-size: 12.5px;
 		}
 	}
 </style>

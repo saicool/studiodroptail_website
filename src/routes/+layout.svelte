@@ -34,6 +34,10 @@
 	);
 </script>
 
+<svelte:head>
+	<link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+</svelte:head>
+
 {@render children()}
 <SiteBrush />
 
@@ -54,6 +58,29 @@
 {/if}
 
 <style>
+	/* The line with Sound, About, Menu, Order: round letters like the logo's (chosen by the owner) */
+	@font-face {
+		font-family: 'Jost';
+		src: url('/fonts/jost-latin.woff2') format('woff2');
+		font-weight: 100 900;
+		font-style: normal;
+		font-display: swap;
+	}
+	:global(:root) {
+		--line-font: 'Jost', 'Inter', sans-serif;
+		--line-size: min(19px, 1.357vw);
+	}
+	@media (max-width: 900px) {
+		:global(:root) {
+			--line-size: 15.5px;
+		}
+	}
+	@media (max-width: 374px) {
+		:global(:root) {
+			--line-size: 13.5px;
+		}
+	}
+
 	@font-face {
 		font-family: 'Mansalva';
 		src: url('/MansalvaRegular.ttf') format('truetype');
