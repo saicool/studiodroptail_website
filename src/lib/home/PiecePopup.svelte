@@ -210,7 +210,7 @@
 			// The photos around the piece, once the page and its list of photos are here
 			if (inRow && piece && rowCanvas && scroller) {
 				if (row === undefined) row = createPhotoRow(rowCanvas, card, piece.gallery);
-				const stage = { width, height, logoTop: 0, phone: width <= 900 };
+				const stage = { width, height, logoTop: 0, phone: width <= 900, total: 1 };
 				const state = row?.draw(ms, stage, open, Math.min(1, scrolled / height), scroller, calm);
 				placed = !row || (open && scrolled > height - 1.5);
 				if (state && state.carrying !== carries) carries = state.carrying;

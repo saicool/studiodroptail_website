@@ -38,9 +38,15 @@
 			top: calc(52px - 0.55em);
 			left: auto;
 			right: 16px;
+			gap: 13px;
 		}
-		.sound {
-			display: none;
+		.sound :global(svg) {
+			display: none; /* only the word: the logo is on the left here */
+		}
+	}
+	@media (max-width: 374px) {
+		.top-links {
+			gap: 10px;
 		}
 	}
 </style>

@@ -6,7 +6,7 @@ const vertex = `
 attribute vec2 at;
 uniform vec3 place; // x, y, turn
 uniform vec2 size, screen;
-uniform float bend, near, zoom;
+uniform float bend, near, zoom, tilt;
 varying vec2 uv;
 void main() {
 	uv = at;
@@ -20,7 +20,8 @@ void main() {
 	p = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s);
 	// Each card has its own vanishing point, in its middle, so its curve shows evenly above and below
 	float w = (near - p.z) / near;
-	vec2 on = p.xy / w * zoom + place.xy - screen * .5;
+	float ct = cos(tilt), st = sin(tilt);
+	vec2 on = mat2(ct, st, -st, ct) * (p.xy / w * zoom) + place.xy - screen * .5;
 	gl_Position = vec4(on.x / screen.x * 2. * w, -on.y / screen.y * 2. * w, 0., w);
 }`;
 
@@ -50,8 +51,6 @@ export type Drawn = Card & {
 	slit?: number;
 	/** 1 gives a photo with a white backdrop the same grey as the cards */
 	tint?: number;
-	/** The part of the picture that shows: left, top, width, height, from 0 to 1. Beyond the edges it is empty. */
-	part?: [number, number, number, number];
 };
 
 export function createCards(canvas: HTMLCanvasElement, sources: string[], onload: () => void, atOnce = false) {
@@ -74,7 +73,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 	gl.useProgram(program);
 	const u = (name: string) => gl.getUniformLocation(program, name);
 	const at = {
-		place: u('place'), size: u('size'), screen: u('screen'), bend: u('bend'), near: u('near'), zoom: u('zoom'),
+		place: u('place'), size: u('size'), screen: u('screen'), bend: u('bend'), near: u('near'), zoom: u('zoom'), tilt: u('tilt'),
 		light: u('light'), card: u('card'), opacity: u('opacity'), paper: u('paper'),
 		slit: u('slit'), part: u('part'), tint: u('tint')
 	};
@@ -168,6 +167,7 @@ export function createCards(canvas: HTMLCanvasElement, sources: string[], onload
 				gl.uniform1f(at.zoom, box.zoom);
 				gl.uniform2f(at.size, c.width, c.height);
 				gl.uniform1f(at.bend, c.bend);
+				gl.uniform1f(at.tilt, c.tilt ?? 0);
 				gl.uniform1f(at.light, c.light);
 				gl.uniform1f(at.card, c.card);
 				gl.uniform1f(at.slit, c.slit ?? 1);

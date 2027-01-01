@@ -13,7 +13,7 @@
 	import PiecePopup, { loadPiece } from '$lib/home/PiecePopup.svelte';
 	import { boxOf, createCards } from '$lib/home/cards';
 	import { createBrush, toRgb } from '$lib/home/brush';
-	import { SCREENS, cardsAt, frontCard, navAt, openCard, pagesAt, rowMetrics, type Company, type Stage } from '$lib/home/path';
+	import { SCREENS, cardsAt, firstScreenAt, frontCard, navAt, openCard, pagesAt, phoneCardsAt, rowMetrics, stripMetrics, type Company, type Stage } from '$lib/home/path';
 
 	let menuOpen = $state(false);
 	let leaving = $state(false);
@@ -28,6 +28,9 @@
 	let contact: HTMLElement;
 	let atTop = $state(false); // the text line has arrived at the top, which is when Contact joins it
 	let line: HTMLElement;
+	let header: HTMLElement;
+	let first: HTMLElement; // phones: the first screen's text line
+	let list: HTMLElement; // phones: the names, under the first screen
 	const links: HTMLAnchorElement[] = $state([]);
 	let hovered = -1;
 
@@ -54,6 +57,8 @@
 		hovered = -1;
 		pushState(homeCards[i].soon ? '' : homeCards[i].href, { piece: i });
 	}
+	const kinds: Record<string, string> = { 'artisanal-rugs': 'Artisanal rugs', 'art-and-sculptures': 'Art & sculptures' };
+	const kindOf = (c: (typeof homeCards)[number]) => (c.soon ? 'Still on the workbench' : kinds[c.href.split('/')[1]]);
 	const closePiece = () => piece >= 0 && history.back();
 
 	// Coming back from another page: the same moment of the homepage, and the same place in an open piece
@@ -125,12 +130,16 @@
 		const ink = ['#343233', '#4b4948', '#252425', '#5c5a58'].map(toRgb); // charcoal
 		const brush = createBrush(brushCanvas);
 		const curve = homeCards.map(() => 0); // how far each card has curved under the mouse
-		let stage: Stage = { width: 1, height: 1, logoTop: 1, phone: false };
+		let stage: Stage = { width: 1, height: 1, logoTop: 1, phone: false, total: 1 };
 		let boxes = homeCards.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
 		let words: DOMRect[] = [];
 		let goal = 0; // where the visitor has scrolled to, in px; it never ends, the page loops
 		let pos = 0; // what is on the screen, gliding after it
 		let changed = true;
+		let glide = 0; // phones: how fast the page goes on after a swipe, px per ms
+		const strip = { side: 0, swing: 0, first: 0, pitch: 1 };
+		let sideGoal = 0;
+		let sideWas = 0;
 		let carried = false;
 		let opened = 0; // how far the clicked piece has come forward, 0 to 1
 		let frame = 0;
@@ -150,11 +159,20 @@
 		function measure() {
 			const width = window.innerWidth;
 			const height = cardCanvas.clientHeight;
-			const share = pos / (stage.height * SCREENS); // stay at the same moment when the window changes
+			const share = pos / stage.total; // stay at the same moment when the window changes
 			const big = logoBox();
 			// The letters start 70px down in "Heading 1.svg", which is 1536 wide
-			stage = { width, height, logoTop: big.top + (big.width * 68) / 1536, phone: width <= 900 };
-			if (stage.height > 1 && share) goal = pos = share * stage.height * SCREENS;
+			const phone = width <= 900;
+			const sized = stage.total > 1;
+			stage = { width, height, logoTop: big.top + (big.width * 68) / 1536, phone, total: phone ? height + list.offsetHeight : height * SCREENS };
+			if (sized) goal = pos = share * stage.total;
+			if (phone) {
+				const [one, two] = list.querySelectorAll('li');
+				strip.first = height + one.offsetTop + 10;
+				strip.pitch = two.offsetTop - one.offsetTop;
+				sideGoal = strip.side = Math.min(strip.side, stripMetrics(stage, shapes.length).max);
+			}
+			for (const e of [nav, pages, header, first, list, line]) e.style.transform = '';
 			words = [new DOMRect(big.left, stage.logoTop, big.width * 0.97, big.top + big.height - stage.logoTop)];
 			changed = true;
 		}
@@ -200,6 +218,22 @@
 				changed = true;
 			}
 
+			if (glide) {
+				if (popup >= 0) glide = 0;
+				goal = pos += glide * ms;
+				glide *= Math.exp(-ms / 480);
+				if (Math.abs(glide) < 0.01) glide = 0;
+				changed = true;
+			}
+			if (stage.phone) {
+				if (Math.abs(sideGoal - strip.side) > 0.2) strip.side += (sideGoal - strip.side) * (1 - Math.exp(-ms / 120));
+				const swing = Math.min(1, Math.abs(strip.side - sideWas) / ms / 1.2);
+				strip.swing += (swing - strip.swing) * (1 - Math.exp(-ms / 90));
+				if (strip.swing < 0.004) strip.swing = 0;
+				if (strip.side !== sideWas || strip.swing) changed = true;
+				sideWas = strip.side;
+			}
+
 			const gap = goal - pos;
 			if (Math.abs(gap) > 0.2) {
 				pos += gap * (calm ? 1 : 1 - Math.exp(-ms / 130));
@@ -214,10 +248,9 @@
 
 			if (changed) {
 				changed = false;
-				const total = stage.height * SCREENS;
-				const p = (((pos / total) % 1) + 1) % 1;
-				atRow = p < 0.03 || p > 0.997;
-				let list = cardsAt(p, stage, shapes);
+				const p = (((pos / stage.total) % 1) + 1) % 1;
+				atRow = stage.phone ? false : p < 0.03 || p > 0.997;
+				let list = stage.phone ? phoneCardsAt(p * stage.total, stage, shapes, strip) : cardsAt(p, stage, shapes);
 				if (opened && popup >= 0) {
 					const front = frontCard(stage, shapes[popup], companyOf(popup));
 					list = openCard(list, popup, opened, carried ? { ...front, opacity: 0 } : front);
@@ -235,24 +268,33 @@
 				});
 				order = list.map((_, i) => i).filter((i) => list[i].opacity).sort((a, b) => list[b].z - list[a].z);
 				if (cards?.draw(list, stage, ms)) changed = true;
-
-				const up = navAt(p);
-				const row = rowMetrics(stage);
-				const from = stage.phone ? stage.logoTop - 34 : Math.min(stage.logoTop - 34, (row.bottom + stage.logoTop) / 2 + 14);
-				const top = stage.phone ? 44 : 14;
-				nav.style.setProperty('--up', String(up));
-				const y = from + (top - from) * up;
-				nav.style.transform = `translateY(${y}px)`;
-				atTop = up > 0.985;
-				if (!stage.phone) {
-					const room = contact.offsetLeft - stage.width / 35 - pages.offsetLeft - pages.offsetWidth;
-					pages.style.transform = `translateX(${Math.max(0, room) * pagesAt(p)}px)`;
-				}
-				else pages.style.transform = `translateY(${top - y}px)`; // phones have the links at the top all along
-				line.style.transform = `translateY(${from - 14 + (stage.logoTop * 0.53 - from + 14) * up}px)`;
-				words = [words[0], ...[...nav.children].filter((e) => atTop || e !== contact).map((e) => e.getBoundingClientRect())];
+				if (stage.phone) layPhone(p * stage.total);
+				else layLine(p);
 			}
 			brush?.draw(now, ms, stage.width, stage.height, cardCanvas, coloursAt);
+		}
+
+		/** Computers: the text line goes up to the top and back */
+		function layLine(p: number) {
+			const up = navAt(p);
+			const row = rowMetrics(stage);
+			const from = Math.min(stage.logoTop - 34, (row.bottom + stage.logoTop) / 2 + 14);
+			const top = 14;
+			const y = from + (top - from) * up;
+			nav.style.transform = `translateY(${y}px)`;
+			atTop = up > 0.985;
+			const room = contact.offsetLeft - stage.width / 35 - pages.offsetLeft - pages.offsetWidth;
+			pages.style.transform = `translateX(${Math.max(0, room) * pagesAt(p)}px)`;
+			line.style.transform = `translateY(${from - 14 + (stage.logoTop * 0.53 - from + 14) * up}px)`;
+			words = [words[0], ...[...nav.children].filter((e) => atTop || e !== contact).map((e) => e.getBoundingClientRect())];
+		}
+
+		/** Phones: the first screen and the list of names scroll like any page, except that it never ends */
+		function layPhone(at: number) {
+			const shift = firstScreenAt(at, stage);
+			header.style.transform = first.style.transform = `translateY(${shift}px)`;
+			list.style.transform = `translateY(${stage.height - at}px)`;
+			words = [logo, first, ...nav.children, ...list.querySelectorAll('a')].map((e) => e.getBoundingClientRect());
 		}
 
 		// The page has nothing to scroll in the browser's sense. The wheel, a finger or the keys move
@@ -265,30 +307,63 @@
 			else if (e.deltaMode === 2) d *= window.innerHeight; // pages
 			goal += d;
 		}
-		let lastY: number | null = null;
-		let lastTime = 0;
-		let speed = 0;
+		// A finger holds the page: it moves exactly along, and glides on when let go. On phones a sideways
+		// swipe over the strip of photos moves the strip instead, which comes to rest on a photo.
+		let trail: { x: number; y: number; t: number }[] = []; // the last moments of the finger
+		let axis: 'x' | 'y' | '' = '';
+		let onStrip = false;
+		const rubber = (v: number, max: number) => (v < 0 ? v * 0.4 : v > max ? max + (v - max) * 0.4 : v);
+		let pulled = 0; // where the strip would be without its ends
 		function onTouchStart(e: TouchEvent) {
-			if (popup >= 0) return;
-			lastY = e.touches[0].clientY;
-			lastTime = e.timeStamp;
-			speed = 0;
+			trail = [];
+			if (popup >= 0 || menuOpen || e.touches.length > 1) return;
+			const { clientX: x, clientY: y } = e.touches[0];
+			trail = [{ x, y, t: e.timeStamp }];
+			axis = '';
+			glide = 0;
 			goal = pos;
+			const at = ((pos % stage.total) + stage.total) % stage.total;
+			const shift = firstScreenAt(at, stage);
+			const strips = stripMetrics(stage, shapes.length);
+			onStrip = stage.phone && Math.abs(shift) < stage.height * 0.1 && y > strips.top + shift && y < strips.bottom + shift;
+			if (onStrip) sideGoal = pulled = strip.side;
 		}
 		function onTouchMove(e: TouchEvent) {
-			if (lastY === null || menuOpen || popup >= 0) return;
+			if (!trail.length || menuOpen || popup >= 0) return;
 			e.preventDefault();
-			const y = e.touches[0].clientY;
-			goal += (lastY - y) * 2;
-			speed = 0.6 * ((lastY - y) / Math.max(1, e.timeStamp - lastTime)) + 0.4 * speed;
-			lastY = y;
-			lastTime = e.timeStamp;
+			const { clientX: x, clientY: y } = e.touches[0];
+			const before = trail[trail.length - 1];
+			if (!axis) {
+				const dx = Math.abs(x - trail[0].x);
+				const dy = Math.abs(y - trail[0].y);
+				if (Math.hypot(dx, dy) < 6) return;
+				axis = stage.phone && dx > dy ? 'x' : 'y';
+			}
+			trail.push({ x, y, t: e.timeStamp });
+			if (axis === 'y') {
+				goal += (before.y - y) * (stage.phone ? 1 : 2);
+				if (stage.phone) pos = goal;
+			} else if (onStrip) {
+				pulled += before.x - x;
+				sideGoal = strip.side = rubber(pulled, stripMetrics(stage, shapes.length).max);
+			}
+			changed = true;
 		}
 		function onTouchEnd(e: TouchEvent) {
-			if (e.touches.length || popup >= 0) return void (lastY = null);
-			// Glide on after a swipe, but not if the finger had come to rest first
-			if (lastY !== null && !menuOpen && e.timeStamp - lastTime < 60) goal += Math.max(-4, Math.min(4, speed)) * 420;
-			lastY = null;
+			if (!trail.length || e.touches.length) return void (trail = []);
+			const end = trail[trail.length - 1];
+			const start = trail.find((p) => end.t - p.t < 100) ?? end;
+			// No gliding if the finger had come to rest first
+			const ms = e.timeStamp - end.t < 60 ? end.t - start.t : 0;
+			const speed = (v: number) => (ms > 0 ? Math.max(-5, Math.min(5, v / ms)) : 0);
+			if (axis === 'y') {
+				if (stage.phone) glide = speed(start.y - end.y);
+				else goal += speed(start.y - end.y) * 420;
+			} else if (axis === 'x' && onStrip) {
+				const { step, max } = stripMetrics(stage, shapes.length);
+				sideGoal = Math.max(0, Math.min(max, Math.round((strip.side + speed(start.x - end.x) * 260) / step) * step));
+			}
+			trail = [];
 		}
 		function onKey(e: KeyboardEvent) {
 			if (menuOpen || popup >= 0 || e.target instanceof HTMLInputElement) return;
@@ -397,7 +472,18 @@
 		</div>
 	</div>
 
-	<div class="header" inert={popup >= 0}>
+	<!-- Phones only: the text line of the first screen, and the list of names below it -->
+	<div class="first" bind:this={first}><p>Collectible Craft &amp; Design</p></div>
+	<ol class="list" bind:this={list} inert={popup >= 0}>
+		{#each homeCards as card, i}
+			<li>
+				<span class="number">{String(i + 1).padStart(2, '0')}</span>
+				<a href={card.href} draggable="false" data-sveltekit-preload-data={card.soon ? 'off' : undefined} onclick={(e) => openPiece(e, i)}>{card.label}<br /><span>{kindOf(card)}</span></a>
+			</li>
+		{/each}
+	</ol>
+
+	<div class="header" bind:this={header} inert={popup >= 0}>
 		<button tabindex="0" onclick={openAbout} onpointermove={(e) => (e.currentTarget.style.cursor = onLetters(e) ? 'pointer' : 'default')} aria-label="About Studio Droptail">
 			<img class="sdt-big-logo" bind:this={logo} src={homeLogo} width="1536" height="503" alt="Studio Droptail" loading="eager" draggable="false" />
 		</button>
@@ -454,6 +540,7 @@
 		--text: min(16.8px, 1.2vw);
 		background: #fff;
 		overflow: hidden;
+		overflow: clip;
 		touch-action: none;
 		user-select: none; /* pressing and dragging paints */
 		-webkit-user-select: none;
@@ -507,16 +594,18 @@
 	.bar {
 		transition: opacity 600ms cubic-bezier(0.075, 0.82, 0.165, 1);
 	}
-	.leaving :is(.pieces, .bar) {
+	.leaving :is(.pieces, .bar, .first, .list) {
 		opacity: 0;
 	}
 
 	/* So does everything around a piece that opens */
 	.header,
-	.line {
+	.line,
+	.first,
+	.list {
 		transition: opacity 0.4s ease;
 	}
-	.piece-open :is(.header, .bar, .line, .name) {
+	.piece-open :is(.header, .bar, .line, .name, .first, .list) {
 		opacity: 0;
 	}
 	.piece-open .menu-tools {
@@ -669,6 +758,8 @@
 		left: 67.2vw;
 	}
 
+	.first,
+	.list,
 	.menu-tools {
 		display: none;
 	}
@@ -684,35 +775,101 @@
 		z-index: 4;
 	}
 
-	/* Phones: two or three photos side by side, the big logo at the bottom, and the banner and links at the top */
+	/* Phones, placed as on the phone version of Dirty Hands: links at the top, a strip of photos under
+	   them, the text line in the middle of the screen and the big logo at the bottom, which scroll away over
+	   the list of names. The photos fly in front of it all, under the links. */
 	@media (max-width: 900px) {
 		.page {
 			--text: 14px;
 		}
 		.header {
 			--logo: min(100vw, 110vh);
-			padding: 0 0 20px; /* same as the logo on the About page */
+			padding: 0 0 30px;
+			z-index: 0;
 		}
-		.menu-tools {
-			display: contents;
+		.pieces,
+		.links {
+			pointer-events: none; /* only the photos themselves, so that the names and the logo can be tapped */
 		}
-		.line {
-			left: 16px;
-			right: 16px;
+		.links a,
+		.list a {
+			pointer-events: auto;
 		}
-		.bar .sound {
-			display: none; /* it is with the links at the top */
-		}
+		.line,
 		.what {
-			left: 16px;
-			opacity: calc(1 - var(--up, 0) * 3); /* makes way for the links */
+			display: none;
+		}
+		.bar {
+			display: flex;
+			align-items: center;
+			gap: 13px;
+			height: 48px;
+			padding: 0 16px;
+			color: #000;
+			background: #fff;
+			mix-blend-mode: normal;
+		}
+		.bar > :is(.sound, .pages, .contact) {
+			position: static;
 		}
 		.pages {
-			left: auto;
-			right: 16px;
+			margin-left: auto;
 		}
 		.bar .contact {
-			display: none;
+			opacity: 1;
+			visibility: visible;
+			translate: none;
+		}
+		.first,
+		.list {
+			--row: 20px;
+			display: block;
+			position: absolute;
+			left: 0;
+			right: 0;
+			margin: 0;
+			color: #000;
+			font: 450 var(--line-size) / var(--row) var(--line-font);
+		}
+		.first {
+			top: calc(50% - 17px);
+			padding: 0 16px;
+			text-align: center;
+		}
+		.first p {
+			margin: 0;
+			padding-top: 8px;
+			border-top: 1px solid #e3e2e0;
+		}
+		.list {
+			top: 0;
+			min-height: 100%; /* so that the first screen has gone before it comes in again */
+			padding: calc(6 * var(--row)) 16px calc(7 * var(--row));
+			list-style: none;
+			background: repeating-linear-gradient(#e3e2e0 0 1px, transparent 1px var(--row));
+		}
+		.list li {
+			position: relative;
+			height: calc(6 * var(--row));
+			/* Next to the pile of pieces, which is 46% of the screen wide */
+			padding-left: calc(min(46vw, 40vh) + 16px);
+		}
+		.number {
+			position: absolute;
+			left: 0;
+		}
+		.list a {
+			color: inherit;
+			text-decoration: none;
+		}
+		.number,
+		.list a span {
+			opacity: 0.45;
+		}
+	}
+	@media (max-width: 374px) {
+		.bar {
+			gap: 10px;
 		}
 	}
 </style>

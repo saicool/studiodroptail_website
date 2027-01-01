@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { sound } from '$lib/sound.svelte';
-	// plain: only the word, for the narrow line on phones
-	let { plain = false }: { plain?: boolean } = $props();
 </script>
 
-<button class="sound-button" class:on={sound.on} onclick={sound.toggle} aria-pressed={sound.on}>{#if !plain}<svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg>{/if}Sound</button>
+<button class="sound-button" class:on={sound.on} onclick={sound.toggle} aria-pressed={sound.on}><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4h20" /><path d="M0 5.5C3 5.5 3.5 2 7 2s4.5 4 7.5 4S18 3.5 20 3" /></svg><span>Sound</span></button>
 
 <style>
 	button {
@@ -16,10 +14,13 @@
 		background: none;
 		border: none;
 		cursor: pointer;
+	}
+	svg,
+	span {
 		opacity: 0.5;
 		transition: opacity 0.2s;
 	}
-	.on {
+	.on :is(svg, span) {
 		opacity: 1;
 	}
 	/* A flat line when it is quiet, a wave when it plays */

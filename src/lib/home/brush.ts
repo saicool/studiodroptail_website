@@ -22,7 +22,9 @@ type Finger = {
 	colours: Colours;
 };
 
-const WET = 1.75; // seconds before paint starts to dry away
+// Seconds before paint starts to dry away. On touch screens every swipe paints, so there it goes sooner,
+// as on the phone version of Dirty Hands.
+const WET = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 0.6 : 1.75;
 const PAINTS = 4;
 const STEP = 3; // px a finger moves at a time
 
@@ -334,7 +336,7 @@ export function createBrush(canvas: HTMLCanvasElement) {
 				angle: between(-0.6, 0.6), load: between(1.55, 1.95), seed: between(0, 60),
 				colours: coloursAt(x, y).map((c) => [...c] as Rgb)
 			};
-			const wetness = onLink ? 1 : WET;
+			const wetness = onLink ? Math.min(1, WET) : WET;
 			// Now and then there is a lump of paint on the finger
 			if (Math.random() < 0.4) {
 				const lump = { ...finger, x: x + between(-6, 6), y: y + between(-6, 6), load: between(1.4, 2.1) };

@@ -19,6 +19,10 @@ export type Card = {
 	/** 1 is a normal card, 0 is the piece alone with no card behind it */
 	card: number;
 	opacity: number;
+	/** Leaning to one side, in radians */
+	tilt?: number;
+	/** The part of the picture that shows: left, top, width, height, from 0 to 1. Beyond the edges it is empty. */
+	part?: [number, number, number, number];
 };
 
 export type Stage = {
@@ -27,6 +31,8 @@ export type Stage = {
 	/** Top of the big logo's letters */
 	logoTop: number;
 	phone: boolean;
+	/** How far to scroll for one full loop, in px */
+	total: number;
 };
 
 const TAU = Math.PI * 2;
@@ -54,8 +60,8 @@ export function pagesAt(p: number) {
 }
 
 export function rowMetrics(s: Stage) {
-	const edge = s.phone ? 16 : Math.max(16, s.width * 0.0142);
-	const top = s.phone ? 92 : edge; // under the links
+	const edge = Math.max(16, s.width * 0.0142);
+	const top = edge;
 	const gap = edge;
 	const below = 74; // room for the name that appears on hover, and for the text line
 	const fit = (columns: number) => {
@@ -64,9 +70,7 @@ export function rowMetrics(s: Stage) {
 		const column = (s.width - edge * 2 - gap * (columns - 1)) / columns;
 		return { columns, rows, width: Math.max(40, Math.min(column, tallest / 1.25)) };
 	};
-	// Phones: two or three side by side, whichever shows them larger
-	const options = (s.phone ? [2, 3] : [6]).map(fit);
-	const { columns, rows, width } = options.sort((a, b) => b.width - a.width)[0];
+	const { columns, rows, width } = fit(6);
 	return { edge, columns, top, gap, width, bottom: top + rows * width * 1.25 + gap * (rows - 1) };
 }
 
@@ -75,12 +79,12 @@ export function cardsAt(p: number, s: Stage, shapes: number[]): Card[] {
 	const n = shapes.length;
 
 	// The ring
-	const basis = s.phone ? s.width * 1.6 : Math.min(s.width, s.height * 1.95);
-	const ringY = s.phone ? row.top + (s.logoTop - row.top) * 0.48 : mix(s.logoTop, s.height * 0.5, 0.35) * 0.86;
+	const basis = Math.min(s.width, s.height * 1.95);
+	const ringY = mix(s.logoTop, s.height * 0.5, 0.35) * 0.86;
 	const gather = smooth(0.021, 0.212, p);
 	const close = smooth(0.741, 0.831, p);
 	// Alone, the first piece stands clear above the logo's letters
-	const centre = mix(ringY, s.phone ? ringY : s.logoTop * 0.53, close);
+	const centre = mix(ringY, s.logoTop * 0.53, close);
 	const open = smooth(0.947, 0.998, p);
 	const inRow = 1 - gather + open;
 
@@ -104,7 +108,7 @@ export function cardsAt(p: number, s: Stage, shapes: number[]): Card[] {
 		// The last piece comes to the front first, then the one before it, down to the first
 		const angle = ((turned + i - (n - 1)) / n) * TAU;
 		const radius = basis * 0.285 * (1 - close);
-		const ringW = basis * 0.172 * mix(1, s.phone ? 1.05 : 0.9, close);
+		const ringW = basis * 0.172 * mix(1, 0.9, close);
 		const lift = basis * 0.038 * (i % 2 ? -1 : 1) * (1 - close);
 		const ringX = s.width / 2 + Math.sin(angle) * radius;
 		const ringZ = Math.cos(angle) * radius;
@@ -126,6 +130,83 @@ export function cardsAt(p: number, s: Stage, shapes: number[]): Card[] {
 			light: mix(mix(0.66, 1, smooth(0.1, 0.62, depth)), 1, Math.max(t, close)),
 			card: first && bare ? 0 : 1,
 			opacity: hidden ? 0 : 1
+		};
+	});
+}
+
+// ---- Phones ----
+// Measured on the phone version of dirtyhands.space: the page really scrolls. At the top is a strip of
+// photos to swipe sideways, in the middle the text line, at the bottom the logo. Scrolling takes these up
+// and off the screen, while the photos fly together into a pile, which turns over and shows the pieces
+// without their cards next to a ruled list of their names. Ours then loops: the pile deals itself out
+// again into the strip, which comes in from below.
+
+const EDGE = 16;
+const STRIP_TOP = 64;
+const STRIP_GAP = 6;
+
+export function stripMetrics(s: Stage, count: number) {
+	const width = Math.min(s.width * 0.38, (s.height * 0.5 - 97) / 1.25); // stays clear of the text line
+	const step = width + STRIP_GAP;
+	return { top: STRIP_TOP, width, step, bottom: STRIP_TOP + width * 1.25, max: Math.max(0, EDGE * 2 + step * count - STRIP_GAP - s.width) };
+}
+
+/** How far the first screen has moved: up and away, and later in again from below */
+export const firstScreenAt = (at: number, s: Stage) => (at <= s.total / 2 ? -at : s.total - at);
+
+export type Strip = {
+	/** How far it has been swiped, px */
+	side: number;
+	/** How fast it is going, 0 to 1: it curves a little while it moves */
+	swing: number;
+	/** The list of names: where the first one is when nothing is scrolled, and the distance between them, px */
+	first: number;
+	pitch: number;
+};
+
+// How each photo strays on its way to the pile: sideways, up, and leaning
+const STRAY = [[0, 0, 0], [5, -9, 0.05], [-4, 7, -0.06], [7, -12, 0.08], [-5, 9, -0.05], [6, -14, 0.09]];
+
+export function phoneCardsAt(at: number, s: Stage, shapes: number[], strip: Strip): Card[] {
+	const { width, step } = stripMetrics(s, shapes.length);
+	const shift = firstScreenAt(at, s);
+	const away = clamp(Math.abs(shift) / (s.height * 0.75));
+	const g = clamp(away / 0.55);
+	const gather = g * g * (3 - 2 * g);
+	const way = Math.sin(Math.PI * gather);
+
+	const size = Math.min(s.width * 0.46, s.height * 0.4);
+	const pileX = EDGE + size / 2;
+	const pileY = s.height * 0.34 + size / 2;
+
+	// The piece whose name is passing stands in front; they turn over from one to the next
+	const last = shapes.length - 1;
+	const passing = Math.min(last, Math.max(0, (pileY - strip.first + at) / strip.pitch));
+	const over = smooth(0.25, 0.75, passing % 1);
+	const front = Math.floor(passing) + (over >= 0.5 ? 1 : 0);
+	// Before that it turns over once to lose its card, and at the end to get it back
+	const bare = clamp((away - 0.56) / 0.3);
+	const half = (t: number) => (t < 0.5 ? t : t - 1) * Math.PI;
+
+	return shapes.map((shape, i) => {
+		const behind = Math.abs(i - front);
+		const [sideways, up, lean] = STRAY[i % STRAY.length];
+		const x = EDGE + width / 2 + i * step - strip.side;
+		const y = STRIP_TOP + (width * shape) / 2 + shift;
+		const room = mix(0, shape - 1, gather); // in the pile all cards are square, with the whole photo inside
+		return {
+			x: mix(x, pileX, gather) + sideways * behind * way,
+			y: mix(y, pileY, gather) + up * behind * way,
+			z: -behind * 0.6,
+			width: mix(width, size, gather),
+			height: mix(width * shape, size, gather),
+			turn: i === front ? half(bare) + half(over) : half(Math.min(bare, 0.5)) + ((x - s.width / 2) / s.width) * strip.swing * 0.5 * (1 - gather),
+			bend: (strip.swing * (1 - gather) * 0.7) / s.width,
+			light: 1,
+			card: bare >= 0.5 ? 0 : 1,
+			opacity: i === front || bare < 0.5 ? 1 : 0,
+			tilt: lean * behind * way * 0.5,
+			part: [-room / 2, 0, 1 + room, 1]
 		};
 	});
 }
@@ -165,7 +246,9 @@ export function openCard(cards: Card[], which: number, open: number, front: Card
 			bend: mix(c.bend, 0, t) + (Math.sin(t * Math.PI) * 0.9) / front.height,
 			light: mix(c.light, 1, t),
 			card: mix(c.card, 1, t),
-			opacity: front.opacity
+			opacity: front.opacity,
+			tilt: mix(c.tilt ?? 0, 0, t),
+			part: c.part && [mix(c.part[0], 0, t), 0, mix(c.part[2], 1, t), 1]
 		};
 	});
 }

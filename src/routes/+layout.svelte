@@ -184,7 +184,7 @@
 	:global(.page-links) {
 		view-transition-name: links;
 	}
-	:global(.sound-button) {
+	:global(.sound-button span) {
 		view-transition-name: sound;
 	}
 	:global(:is(.header-group .logo, .menu-logo)) {
